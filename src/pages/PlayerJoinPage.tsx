@@ -269,9 +269,9 @@ export default function PlayerJoinPage() {
               </div>
             )}
 
-            <h1 className="text-center text-white text-xl font-bold">게임 참여</h1>
+            <h1 className="text-center text-white text-xl font-bold">게임 코드 입력</h1>
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-300">게임 코드 (6자리)</label>
+              {/* <label className="text-sm font-semibold text-slate-300">게임 코드 (6자리)</label> */}
               <input
                 type="text"
                 inputMode="numeric"
@@ -279,7 +279,7 @@ export default function PlayerJoinPage() {
                 value={pinInput}
                 onChange={e => { setPinInput(e.target.value.replace(/\D/g, '')); setError('') }}
                 onKeyDown={e => e.key === 'Enter' && handleCheckPin()}
-                placeholder="123456"
+                // placeholder="123456"
                 autoFocus
                 className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white text-center
                   text-3xl font-black tracking-[0.4em] placeholder-slate-600
@@ -310,14 +310,14 @@ export default function PlayerJoinPage() {
             )}
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-300">나의 닉네임</label>
+              {/* <label className="text-sm font-semibold text-slate-300">나의 닉네임</label> */}
               <input
                 type="text"
                 maxLength={12}
                 value={nickname}
                 onChange={e => { setNickname(e.target.value); setError('') }}
                 onKeyDown={e => e.key === 'Enter' && handleJoin()}
-                placeholder="예: 수학왕김철수"
+                placeholder="1307안중근"
                 autoFocus
                 className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white text-center
                   text-lg font-bold placeholder-slate-600 focus:outline-none focus:border-amber-400"
