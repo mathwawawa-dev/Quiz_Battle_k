@@ -22,3 +22,5 @@
 | animatedGoldCounter | 부드러운 카운트업 숫자 골드 표시 컴포넌트 | 텍스트 | src/components/game/AnimatedCounter.tsx |
 | btnDriveSave | 문제 편집기 헤더 "드라이브 저장" 일괄 저장 버튼 | 버튼 | src/pages/EditorPage.tsx |
 | editorDirtyBadge | 문제 편집기 헤더 "미저장" 상태 배지 | 배지 | src/pages/EditorPage.tsx |
+| teacherPinModal | Ctrl+Space 호출 숨김 교사 PIN 입력 모달 | 모달 | src/pages/HomePage.tsx |
+| btnTeacherLock | 홈 화면 "교사 모드 잠그기" 버튼 | 버튼 | src/pages/HomePage.tsx |

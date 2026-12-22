@@ -9,6 +9,7 @@ import PlayerJoinPage from './pages/PlayerJoinPage'
 import PlayerGamePage from './pages/PlayerGamePage'
 import PlayerGoldQuestPage from './pages/PlayerGoldQuestPage'
 import ResultPage from './pages/ResultPage'
+import TeacherRouteGuard from './components/auth/TeacherRouteGuard'
 
 function App() {
   return (
@@ -16,8 +17,22 @@ function App() {
       <Routes>
         {/* 메인 */}
         <Route path="/"                         element={<HomePage />} />
-        <Route path="/sets"                     element={<QuestionSetsPage />} />
-        <Route path="/editor/:setId"            element={<EditorPage />} />
+        <Route
+          path="/sets"
+          element={
+            <TeacherRouteGuard>
+              <QuestionSetsPage />
+            </TeacherRouteGuard>
+          }
+        />
+        <Route
+          path="/editor/:setId"
+          element={
+            <TeacherRouteGuard>
+              <EditorPage />
+            </TeacherRouteGuard>
+          }
+        />
 
         {/* 선생님 (호스트) 게임 */}
         <Route path="/host/lobby/:sessionId"    element={<HostLobbyPage />} />

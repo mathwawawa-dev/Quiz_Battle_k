@@ -118,6 +118,26 @@ export async function uploadImageToDrive(file: File): Promise<string> {
   return res.url
 }
 
+// ─── 교사 PIN 검증 (Apps Script 서버 검증) ───────────────────────────────────
+
+export async function verifyTeacherPin(pin: string): Promise<{ ok: boolean; error?: string }> {
+  const endpoint = getGasEndpoint()
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'verify_teacher_pin', pin: pin.trim() }),
+    redirect: 'follow',
+  })
+  if (!res.ok) {
+    return { ok: false, error: `서버 오류 (${res.status})` }
+  }
+  const data = (await res.json()) as { ok?: boolean; error?: string }
+  if (data.ok) {
+    return { ok: true }
+  }
+  return { ok: false, error: data.error || 'PIN이 일치하지 않습니다.' }
+}
+
 // ─── Google Sheets 결과 저장 / 문제 백업 ─────────────────────────────────────
 
 export interface SaveResultPayload {

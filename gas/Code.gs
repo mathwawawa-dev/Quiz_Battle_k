@@ -123,6 +123,10 @@ function doPost(e) {
     var body = JSON.parse(raw);
     var action = body.action || '';
 
+    if (action === 'verify_teacher_pin') {
+      return jsonResponse_(verifyTeacherPin_(body));
+    }
+
     if (action === 'save_set') {
       return jsonResponse_(saveSet_(body));
     }
@@ -149,6 +153,23 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ─── 교사 PIN 검증 ───────────────────────────────────────────────────────────
+
+function verifyTeacherPin_(body) {
+  var expected = String(PropertiesService.getScriptProperties().getProperty('TEACHER_PIN') || '').trim();
+  if (!expected) {
+    return {
+      ok: false,
+      error: 'Apps Script 스크립트 속성에 TEACHER_PIN이 설정되지 않았습니다.',
+    };
+  }
+  var input = String(body.pin || '').trim();
+  if (!input || input !== expected) {
+    return { ok: false, error: 'PIN이 일치하지 않습니다.' };
+  }
+  return { ok: true };
 }
 
 // ─── Drive JSON 문제 세트 CRUD ───────────────────────────────────────────────
