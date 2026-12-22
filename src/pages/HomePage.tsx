@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Trophy, Zap, BookOpen, Lock } from 'lucide-react'
+import { Zap, BookOpen, Lock } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { useNavigate } from 'react-router-dom'
 import { verifyTeacherPin } from '../lib/gas'
 import { isTeacherUnlocked, setTeacherUnlocked } from '../utils/teacherAuth'
@@ -57,13 +57,13 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
+    <div className="relative min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
       {/* 로고 */}
-      <div className="flex items-center gap-3 mb-4">
-        <Trophy className="w-12 h-12 text-amber-400" />
+      <div className="flex items-center gap-3 mb-12">
+        {/* <Trophy className="w-12 h-12 text-amber-400" /> */}
         <h1 className="text-5xl font-black text-amber-400 tracking-tight">Quiz Battle K</h1>
       </div>
-      <p className="text-slate-400 text-lg mb-12">수식·이미지 특화 실시간 교육 퀴즈 플랫폼</p>
+      {/* <p className="text-slate-400 text-lg mb-12">수식·이미지 특화 실시간 교육 퀴즈 플랫폼</p> */}
 
       {/* 메인 액션 버튼 */}
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -98,8 +98,8 @@ export default function HomePage() {
       )}
 
       {/* 버전 표기 */}
-      <p className="mt-8 text-slate-600 text-xs">
-        v1.10.3_20261223_0343_홈특징카드삭제
+      <p className="absolute bottom-5 text-slate-600 text-xs">
+        v1.10.4_20261223_0348_홈UI정리
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
