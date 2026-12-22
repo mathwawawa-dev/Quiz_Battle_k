@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Trophy, Home, Download, Medal } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { saveResultToSheets } from '../lib/gas'
+import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
 import { SS, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
 import type { Player, QuestionSet } from '../types'
@@ -35,19 +35,21 @@ export default function ResultPage() {
       const mode = session?.game_mode ?? 'classic'
       setGameMode(mode)
 
-      if (session) {
-        const { data: qs } = await supabase
-          .from('question_sets')
-          .select('*')
-          .eq('id', session.question_set_id)
-          .single()
-        if (qs) setQuestionSet({
-          id: qs.id,
-          title: qs.title,
-          description: qs.description,
-          createdAt: qs.created_at,
-          updatedAt: qs.updated_at,
-        })
+      if (session?.question_set_id) {
+        try {
+          const qs = await getSetFromDrive(session.question_set_id)
+          if (qs) {
+            setQuestionSet({
+              id: qs.id,
+              title: qs.title,
+              description: qs.description,
+              createdAt: qs.createdAt,
+              updatedAt: qs.updatedAt,
+            })
+          }
+        } catch {
+          // 문제 세트를 찾지 못해도 결과 화면은 표시
+        }
       }
 
       // 플레이어 목록

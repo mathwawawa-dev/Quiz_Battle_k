@@ -51,7 +51,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="mt-8 text-slate-600 text-xs">
-        v1.9.5_20261223_0228_구글드라이브GAS스크립트추가
+        v1.9.6_20261223_0238_구글드라이브JSON연동
       </p>
     </div>
   )

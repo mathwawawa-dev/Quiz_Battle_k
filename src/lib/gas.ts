@@ -1,8 +1,124 @@
+import type { Question } from '../types'
+
 /**
- * 게임 종료 후 결과를 GAS(Google Apps Script)를 통해 Google Sheets에 저장
+ * Quiz Battle K — Google Apps Script (GAS) 연동
+ *  - Google Drive JSON 문제 세트 CRUD (`sets/` 하위 폴더)
+ *  - Google Drive 이미지 업로드 (`images/` 하위 폴더)
+ *  - Google Sheets 게임 결과 저장 / 문제 세트 백업
  */
 export const DEFAULT_GAS_ENDPOINT =
-  'https://script.google.com/macros/s/AKfycbyDN4C_F4HlCZFuWXyywBjNFyiloFW1n5hCc7yyTOsmEa38dI1jnLcfXEASdDRL8kuJ/exec'
+  'https://script.google.com/macros/s/AKfycbyjcFmZtgZ7COIeeEAxwZkdSk7kqU67SKgwgmejCnYy7WfFWpi11UU1Cgeur26VUJV6/exec'
+
+function getGasEndpoint(): string {
+  return (import.meta.env.VITE_GAS_ENDPOINT as string | undefined)?.trim() || DEFAULT_GAS_ENDPOINT
+}
+
+async function gasGet<T>(params: Record<string, string>): Promise<T> {
+  const endpoint = getGasEndpoint()
+  const qs = new URLSearchParams(params).toString()
+  const res = await fetch(`${endpoint}?${qs}`, { method: 'GET', redirect: 'follow' })
+  if (!res.ok) {
+    throw new Error(`GAS GET 오류 (${res.status})`)
+  }
+  const data = await res.json()
+  if (data && data.ok === false) {
+    throw new Error(data.error || 'GAS 요청이 실패했습니다.')
+  }
+  return data as T
+}
+
+async function gasPost<T>(body: Record<string, unknown>): Promise<T> {
+  const endpoint = getGasEndpoint()
+  // text/plain은 CORS preflight(OPTIONS)를 발생시키지 않아 GAS 응답 JSON을 직접 읽을 수 있음
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+    redirect: 'follow',
+  })
+  if (!res.ok) {
+    throw new Error(`GAS POST 오류 (${res.status})`)
+  }
+  const data = await res.json()
+  if (data && data.ok === false) {
+    throw new Error(data.error || 'GAS 요청이 실패했습니다.')
+  }
+  return data as T
+}
+
+// ─── Google Drive JSON 문제 세트 ─────────────────────────────────────────────
+
+export interface DriveSetSummary {
+  id: string
+  title: string
+  description?: string
+  questionCount: number
+  createdAt: string
+  updatedAt: string
+  fileId?: string
+}
+
+export interface DriveSetData {
+  id: string
+  title: string
+  description?: string
+  questions: Question[]
+  createdAt: string
+  updatedAt: string
+}
+
+export async function listSetsFromDrive(): Promise<DriveSetSummary[]> {
+  const res = await gasGet<{ ok: true; sets: DriveSetSummary[] }>({ action: 'list_sets' })
+  return res.sets || []
+}
+
+export async function getSetFromDrive(setId: string): Promise<DriveSetData> {
+  const res = await gasGet<{ ok: true; set: DriveSetData }>({ action: 'get_set', setId })
+  return res.set
+}
+
+export async function saveSetToDrive(set: DriveSetData): Promise<{ id: string; updatedAt: string }> {
+  const res = await gasPost<{ ok: true; id: string; updatedAt: string }>({
+    action: 'save_set',
+    ...set,
+  })
+  return { id: res.id, updatedAt: res.updatedAt }
+}
+
+export async function deleteSetFromDrive(setId: string): Promise<boolean> {
+  await gasPost<{ ok: true }>({ action: 'delete_set', setId })
+  return true
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result || ''))
+    reader.onerror = () => reject(new Error('이미지 파일을 읽을 수 없습니다.'))
+    reader.readAsDataURL(file)
+  })
+}
+
+export async function uploadImageToDrive(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('이미지 파일만 업로드할 수 있습니다.')
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('이미지 크기는 5MB 이하만 업로드할 수 있습니다.')
+  }
+  const dataUrl = await fileToDataUrl(file)
+  const ext = file.name.split('.').pop() || 'png'
+  const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`
+  const res = await gasPost<{ ok: true; url: string }>({
+    action: 'upload_image',
+    fileName,
+    mimeType: file.type,
+    dataUrl,
+  })
+  return res.url
+}
+
+// ─── Google Sheets 결과 저장 / 문제 백업 ─────────────────────────────────────
 
 export interface SaveResultPayload {
   action?: 'save_result'

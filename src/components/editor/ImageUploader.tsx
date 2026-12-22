@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { ImagePlus, Link, X } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
+import { uploadImageToDrive } from '../../lib/gas'
 
 interface ImageUploaderProps {
   value?: string
@@ -12,11 +12,12 @@ interface ImageUploaderProps {
  * - 드래그 앤 드롭
  * - 클립보드 붙여넣기 (Ctrl+V)
  * - URL 직접 입력
- * - Supabase Storage 업로드
+ * - Google Drive (GAS) 업로드
  */
 export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
   const [dragOver, setDragOver] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
   const [urlMode, setUrlMode] = useState(false)
   const [urlInput, setUrlInput] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -24,14 +25,15 @@ export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
   const uploadFile = useCallback(async (file: File) => {
     if (!file.type.startsWith('image/')) return
     setUploading(true)
-    const ext = file.name.split('.').pop()
-    const path = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-    const { error } = await supabase.storage.from('question-images').upload(path, file)
-    if (!error) {
-      const { data } = supabase.storage.from('question-images').getPublicUrl(path)
-      onChange(data.publicUrl)
+    setUploadError('')
+    try {
+      const publicUrl = await uploadImageToDrive(file)
+      onChange(publicUrl)
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : '이미지 업로드에 실패했습니다.')
+    } finally {
+      setUploading(false)
     }
-    setUploading(false)
   }, [onChange])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -122,6 +124,10 @@ export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
             </>
           )}
         </div>
+      )}
+
+      {uploadError && (
+        <p className="text-xs text-red-400">{uploadError}</p>
       )}
 
       {!urlMode && (

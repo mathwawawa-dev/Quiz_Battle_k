@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, Pencil, Trash2, Trophy, Play, Coins, Clock, Sparkles, FileSpreadsheet } from 'lucide-react'
 import { useQuestionSets } from '../hooks/useQuestionSets'
 import { supabase } from '../lib/supabase'
-import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
+import { getSetFromDrive, saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
 import { generatePin } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
@@ -60,11 +60,7 @@ export default function QuestionSetsPage() {
   const handleSaveSetToSheets = async (set: { id: string; title: string; description?: string }) => {
     setSavingSetId(set.id)
     try {
-      const { data: qData } = await supabase
-        .from('questions')
-        .select('*')
-        .eq('question_set_id', set.id)
-        .order('order_index', { ascending: true })
+      const driveSet = await getSetFromDrive(set.id)
 
       const typeLabels: Record<string, string> = {
         multiple_choice: '객관식',
@@ -74,19 +70,19 @@ export default function QuestionSetsPage() {
         ordering:        '순서 배열',
       }
 
-      const exportQuestions: QuestionSetExportItem[] = (qData || []).map((row, idx) => {
-        const choices = (row.choices as { id: string; text: string; isCorrect: boolean }[]) || []
+      const exportQuestions: QuestionSetExportItem[] = (driveSet.questions || []).map((q, idx) => {
+        const choices = q.choices || []
         const correctChoices = choices.filter(c => c.isCorrect).map(c => c.text)
-        const correctAns = (row.correct_answer as string) || correctChoices.join(', ')
+        const correctAns = q.correctAnswer || correctChoices.join(', ')
         return {
           orderIndex: idx + 1,
-          type: typeLabels[row.type as string] || (row.type as string),
-          content: (row.content as string) || '',
-          timeLimit: (row.time_limit as number) || 20,
-          points: (row.points as number) || 100,
+          type: typeLabels[q.type] || q.type,
+          content: q.content || '',
+          timeLimit: q.timeLimit || 20,
+          points: q.points || 100,
           choices: choices.map(c => c.text),
           correctAnswer: correctAns,
-          imageUrl: (row.image_url as string) || '',
+          imageUrl: q.imageUrl || '',
         }
       })
 

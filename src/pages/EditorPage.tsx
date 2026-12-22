@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Plus, Pencil, Trash2, Trophy, Clock, Star, FileSpreadsheet } from 'lucide-react'
 import { useQuestions } from '../hooks/useQuestions'
-import { supabase } from '../lib/supabase'
 import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
 import Button from '../components/ui/Button'
 import QuestionEditorModal from '../components/editor/QuestionEditorModal'
@@ -28,22 +27,14 @@ const TYPE_COLORS: Record<string, string> = {
 export default function EditorPage() {
   const { setId } = useParams<{ setId: string }>()
   const navigate = useNavigate()
-  const { questions, loading, addQuestion, updateQuestion, deleteQuestion, bulkAddQuestions } = useQuestions(setId!)
+  const { questions, setTitle, loading, addQuestion, updateQuestion, deleteQuestion, bulkAddQuestions } = useQuestions(setId!)
 
   const [showModal, setShowModal]         = useState(false)
   const [showExcelModal, setShowExcelModal] = useState(false)
   const [editTarget, setEditTarget]       = useState<Question | undefined>()
   const [deleteTarget, setDeleteTarget]   = useState<Question | undefined>()
-  const [setTitle, setSetTitle]           = useState<string>('')
   const [savingSheets, setSavingSheets]   = useState(false)
   const [sheetSaved, setSheetSaved]       = useState(false)
-
-  // 세트 제목 불러오기
-  useState(() => {
-    if (!setId) return
-    supabase.from('question_sets').select('title').eq('id', setId).single()
-      .then(({ data }) => { if (data) setSetTitle(data.title) })
-  })
 
   const handleExportToSheets = async () => {
     if (!setId) return

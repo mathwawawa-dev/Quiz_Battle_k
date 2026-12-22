@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { nanoid } from 'nanoid'
+import {
+  listSetsFromDrive,
+  getSetFromDrive,
+  saveSetToDrive,
+  deleteSetFromDrive,
+} from '../lib/gas'
 import type { QuestionSet } from '../types'
-
-function mapRow(row: Record<string, unknown>): QuestionSet {
-  return {
-    id: row.id as string,
-    title: row.title as string,
-    description: row.description as string | undefined,
-    createdAt: row.created_at as string,
-    updatedAt: row.updated_at as string,
-  }
-}
 
 export function useQuestionSets() {
   const [sets, setSets] = useState<QuestionSet[]>([])
@@ -22,42 +18,76 @@ export function useQuestionSets() {
   async function fetchSets() {
     setLoading(true)
     setError(null)
-    const { data, error } = await supabase
-      .from('question_sets')
-      .select('*')
-      .order('updated_at', { ascending: false })
-    if (error) { setError(error.message); setLoading(false); return }
-    setSets((data || []).map(mapRow))
-    setLoading(false)
+    try {
+      const data = await listSetsFromDrive()
+      setSets(data.map(s => ({
+        id: s.id,
+        title: s.title,
+        description: s.description || undefined,
+        createdAt: s.createdAt,
+        updatedAt: s.updatedAt,
+      })))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '문제 세트를 불러오지 못했습니다.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function createSet(title: string, description?: string): Promise<QuestionSet | null> {
-    const { data, error } = await supabase
-      .from('question_sets')
-      .insert({ title, description })
-      .select()
-      .single()
-    if (error || !data) return null
-    const newSet = mapRow(data)
-    setSets(prev => [newSet, ...prev])
-    return newSet
+    try {
+      const now = new Date().toISOString()
+      const id = nanoid(12)
+      const saved = await saveSetToDrive({
+        id,
+        title,
+        description,
+        questions: [],
+        createdAt: now,
+        updatedAt: now,
+      })
+      const newSet: QuestionSet = {
+        id: saved.id,
+        title,
+        description,
+        createdAt: now,
+        updatedAt: saved.updatedAt,
+      }
+      setSets(prev => [newSet, ...prev])
+      return newSet
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '문제 세트 생성에 실패했습니다.')
+      return null
+    }
   }
 
   async function updateSet(id: string, title: string, description?: string): Promise<boolean> {
-    const { error } = await supabase
-      .from('question_sets')
-      .update({ title, description, updated_at: new Date().toISOString() })
-      .eq('id', id)
-    if (error) return false
-    setSets(prev => prev.map(s => s.id === id ? { ...s, title, description } : s))
-    return true
+    try {
+      const existing = await getSetFromDrive(id)
+      const saved = await saveSetToDrive({
+        ...existing,
+        title,
+        description,
+      })
+      setSets(prev => prev.map(s => s.id === id
+        ? { ...s, title, description, updatedAt: saved.updatedAt }
+        : s))
+      return true
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '문제 세트 수정에 실패했습니다.')
+      return false
+    }
   }
 
   async function deleteSet(id: string): Promise<boolean> {
-    const { error } = await supabase.from('question_sets').delete().eq('id', id)
-    if (error) return false
-    setSets(prev => prev.filter(s => s.id !== id))
-    return true
+    try {
+      await deleteSetFromDrive(id)
+      setSets(prev => prev.filter(s => s.id !== id))
+      return true
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '문제 세트 삭제에 실패했습니다.')
+      return false
+    }
   }
 
   return { sets, loading, error, createSet, updateSet, deleteSet, refetch: fetchSets }
