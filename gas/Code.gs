@@ -1,0 +1,367 @@
+/**
+ * Quiz Battle K — Google Apps Script (Web App)
+ *
+ * 역할:
+ *  1) Google Drive 지정 폴더에 문제 세트 JSON 저장/조회/삭제 (sets/ 하위 폴더)
+ *  2) 문제 이미지 업로드 및 보기 권한 부여 (images/ 하위 폴더)
+ *  3) 기존 Google Sheets 결과 기록(save_result) 및 문제 백업(save_question_set) 유지
+ *
+ * 배포 방법:
+ *  1) script.google.com 프로젝트의 Code.gs에 이 코드 전체 붙여넣기
+ *  2) (선택) 프로젝트 설정 → 스크립트 속성에 ROOT_FOLDER_ID 등록
+ *  3) 배포 → 배포 관리 → 연필 아이콘 → 버전: "새 버전" → 배포
+ *     - 실행 사용자: 나
+ *     - 액세스 권한: 모든 사용자
+ */
+
+var DEFAULT_ROOT_FOLDER_ID = '1pSDQWLRiEzoNH9Ur7GtmIzEfyOxs8Vrm';
+var SETS_FOLDER_NAME = 'sets';
+var IMAGES_FOLDER_NAME = 'images';
+var MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
+
+// ─── 유틸리티 ────────────────────────────────────────────────────────────────
+
+function getRootFolderId_() {
+  var props = PropertiesService.getScriptProperties();
+  return props.getProperty('ROOT_FOLDER_ID') || DEFAULT_ROOT_FOLDER_ID;
+}
+
+function getOrCreateSubFolder_(parentFolder, name) {
+  var iter = parentFolder.getFoldersByName(name);
+  if (iter.hasNext()) {
+    return iter.next();
+  }
+  return parentFolder.createFolder(name);
+}
+
+function getDataFolders_() {
+  var root = DriveApp.getFolderById(getRootFolderId_());
+  return {
+    root: root,
+    sets: getOrCreateSubFolder_(root, SETS_FOLDER_NAME),
+    images: getOrCreateSubFolder_(root, IMAGES_FOLDER_NAME),
+  };
+}
+
+function jsonResponse_(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function sanitizeId_(raw) {
+  return String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+function findSetFile_(setsFolder, safeSetId) {
+  var fileName = safeSetId + '.json';
+  var iter = setsFolder.getFilesByName(fileName);
+  if (iter.hasNext()) {
+    return iter.next();
+  }
+  return null;
+}
+
+function getOrCreateSheet_(name, headers) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) return null;
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    if (headers && headers.length > 0) {
+      sheet.appendRow(headers);
+    }
+  }
+  return sheet;
+}
+
+// ─── GET (조회) ──────────────────────────────────────────────────────────────
+
+function doGet(e) {
+  try {
+    var params = (e && e.parameter) || {};
+    var action = params.action || 'ping';
+
+    if (action === 'ping') {
+      var folders = getDataFolders_();
+      return jsonResponse_({
+        ok: true,
+        service: 'Quiz Battle K GAS',
+        rootFolderName: folders.root.getName(),
+        setsFolderId: folders.sets.getId(),
+        imagesFolderId: folders.images.getId(),
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    if (action === 'list_sets') {
+      return jsonResponse_(listSets_());
+    }
+
+    if (action === 'get_set') {
+      var setId = sanitizeId_(params.setId);
+      if (!setId) {
+        return jsonResponse_({ ok: false, error: 'setId 파라미터가 필요합니다.' });
+      }
+      return jsonResponse_(getSet_(setId));
+    }
+
+    return jsonResponse_({ ok: false, error: '알 수 없는 action: ' + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
+}
+
+// ─── POST (저장/수정/삭제/업로드) ───────────────────────────────────────────
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var body = JSON.parse(raw);
+    var action = body.action || '';
+
+    if (action === 'save_set') {
+      return jsonResponse_(saveSet_(body));
+    }
+
+    if (action === 'delete_set') {
+      return jsonResponse_(deleteSet_(body));
+    }
+
+    if (action === 'upload_image') {
+      return jsonResponse_(uploadImage_(body));
+    }
+
+    if (action === 'save_result') {
+      return jsonResponse_(saveResultToSheet_(body));
+    }
+
+    if (action === 'save_question_set') {
+      return jsonResponse_(saveQuestionSetToSheet_(body));
+    }
+
+    return jsonResponse_({ ok: false, error: '알 수 없는 action: ' + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ─── Drive JSON 문제 세트 CRUD ───────────────────────────────────────────────
+
+function listSets_() {
+  var folders = getDataFolders_();
+  var iter = folders.sets.getFilesByType('application/json');
+  var sets = [];
+
+  while (iter.hasNext()) {
+    var file = iter.next();
+    if (file.isTrashed()) continue;
+    try {
+      var parsed = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+      sets.push({
+        id: parsed.id || file.getName().replace(/\.json$/i, ''),
+        title: parsed.title || '제목 없음',
+        description: parsed.description || '',
+        questionCount: Array.isArray(parsed.questions) ? parsed.questions.length : 0,
+        createdAt: parsed.createdAt || file.getDateCreated().toISOString(),
+        updatedAt: parsed.updatedAt || file.getLastUpdated().toISOString(),
+        fileId: file.getId(),
+      });
+    } catch (parseErr) {
+      // 손상된 JSON 파일은 목록에서 건너뜀
+    }
+  }
+
+  sets.sort(function (a, b) {
+    return String(b.updatedAt).localeCompare(String(a.updatedAt));
+  });
+
+  return { ok: true, sets: sets };
+}
+
+function getSet_(safeSetId) {
+  var folders = getDataFolders_();
+  var file = findSetFile_(folders.sets, safeSetId);
+  if (!file || file.isTrashed()) {
+    return { ok: false, error: '문제 세트를 찾을 수 없습니다.' };
+  }
+
+  var data = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+  return { ok: true, set: data, fileId: file.getId() };
+}
+
+function saveSet_(body) {
+  var safeSetId = sanitizeId_(body.id || body.setId);
+  if (!safeSetId) {
+    return { ok: false, error: '유효한 id가 필요합니다.' };
+  }
+
+  var now = new Date().toISOString();
+  var folders = getDataFolders_();
+  var existing = findSetFile_(folders.sets, safeSetId);
+
+  var payload = {
+    schemaVersion: 1,
+    id: safeSetId,
+    title: String(body.title || '제목 없음'),
+    description: body.description ? String(body.description) : '',
+    questions: Array.isArray(body.questions) ? body.questions : [],
+    createdAt: body.createdAt || (existing ? existing.getDateCreated().toISOString() : now),
+    updatedAt: now,
+  };
+
+  var jsonText = JSON.stringify(payload, null, 2);
+  var fileName = safeSetId + '.json';
+
+  if (existing && !existing.isTrashed()) {
+    existing.setContent(jsonText);
+    return { ok: true, id: safeSetId, fileId: existing.getId(), updatedAt: now };
+  }
+
+  var blob = Utilities.newBlob(jsonText, 'application/json', fileName);
+  var created = folders.sets.createFile(blob);
+  return { ok: true, id: safeSetId, fileId: created.getId(), updatedAt: now };
+}
+
+function deleteSet_(body) {
+  var safeSetId = sanitizeId_(body.id || body.setId);
+  if (!safeSetId) {
+    return { ok: false, error: '유효한 id가 필요합니다.' };
+  }
+
+  var folders = getDataFolders_();
+  var iter = folders.sets.getFilesByName(safeSetId + '.json');
+  var deleted = 0;
+
+  while (iter.hasNext()) {
+    var file = iter.next();
+    if (!file.isTrashed()) {
+      file.setTrashed(true);
+      deleted++;
+    }
+  }
+
+  return { ok: true, id: safeSetId, deletedCount: deleted };
+}
+
+// ─── Drive 이미지 업로드 ─────────────────────────────────────────────────────
+
+function uploadImage_(body) {
+  var rawData = String(body.dataUrl || body.base64Data || '');
+  if (!rawData) {
+    return { ok: false, error: '이미지 데이터가 없습니다.' };
+  }
+
+  var mimeType = String(body.mimeType || '');
+  var base64Part = rawData;
+
+  var match = rawData.match(/^data:([^;]+);base64,(.+)$/);
+  if (match) {
+    mimeType = match[1];
+    base64Part = match[2];
+  }
+
+  if (!mimeType || mimeType.indexOf('image/') !== 0) {
+    return { ok: false, error: '이미지 파일만 업로드할 수 있습니다.' };
+  }
+
+  var bytes = Utilities.base64Decode(base64Part);
+  if (bytes.length > MAX_IMAGE_BYTES) {
+    return { ok: false, error: '이미지 크기는 5MB 이하만 가능합니다.' };
+  }
+
+  var extMap = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
+    'image/gif': 'gif',
+    'image/webp': 'webp',
+    'image/svg+xml': 'svg',
+  };
+  var ext = extMap[mimeType] || 'png';
+  var safeName = String(body.fileName || ('img_' + Date.now())).replace(/[^a-zA-Z0-9._-]/g, '_');
+  if (safeName.indexOf('.') === -1) {
+    safeName = safeName + '.' + ext;
+  }
+
+  var folders = getDataFolders_();
+  var blob = Utilities.newBlob(bytes, mimeType, safeName);
+  var file = folders.images.createFile(blob);
+
+  // 학생 크롬북에서 <img>로 바로 불러올 수 있도록 링크 보기 권한만 부여
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  var fileId = file.getId();
+  return {
+    ok: true,
+    fileId: fileId,
+    fileName: safeName,
+    url: 'https://lh3.googleusercontent.com/d/' + fileId,
+    viewUrl: file.getUrl(),
+  };
+}
+
+// ─── 기존 Google Sheets 연동 유지 ────────────────────────────────────────────
+
+function saveResultToSheet_(body) {
+  var sheet = getOrCreateSheet_('게임결과', [
+    '저장시각', '세션ID', '문제세트', '게임모드', '순위', '닉네임', '점수', '골드', '응답JSON',
+  ]);
+  if (!sheet) {
+    return { ok: false, error: '연결된 Google Sheets가 없습니다.' };
+  }
+
+  var players = Array.isArray(body.players) ? body.players : [];
+  var savedAt = body.savedAt || new Date().toISOString();
+
+  players.forEach(function (p, idx) {
+    sheet.appendRow([
+      savedAt,
+      body.sessionId || '',
+      body.questionSetTitle || '',
+      body.gameMode || '',
+      idx + 1,
+      p.nickname || '',
+      p.score || 0,
+      p.gold || 0,
+      JSON.stringify(p.answers || {}),
+    ]);
+  });
+
+  return { ok: true, rows: players.length };
+}
+
+function saveQuestionSetToSheet_(body) {
+  var sheet = getOrCreateSheet_('문제세트백업', [
+    '저장시각', '세트ID', '제목', '번호', '유형', '문제내용', '제한시간', '배점', '선택지JSON', '정답', '이미지URL',
+  ]);
+  if (!sheet) {
+    return { ok: false, error: '연결된 Google Sheets가 없습니다.' };
+  }
+
+  var questions = Array.isArray(body.questions) ? body.questions : [];
+  var savedAt = body.savedAt || new Date().toISOString();
+
+  questions.forEach(function (q, idx) {
+    sheet.appendRow([
+      savedAt,
+      body.setId || '',
+      body.title || '',
+      q.orderIndex || (idx + 1),
+      q.type || '',
+      q.content || '',
+      q.timeLimit || 20,
+      q.points || 100,
+      JSON.stringify(q.choices || []),
+      q.correctAnswer || '',
+      q.imageUrl || '',
+    ]);
+  });
+
+  return { ok: true, rows: questions.length };
+}
