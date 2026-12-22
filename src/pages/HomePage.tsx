@@ -12,45 +12,42 @@ import { isTeacherUnlocked, setTeacherUnlocked } from '../utils/teacherAuth'
 export default function HomePage() {
   const navigate = useNavigate()
   const [teacherMode, setTeacherMode] = useState(() => isTeacherUnlocked())
-  const [showPinModal, setShowPinModal] = useState(false)
+  const [pinActive, setPinActive] = useState(false)
   const [pinInput, setPinInput] = useState('')
-  const [pinError, setPinError] = useState('')
   const [verifying, setVerifying] = useState(false)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && !e.altKey && !e.metaKey && (e.code === 'Space' || e.key === ' ')) {
         e.preventDefault()
-        setPinError('')
         setPinInput('')
-        setShowPinModal(prev => !prev)
-      } else if (e.key === 'Escape' && showPinModal) {
-        setShowPinModal(false)
+        setPinActive(prev => !prev)
+      } else if (e.key === 'Escape' && pinActive) {
+        setPinInput('')
+        setPinActive(false)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [showPinModal])
+  }, [pinActive])
 
   const handleVerifyPin = async (e: FormEvent) => {
     e.preventDefault()
-    if (!pinInput.trim() || verifying) return
+    const trimmed = pinInput.trim()
+    if (!trimmed || verifying) return
     setVerifying(true)
-    setPinError('')
+    setPinInput('')
     try {
-      const result = await verifyTeacherPin(pinInput)
+      const result = await verifyTeacherPin(trimmed)
       if (result.ok) {
         setTeacherUnlocked(true)
         setTeacherMode(true)
-        setShowPinModal(false)
-        setPinInput('')
-      } else {
-        setPinError(result.error || 'PIN이 일치하지 않습니다.')
       }
     } catch {
-      setPinError('서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.')
+      // 화면(프로젝터) 노출 방지를 위해 오류 메시지는 표시하지 않음
     } finally {
       setVerifying(false)
+      setPinActive(false)
     }
   }
 
@@ -117,53 +114,31 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="mt-8 text-slate-600 text-xs">
-        v1.10.1_20261223_0333_교사PIN인증잠금
+        v1.10.2_20261223_0338_투명교사PIN입력창
       </p>
 
-      {/* 숨김 교사 PIN 입력 모달 (Ctrl + Space 호출) */}
-      {showPinModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
-          onClick={e => { if (e.target === e.currentTarget) setShowPinModal(false) }}
+      {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
+      {pinActive && (
+        <form
+          onSubmit={handleVerifyPin}
+          className="fixed top-0 left-0 w-px h-px overflow-hidden opacity-0"
+          aria-hidden="true"
         >
-          <form
-            onSubmit={handleVerifyPin}
-            className="w-full max-w-xs bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <div className="flex items-center gap-2 text-amber-400 font-bold text-base">
-              <Lock className="w-4 h-4" />
-              <span>교사 인증</span>
-            </div>
-            <input
-              type="password"
-              value={pinInput}
-              onChange={e => { setPinInput(e.target.value); setPinError('') }}
-              placeholder="PIN 입력"
-              autoFocus
-              className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
-                text-center tracking-[0.25em] placeholder-slate-500 focus:outline-none focus:border-amber-400"
-            />
-            {pinError && (
-              <p className="text-red-400 text-xs text-center">{pinError}</p>
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setShowPinModal(false)}
-                className="flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-semibold cursor-pointer"
-              >
-                취소
-              </button>
-              <button
-                type="submit"
-                disabled={verifying || !pinInput.trim()}
-                className="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-900 text-sm font-bold cursor-pointer"
-              >
-                {verifying ? '확인 중...' : '확인'}
-              </button>
-            </div>
-          </form>
-        </div>
+          <input
+            type="password"
+            value={pinInput}
+            onChange={e => setPinInput(e.target.value)}
+            onBlur={() => {
+              if (!verifying) {
+                setPinInput('')
+                setPinActive(false)
+              }
+            }}
+            autoComplete="off"
+            autoFocus
+            tabIndex={-1}
+          />
+        </form>
       )}
     </div>
   )
