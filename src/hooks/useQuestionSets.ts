@@ -24,6 +24,7 @@ export function useQuestionSets() {
         id: s.id,
         title: s.title,
         description: s.description || undefined,
+        questionCount: s.questionCount ?? 0,
         createdAt: s.createdAt,
         updatedAt: s.updatedAt,
       })))
@@ -50,6 +51,7 @@ export function useQuestionSets() {
         id: saved.id,
         title,
         description,
+        questionCount: 0,
         createdAt: now,
         updatedAt: saved.updatedAt,
       }

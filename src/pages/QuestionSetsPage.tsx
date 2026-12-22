@@ -187,7 +187,12 @@ export default function QuestionSetsPage() {
               key={set.id}
               className="bg-slate-800 rounded-2xl p-5 border border-slate-700 hover:border-slate-600 transition-colors"
             >
-              <h2 className="text-lg font-bold text-white mb-1 truncate">{set.title}</h2>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h2 className="text-lg font-bold text-white truncate">{set.title}</h2>
+                <span className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-700 text-amber-300">
+                  {set.questionCount ?? 0}문항
+                </span>
+              </div>
               {set.description && (
                 <p className="text-slate-400 text-sm mb-3 line-clamp-2">{set.description}</p>
               )}

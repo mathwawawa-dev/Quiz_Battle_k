@@ -32,6 +32,7 @@ export interface QuestionSet {
   id: string
   title: string
   description?: string
+  questionCount?: number
   createdAt: string
   updatedAt: string
 }
