@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import type { Choice, QuestionType } from '../../types'
@@ -18,7 +19,7 @@ interface ChoiceListProps {
  * - short_answer: 정답 텍스트 입력
  * - ordering: 순서 배열 (텍스트 입력, isCorrect 무관)
  */
-export default function ChoiceList({
+function ChoiceList({
   type, choices, correctAnswer, onChange, onCorrectAnswerChange
 }: ChoiceListProps) {
 
@@ -169,3 +170,5 @@ export default function ChoiceList({
     </div>
   )
 }
+
+export default memo(ChoiceList)

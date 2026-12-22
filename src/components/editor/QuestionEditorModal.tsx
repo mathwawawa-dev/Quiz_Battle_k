@@ -73,7 +73,12 @@ export default function QuestionEditorModal({ question, onSave, onClose }: Quest
     if (correctAnswer !== (question.correctAnswer ?? '')) return true
     if (timeLimit !== question.timeLimit) return true
     if (points !== question.points) return true
-    if (JSON.stringify(choices) !== JSON.stringify(question.choices)) return true
+    if (choices.length !== question.choices.length) return true
+    for (let i = 0; i < choices.length; i++) {
+      const a = choices[i]
+      const b = question.choices[i]
+      if (a.id !== b.id || a.text !== b.text || a.isCorrect !== b.isCorrect) return true
+    }
     return false
   }, [question, type, content, imageUrl, correctAnswer, timeLimit, points, choices])
 

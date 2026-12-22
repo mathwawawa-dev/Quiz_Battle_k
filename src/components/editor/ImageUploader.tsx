@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { memo, useCallback, useRef, useState } from 'react'
 import { ImagePlus, Link, X } from 'lucide-react'
 import { uploadImageToDrive } from '../../lib/gas'
 
@@ -14,7 +14,7 @@ interface ImageUploaderProps {
  * - URL 직접 입력
  * - Google Drive (GAS) 업로드
  */
-export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
+function ImageUploader({ value, onChange }: ImageUploaderProps) {
   const [dragOver, setDragOver] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
@@ -142,3 +142,5 @@ export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
     </div>
   )
 }
+
+export default memo(ImageUploader)

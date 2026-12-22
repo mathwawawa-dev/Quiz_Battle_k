@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useDeferredValue, useMemo, useState } from 'react'
 import { renderMath } from '../../utils/math'
 
 interface MathEditorProps {
@@ -13,9 +13,14 @@ interface MathEditorProps {
  * LaTeX 수식 입력 + 실시간 KaTeX 미리보기 텍스트에어리어
  * $...$ (인라인), $$...$$ (디스플레이) 모두 지원
  */
-export default function MathEditor({ label, value, onChange, placeholder, rows = 4 }: MathEditorProps) {
+function MathEditor({ label, value, onChange, placeholder, rows = 4 }: MathEditorProps) {
   const [showPreview, setShowPreview] = useState(true)
-  const rendered = renderMath(value)
+  // 입력 반응을 막지 않도록 미리보기 렌더링만 지연 처리
+  const deferredValue = useDeferredValue(value)
+  const rendered = useMemo(() => {
+    if (!showPreview || !deferredValue.trim()) return ''
+    return renderMath(deferredValue)
+  }, [showPreview, deferredValue])
 
   return (
     <div className="space-y-2">
@@ -40,7 +45,7 @@ export default function MathEditor({ label, value, onChange, placeholder, rows =
           focus:border-amber-400 transition-colors"
       />
 
-      {showPreview && value.trim() && (
+      {showPreview && deferredValue.trim() && (
         <div className="bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 min-h-[48px]">
           <p className="text-xs text-slate-500 mb-1">미리보기</p>
           <div
@@ -57,3 +62,5 @@ export default function MathEditor({ label, value, onChange, placeholder, rows =
     </div>
   )
 }
+
+export default memo(MathEditor)

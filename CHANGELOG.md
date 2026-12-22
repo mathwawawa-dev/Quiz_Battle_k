@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.9.9_20261223_0318_문제편집기입력지연개선 | 문제 추가/편집 모달 타이핑 끊김 개선: `MathEditor` KaTeX 렌더링 `useDeferredValue`+`useMemo` 지연/캐싱(미리보기 숨김 시 미렌더), `MathEditor`·`ChoiceList`·`ImageUploader` `React.memo` 적용, `Modal` `backdrop-blur-sm` 제거, `isDirty` `JSON.stringify` 비교 제거 |
 | v1.9.8_20261223_0258_QuizBattleK리브랜딩 | `Gold Quest` → `Quiz Battle K` 전체 리브랜딩(`package.json`, `index.html`, UI 6개 페이지) 및 문서 현행화(`AGENTS.md`, `ARCHITECTURE.md`, `UI_IDENTIFIERS.md` — React 19/Vite 8/Firebase RTDB/Google Drive JSON/30인 기준) |
 | v1.9.7_20261223_0256_FirebaseRTDB전환 | Supabase 완전 제거(`@supabase/supabase-js` 삭제, `src/lib/supabase.ts` 삭제) 및 Firebase Realtime DB 전환(`src/lib/firebase.ts` 신규, `useGameSession`/`usePlayers`/`QuestionSetsPage`/`PlayerJoinPage`/`PlayerGamePage`/`PlayerGoldQuestPage`/`ResultPage` 마이그레이션, `runTransaction` 경합 방지, `.env.example` 갱신, 홈 카드 `30인 동시 플레이` / `Firebase Realtime DB 기반` 갱신) |
 | v1.9.6_20261223_0238_구글드라이브JSON연동 | 문제 세트 CRUD(`useQuestionSets`), 문제 CRUD(`useQuestions`), 이미지 업로드(`ImageUploader`), `EditorPage`, `QuestionSetsPage`(시트백업), `ResultPage` 세트 조회를 Google Drive(GAS) JSON 구조로 전환 및 새 GAS 엔드포인트 적용 |

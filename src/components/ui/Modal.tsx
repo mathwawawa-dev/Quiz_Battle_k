@@ -20,7 +20,7 @@ export default function Modal({ title, onClose, children, size = 'lg' }: ModalPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className={`w-full ${sizes[size]} bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 flex flex-col max-h-[90vh]`}>
