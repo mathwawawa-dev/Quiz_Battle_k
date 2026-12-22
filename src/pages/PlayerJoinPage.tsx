@@ -1,0 +1,362 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Trophy, LogIn, RotateCcw, ArrowRight } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { getSavedPlayerSession, savePlayerSession, clearPlayerSession, SS, type SavedPlayerSession } from '../utils/gameUtils'
+import Button from '../components/ui/Button'
+
+type Step = 'pin' | 'nickname' | 'waiting'
+
+export default function PlayerJoinPage() {
+  const navigate = useNavigate()
+  const [step, setStep]         = useState<Step>('pin')
+  const [pinInput, setPinInput] = useState('')
+  const [nickname, setNickname] = useState('')
+  const [error, setError]       = useState('')
+  const [loading, setLoading]   = useState(false)
+  const [sessionStatus, setSessionStatus] = useState<string>('waiting')
+
+  // 복구 가능한 저장된 세션 정보
+  const [savedSession, setSavedSession] = useState<SavedPlayerSession | null>(null)
+
+  // 세션 정보 (PIN 확인 후 채워짐)
+  const sessionRef = useRef<{ id: string; status: string; pin: string; gameMode: string } | null>(null)
+
+  // ── 저장된 세션 확인 및 복구 감지 ──────────────────────────────
+  useEffect(() => {
+    const checkActiveSession = async () => {
+      const saved = getSavedPlayerSession()
+      if (!saved) return
+
+      // DB에서 실제 세션 상태 및 플레이어 존재 여부 검증
+      const { data: session } = await supabase
+        .from('game_sessions')
+        .select('id, status, pin, game_mode')
+        .eq('id', saved.sessionId)
+        .maybeSingle()
+
+      if (!session || session.status === 'finished') {
+        clearPlayerSession()
+        return
+      }
+
+      // 플레이어도 존재하는지 확인
+      const { data: player } = await supabase
+        .from('players')
+        .select('id')
+        .eq('id', saved.playerId)
+        .maybeSingle()
+
+      if (!player) {
+        clearPlayerSession()
+        return
+      }
+
+      setSavedSession({ ...saved, pin: session.pin })
+    }
+
+    checkActiveSession()
+  }, [navigate])
+
+  // 저장된 세션으로 바로 이어하기
+  const handleResumeSavedSession = async () => {
+    if (!savedSession) return
+    setLoading(true)
+
+    const { data: session } = await supabase
+      .from('game_sessions')
+      .select('status, game_mode')
+      .eq('id', savedSession.sessionId)
+      .single()
+
+    setLoading(false)
+    if (!session || session.status === 'finished') {
+      alert('이미 종료된 게임 세션입니다.')
+      clearPlayerSession()
+      setSavedSession(null)
+      return
+    }
+
+    savePlayerSession(savedSession)
+
+    if (session.status === 'in_progress') {
+      const path = session.game_mode === 'gold_quest'
+        ? `/play/goldquest/${savedSession.sessionId}`
+        : `/play/game/${savedSession.sessionId}`
+      navigate(path, { replace: true })
+    } else {
+      sessionRef.current = {
+        id: savedSession.sessionId,
+        status: session.status,
+        pin: savedSession.pin ?? '',
+        gameMode: session.game_mode ?? 'classic',
+      }
+      setStep('waiting')
+    }
+  }
+
+  // 저장된 세션 버리고 새로 참여
+  const handleDiscardSavedSession = () => {
+    clearPlayerSession()
+    setSavedSession(null)
+  }
+
+  // ── Step 1: PIN 확인 ──────────────────────────────────
+  const handleCheckPin = async () => {
+    const pin = pinInput.trim()
+    if (pin.length !== 6) { setError('6자리 숫자를 입력해주세요.'); return }
+    setLoading(true)
+    setError('')
+
+    const { data, error: dbErr } = await supabase
+      .from('game_sessions')
+      .select('id, status, pin, game_mode')
+      .eq('pin', pin)
+      .single()
+
+    setLoading(false)
+    if (dbErr || !data) { setError('해당 PIN의 게임을 찾을 수 없습니다.'); return }
+    if (data.status === 'finished') { setError('이미 종료된 게임입니다.'); return }
+
+    sessionRef.current = {
+      id: data.id,
+      status: data.status,
+      pin: data.pin,
+      gameMode: data.game_mode ?? 'classic',
+    }
+    setSessionStatus(data.status)
+    setStep('nickname')
+  }
+
+  // ── Step 2: 닉네임 입력 → 신규 등록 또는 재접속 ──────
+  const handleJoin = async () => {
+    const name = nickname.trim()
+    if (!name) { setError('닉네임을 입력해주세요.'); return }
+    if (!sessionRef.current) return
+    setLoading(true)
+    setError('')
+
+    const { data: existing } = await supabase
+      .from('players')
+      .select('id, nickname')
+      .eq('session_id', sessionRef.current.id)
+      .eq('nickname', name)
+      .maybeSingle()
+
+    // 1) 기존 플레이어가 존재하는 경우 (재접속)
+    if (existing) {
+      setLoading(false)
+      savePlayerSession({
+        playerId: existing.id,
+        nickname: existing.nickname,
+        sessionId: sessionRef.current.id,
+        pin: sessionRef.current.pin,
+      })
+
+      if (sessionRef.current.status === 'in_progress') {
+        const path = sessionRef.current.gameMode === 'gold_quest'
+          ? `/play/goldquest/${sessionRef.current.id}`
+          : `/play/game/${sessionRef.current.id}`
+        navigate(path, { replace: true })
+        return
+      } else {
+        setStep('waiting')
+        return
+      }
+    }
+
+    // 2) 신규 참여인데 이미 게임이 시작된 경우
+    if (sessionRef.current.status === 'in_progress') {
+      setLoading(false)
+      setError('게임이 이미 진행 중입니다. 이전에 참여했던 닉네임을 입력하여 재접속하세요.')
+      return
+    }
+
+    // 3) 대기실 상태에서 신규 플레이어 등록
+    const { data: player, error: insertErr } = await supabase
+      .from('players')
+      .insert({ session_id: sessionRef.current.id, nickname: name, score: 0, gold: 0, answers: {} })
+      .select()
+      .single()
+
+    setLoading(false)
+    if (insertErr || !player) { setError('참여 중 오류가 발생했습니다. 다시 시도해주세요.'); return }
+
+    savePlayerSession({
+      playerId: player.id,
+      nickname: name,
+      sessionId: sessionRef.current.id,
+      pin: sessionRef.current.pin,
+    })
+    setStep('waiting')
+  }
+
+  // ── Step 3: 대기실 — 게임 시작 감지 ──────────────────
+  useEffect(() => {
+    if (step !== 'waiting') return
+    const sid = sessionRef.current?.id ?? getSavedPlayerSession()?.sessionId
+    if (!sid) return
+
+    const channel = supabase
+      .channel(`join-wait-${sid}`)
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'game_sessions',
+        filter: `id=eq.${sid}`,
+      }, payload => {
+        const updated = payload.new as { status: string; game_mode?: string }
+        if (updated.status === 'in_progress') {
+          const mode = updated.game_mode ?? sessionRef.current?.gameMode ?? 'classic'
+          const path = mode === 'gold_quest'
+            ? `/play/goldquest/${sid}`
+            : `/play/game/${sid}`
+          navigate(path, { replace: true })
+        }
+      })
+      .subscribe()
+
+    return () => { supabase.removeChannel(channel) }
+  }, [step, navigate])
+
+  // ── 렌더 ─────────────────────────────────────────────
+  return (
+    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
+      <div className="w-full max-w-sm">
+        {/* 로고 */}
+        <div className="flex items-center justify-center gap-2 mb-10">
+          <Trophy className="w-8 h-8 text-amber-400" />
+          <span className="text-2xl font-black text-amber-400">Gold Quest</span>
+        </div>
+
+        {/* ── PIN 입력 단계 ── */}
+        {step === 'pin' && (
+          <div className="space-y-5">
+            {/* 저장된 세션 바로가기 배너 */}
+            {savedSession && (
+              <div className="bg-amber-500/10 border border-amber-400/40 rounded-2xl p-4 text-center space-y-3 mb-2 animate-[fadeIn_0.3s_ease]">
+                <div className="flex items-center justify-center gap-1.5 text-amber-400 text-sm font-bold">
+                  <RotateCcw className="w-4 h-4" />
+                  <span>진행 중인 게임 복구 가능</span>
+                </div>
+                <p className="text-white text-sm">
+                  <span className="font-bold text-amber-300">"{savedSession.nickname}"</span> 님으로 참여 중이던 세션이 있습니다.
+                </p>
+                <div className="flex flex-col gap-2 pt-1">
+                  <Button
+                    onClick={handleResumeSavedSession}
+                    disabled={loading}
+                    className="w-full flex items-center justify-center gap-1.5"
+                  >
+                    <span>바로 이어하기</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={handleDiscardSavedSession}
+                    className="text-xs text-slate-400 hover:text-slate-200 underline cursor-pointer"
+                  >
+                    새로운 게임 참여하기
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <h1 className="text-center text-white text-xl font-bold">게임 참여</h1>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-300">게임 코드 (6자리)</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={pinInput}
+                onChange={e => { setPinInput(e.target.value.replace(/\D/g, '')); setError('') }}
+                onKeyDown={e => e.key === 'Enter' && handleCheckPin()}
+                placeholder="123456"
+                autoFocus
+                className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white text-center
+                  text-3xl font-black tracking-[0.4em] placeholder-slate-600
+                  focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            {error && <p className="text-red-400 text-sm text-center">{error}</p>}
+            <Button
+              className="w-full flex items-center justify-center gap-2"
+              onClick={handleCheckPin}
+              disabled={loading || pinInput.length !== 6}
+            >
+              <LogIn className="w-4 h-4" />
+              {loading ? '확인 중...' : '다음'}
+            </Button>
+          </div>
+        )}
+
+        {/* ── 닉네임 입력 단계 ── */}
+        {step === 'nickname' && (
+          <div className="space-y-5">
+            <h1 className="text-center text-white text-xl font-bold">닉네임 입력</h1>
+
+            {sessionStatus === 'in_progress' && (
+              <div className="bg-amber-500/10 border border-amber-400/40 rounded-xl p-3 text-xs text-amber-300 leading-relaxed">
+                ⚡ 게임이 이미 진행 중입니다. 참여했던 본인의 닉네임을 입력하시면 기존 점수를 유지한 채 즉시 게임에 재접속합니다.
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-300">나의 닉네임</label>
+              <input
+                type="text"
+                maxLength={12}
+                value={nickname}
+                onChange={e => { setNickname(e.target.value); setError('') }}
+                onKeyDown={e => e.key === 'Enter' && handleJoin()}
+                placeholder="예: 수학왕김철수"
+                autoFocus
+                className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white text-center
+                  text-lg font-bold placeholder-slate-600 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            {error && <p className="text-red-400 text-sm text-center">{error}</p>}
+            <div className="flex gap-3">
+              <Button variant="secondary" className="flex-1" onClick={() => { setStep('pin'); setError('') }}>
+                뒤로
+              </Button>
+              <Button
+                className="flex-1 flex items-center justify-center gap-2"
+                onClick={handleJoin}
+                disabled={loading || !nickname.trim()}
+              >
+                {loading ? '확인 중...' : '참여하기 →'}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* ── 대기실 단계 ── */}
+        {step === 'waiting' && (
+          <div className="text-center space-y-6">
+            <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8">
+              <p className="text-slate-400 text-sm mb-2">참여 완료!</p>
+              <p className="text-3xl font-black text-white mb-1">
+                {sessionStorage.getItem(SS.NICKNAME)}
+              </p>
+              <p className="text-slate-500 text-xs">선생님이 게임을 시작할 때까지 기다려주세요.</p>
+            </div>
+
+            {/* 대기 애니메이션 */}
+            <div className="flex justify-center gap-1.5">
+              {[0, 1, 2, 3].map(i => (
+                <div
+                  key={i}
+                  className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-bounce"
+                  style={{ animationDelay: `${i * 0.15}s` }}
+                />
+              ))}
+            </div>
+            <p className="text-slate-500 text-sm">게임 시작을 기다리는 중...</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

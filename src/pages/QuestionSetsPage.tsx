@@ -1,0 +1,386 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Plus, Pencil, Trash2, Trophy, Play, Coins, Clock, Sparkles, FileSpreadsheet } from 'lucide-react'
+import { useQuestionSets } from '../hooks/useQuestionSets'
+import { supabase } from '../lib/supabase'
+import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
+import { generatePin } from '../utils/gameUtils'
+import Button from '../components/ui/Button'
+import Modal from '../components/ui/Modal'
+import type { GameMode } from '../types'
+
+export default function QuestionSetsPage() {
+  const navigate = useNavigate()
+  const { sets, loading, error, createSet, deleteSet } = useQuestionSets()
+  const [creating, setCreating] = useState(false)
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  // 게임 시작 모달 관련
+  const [modeModalTarget, setModeModalTarget] = useState<{ id: string; title: string } | null>(null)
+  const [chosenMode, setChosenMode] = useState<GameMode>('gold_quest')
+  const [timeLimitMinutes, setTimeLimitMinutes] = useState(5)
+  const [startingGame, setStartingGame] = useState(false)
+
+  const handleOpenModeModal = (setId: string, setTitle: string) => {
+    setModeModalTarget({ id: setId, title: setTitle })
+    setChosenMode('gold_quest')
+    setTimeLimitMinutes(5)
+  }
+
+  const handleConfirmStartGame = async () => {
+    if (!modeModalTarget) return
+    setStartingGame(true)
+    const pin = generatePin()
+    const { data: session, error: sessionErr } = await supabase
+      .from('game_sessions')
+      .insert({
+        pin,
+        question_set_id: modeModalTarget.id,
+        status: 'waiting',
+        current_question_index: 0,
+        game_mode: chosenMode,
+        time_limit_seconds: timeLimitMinutes * 60,
+      })
+      .select()
+      .single()
+
+    setStartingGame(false)
+    if (sessionErr || !session) { alert('게임 세션 생성에 실패했습니다.'); return }
+    sessionStorage.setItem('gq_host_pin', pin)
+    setModeModalTarget(null)
+    navigate(`/host/lobby/${session.id}`)
+  }
+
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null)
+  const [savingSetId, setSavingSetId]   = useState<string | null>(null)
+  const [savedSetId, setSavedSetId]     = useState<string | null>(null)
+
+  const handleSaveSetToSheets = async (set: { id: string; title: string; description?: string }) => {
+    setSavingSetId(set.id)
+    try {
+      const { data: qData } = await supabase
+        .from('questions')
+        .select('*')
+        .eq('question_set_id', set.id)
+        .order('order_index', { ascending: true })
+
+      const typeLabels: Record<string, string> = {
+        multiple_choice: '객관식',
+        multi_select:    '다지선다',
+        short_answer:    '주관식',
+        ox:              'OX',
+        ordering:        '순서 배열',
+      }
+
+      const exportQuestions: QuestionSetExportItem[] = (qData || []).map((row, idx) => {
+        const choices = (row.choices as { id: string; text: string; isCorrect: boolean }[]) || []
+        const correctChoices = choices.filter(c => c.isCorrect).map(c => c.text)
+        const correctAns = (row.correct_answer as string) || correctChoices.join(', ')
+        return {
+          orderIndex: idx + 1,
+          type: typeLabels[row.type as string] || (row.type as string),
+          content: (row.content as string) || '',
+          timeLimit: (row.time_limit as number) || 20,
+          points: (row.points as number) || 100,
+          choices: choices.map(c => c.text),
+          correctAnswer: correctAns,
+          imageUrl: (row.image_url as string) || '',
+        }
+      })
+
+      await saveQuestionSetToSheets({
+        setId: set.id,
+        title: set.title,
+        description: set.description,
+        questions: exportQuestions,
+      })
+
+      setSavedSetId(set.id)
+      setTimeout(() => setSavedSetId(null), 3000)
+    } catch (err) {
+      console.error(err)
+      alert('스프레드시트 저장 중 오류가 발생했습니다.')
+    } finally {
+      setSavingSetId(null)
+    }
+  }
+
+  const handleCreate = async () => {
+    if (!title.trim()) return
+    setSaving(true)
+    const newSet = await createSet(title.trim(), description.trim() || undefined)
+    setSaving(false)
+    if (newSet) {
+      setCreating(false)
+      setTitle('')
+      setDescription('')
+      navigate(`/editor/${newSet.id}`)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return
+    await deleteSet(deleteTarget.id)
+    setDeleteTarget(null)
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-900">
+      {/* 상단 헤더 */}
+      <header className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+        <button onClick={() => navigate('/')} className="flex items-center gap-2 cursor-pointer">
+          <Trophy className="w-6 h-6 text-amber-400" />
+          <span className="text-lg font-black text-amber-400">Gold Quest</span>
+        </button>
+        <Button onClick={() => setCreating(true)}>
+          <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 새 문제 세트</span>
+        </Button>
+      </header>
+
+      <main className="max-w-4xl mx-auto px-6 py-8">
+        <h1 className="text-2xl font-black text-white mb-6">내 문제 세트</h1>
+
+        {loading && (
+          <div className="text-slate-400 text-center py-16">불러오는 중...</div>
+        )}
+        {error && (
+          <div className="text-red-400 text-center py-8 bg-red-400/10 rounded-xl border border-red-400/30">
+            불러오기 실패: {error}
+          </div>
+        )}
+
+        {!loading && !error && sets.length === 0 && (
+          <div className="text-center py-16">
+            <p className="text-slate-400 text-lg mb-4">아직 만든 문제 세트가 없습니다.</p>
+            <Button onClick={() => setCreating(true)}>
+              <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 첫 문제 세트 만들기</span>
+            </Button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {sets.map(set => (
+            <div
+              key={set.id}
+              className="bg-slate-800 rounded-2xl p-5 border border-slate-700 hover:border-slate-600 transition-colors"
+            >
+              <h2 className="text-lg font-bold text-white mb-1 truncate">{set.title}</h2>
+              {set.description && (
+                <p className="text-slate-400 text-sm mb-3 line-clamp-2">{set.description}</p>
+              )}
+              <p className="text-slate-500 text-xs mb-4">
+                수정: {new Date(set.updatedAt).toLocaleDateString('ko-KR')}
+              </p>
+              <div className="flex flex-col gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => handleOpenModeModal(set.id, set.title)}
+                  className="w-full flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  게임 시작
+                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => navigate(`/editor/${set.id}`)}
+                    className="flex-1 flex items-center justify-center gap-1.5"
+                  >
+                    <Pencil className="w-3.5 h-3.5" /> 편집
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => handleSaveSetToSheets(set)}
+                    disabled={savingSetId === set.id}
+                    className="px-2.5"
+                    title="Google Sheets에 백업/저장"
+                  >
+                    <span className="flex items-center gap-1 text-xs text-emerald-300">
+                      <FileSpreadsheet className="w-3.5 h-3.5" />
+                      {savingSetId === set.id ? '저장중' : (savedSetId === set.id ? '✓완료' : '시트저장')}
+                    </span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    onClick={() => setDeleteTarget({ id: set.id, title: set.title })}
+                    className="px-3"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </main>
+
+      {/* 새 문제 세트 생성 모달 */}
+      {creating && (
+        <Modal title="새 문제 세트 만들기" onClose={() => { setCreating(false); setTitle(''); setDescription('') }}>
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-sm font-semibold text-slate-300">세트 이름 *</label>
+              <input
+                type="text"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleCreate()}
+                placeholder="예: 중3 이차방정식 단원평가"
+                autoFocus
+                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
+                  placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-sm font-semibold text-slate-300">설명 (선택)</label>
+              <textarea
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+                placeholder="세트에 대한 간단한 설명"
+                rows={2}
+                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
+                  placeholder-slate-500 resize-none focus:outline-none focus:border-amber-400 text-sm"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="ghost" onClick={() => { setCreating(false); setTitle(''); setDescription('') }}>취소</Button>
+              <Button onClick={handleCreate} disabled={!title.trim() || saving}>
+                {saving ? '생성 중...' : '만들기 →'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* 삭제 확인 모달 */}
+      {deleteTarget && (
+        <Modal title="문제 세트 삭제" onClose={() => setDeleteTarget(null)} size="md">
+          <div className="space-y-4">
+            <p className="text-slate-300">
+              <span className="font-bold text-white">"{deleteTarget.title}"</span>을 삭제하면
+              모든 문제가 함께 삭제됩니다. 되돌릴 수 없습니다.
+            </p>
+            <div className="flex justify-end gap-3">
+              <Button variant="ghost" onClick={() => setDeleteTarget(null)}>취소</Button>
+              <Button variant="danger" onClick={handleDelete}>삭제</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* 게임 모드 선택 모달 */}
+      {modeModalTarget && (
+        <Modal title={`게임 시작 — ${modeModalTarget.title}`} onClose={() => setModeModalTarget(null)} size="lg">
+          <div className="space-y-6">
+            <p className="text-slate-400 text-sm">진행할 게임 모드를 선택해주세요.</p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* 골드 퀘스트 모드 카드 */}
+              <button
+                type="button"
+                onClick={() => setChosenMode('gold_quest')}
+                className={`text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                  chosenMode === 'gold_quest'
+                    ? 'border-amber-400 bg-amber-500/10 ring-2 ring-amber-400/20'
+                    : 'border-slate-700 bg-slate-800 hover:border-slate-600'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center">
+                      <Coins className="w-6 h-6" />
+                    </div>
+                    <span className="bg-amber-400 text-slate-900 text-xs font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" /> 인기 모드
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-black text-white mb-1">골드 퀘스트</h3>
+                  <p className="text-slate-400 text-xs leading-relaxed">
+                    학생이 각자의 속도로 문제를 풀고, 정답 시 3개의 상자 중 하나를 열어 골드를 획득·차감하거나 상대의 골드를 훔쳐옵니다!
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-700/60 text-xs text-amber-300 font-semibold">
+                  ✓ 개별 페이스 풀이 + 상자 뽑기 + 골드 훔치기/맞바꾸기
+                </div>
+              </button>
+
+              {/* 클래식 퀴즈 모드 카드 */}
+              <button
+                type="button"
+                onClick={() => setChosenMode('classic')}
+                className={`text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                  chosenMode === 'classic'
+                    ? 'border-slate-400 bg-slate-500/10 ring-2 ring-slate-400/20'
+                    : 'border-slate-700 bg-slate-800 hover:border-slate-600'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-slate-400/20 text-slate-400 flex items-center justify-center">
+                      <Trophy className="w-6 h-6" />
+                    </div>
+                    <span className="bg-slate-700 text-slate-300 text-xs font-semibold px-2 py-0.5 rounded-full">
+                      기본형
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-black text-white mb-1">클래식 퀴즈</h3>
+                  <p className="text-slate-400 text-xs leading-relaxed">
+                    선생님이 한 문제씩 넘기며 모든 학생이 같은 문제를 동시에 풀고 실시간 정답 통계와 순위를 확인합니다.
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-700/60 text-xs text-slate-400 font-semibold">
+                  ✓ 교사 제어 + 전원 동시 풀이 + 정통 퀴즈 쇼
+                </div>
+              </button>
+            </div>
+
+            {/* 골드 퀘스트 선택 시 시간 제한 설정 */}
+            {chosenMode === 'gold_quest' && (
+
+              <div className="bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-200">
+                  <Clock className="w-4 h-4 text-amber-400" />
+                  <span>게임 제한 시간 설정</span>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {[3, 5, 7, 10].map(mins => (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => setTimeLimitMinutes(mins)}
+                      className={`py-2 px-3 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
+                        timeLimitMinutes === mins
+                          ? 'bg-amber-400 text-slate-900'
+                          : 'bg-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {mins}분
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500">지정된 시간이 지나면 게임이 자동으로 종료되고 최종 순위가 공개됩니다.</p>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3 pt-2 border-t border-slate-800">
+              <Button variant="ghost" onClick={() => setModeModalTarget(null)}>취소</Button>
+              <Button
+                onClick={handleConfirmStartGame}
+                disabled={startingGame}
+                className="flex items-center gap-2"
+              >
+                <Play className="w-4 h-4" />
+                {startingGame ? '방 생성 중...' : '대기실 생성하기 →'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}

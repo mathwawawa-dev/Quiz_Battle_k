@@ -1,0 +1,38 @@
+# 프로젝트 규칙 — Gold Quest
+
+## 기술 스택
+- **프레임워크:** React 18 + TypeScript (Vite)
+- **스타일링:** Tailwind CSS v4 (@tailwindcss/vite)
+- **실시간/DB:** Supabase (Realtime + PostgreSQL + Storage)
+- **수식 렌더링:** KaTeX
+- **라우팅:** React Router DOM v7
+- **아이콘:** Lucide React
+- **결과 저장:** Google Apps Script (GAS) → Google Sheets
+
+## 폴더 구조
+```
+src/
+├── components/       # 재사용 UI 컴포넌트
+│   ├── editor/       # 문제 편집기 관련 컴포넌트
+│   ├── game/         # 게임 진행 화면 컴포넌트
+│   └── ui/           # 공통 UI (Button, Modal 등)
+├── pages/            # 라우트별 페이지 컴포넌트
+├── hooks/            # 커스텀 React 훅
+├── lib/              # 외부 서비스 클라이언트 (supabase.ts 등)
+├── types/            # TypeScript 타입 정의
+├── utils/            # 순수 유틸 함수
+└── styles/           # 전역 스타일
+```
+
+## 네이밍 컨벤션
+- 컴포넌트 파일: PascalCase (`QuestionEditor.tsx`)
+- 훅 파일: camelCase with `use` prefix (`useGameSession.ts`)
+- 유틸 파일: camelCase (`formatScore.ts`)
+- 타입 파일: camelCase (`question.types.ts`)
+- CSS 클래스: Tailwind 유틸리티 우선, 커스텀 필요 시 kebab-case
+
+## 주의사항
+- `src/lib/supabase.ts`의 환경변수(.env)는 절대 커밋하지 않음
+- 한글 UI 텍스트는 터미널로 절대 수정하지 말 것 (인코딩 깨짐)
+- Supabase Realtime 구독은 컴포넌트 unmount 시 반드시 unsubscribe
+- KaTeX 렌더링 오류는 try-catch로 반드시 처리 (오류 시 원문 표시)

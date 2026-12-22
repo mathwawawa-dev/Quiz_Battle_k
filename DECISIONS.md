@@ -1,0 +1,15 @@
+## 2026-10-16
+- 기술 스택: React+TypeScript+Vite 채택 → 컴포넌트 재사용성과 타입 안전성 확보 (Vue는 팀 경험 부족, Next.js는 SSR 불필요)
+- 백엔드: Supabase 무료 티어 단독 채택 → Realtime+DB+Storage 올인원, Redis(Upstash) 별도 추가 불필요
+- 결과 저장: GAS(Google Apps Script) + Google Sheets 채택 → 선생님이 별도 앱 없이 스프레드시트로 바로 열람 가능
+- CSS: Tailwind CSS v4(@tailwindcss/vite) 채택 → 별도 PostCSS 설정 불필요, 빌드 속도 향상 (v3 대비)
+- 수식: KaTeX 채택 → MathJax 대비 경량, 실시간 렌더링에 최적화
+
+## 2026-10-17
+- 보물상자 보상: 기존 6종 → 8종으로 확장 (gift/trap 신규, multiplier→double·gold→small_gold/big_gold 세분화) → 스펙 요구사항 충족 및 게임 다양성 증가
+- 상자 3개 미리 생성 방식 채택(generateThreeChests): 클릭 시점 생성 방식에서 정답 처리 시 미리 생성으로 변경 → "최소 1개 이득 보장" 검사를 결과 확정 후 적용 가능 (클릭 시점이면 3개를 모두 보기 전에 결정 불가)
+- steal/gift 자동 처리 결정: 기존 steal은 타겟 선택 UI를 요구했으나, 스펙대로 자동 랜덤 타겟 선택으로 변경 → swap(맞바꾸기)만 타겟 선택 UI 유지 (swap은 골드 차이가 크므로 사용자 판단이 의미 있음)
+- CHEST_CONFIG 파일 상단 상수 분리: 매직 넘버 제거 및 확률·골드 범위 커스터마이징 용이성 확보
+
+## 2026-12-23
+- 타워디펜스(1·2) 모드 및 미니게임 삭제: Quiz Battle K 전환 및 유지보수 단순화를 위해 사용자 요청으로 제거 → 클래식/골드 퀘스트 2개 모드에 집중

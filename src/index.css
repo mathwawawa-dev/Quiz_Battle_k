@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-primary: #f59e0b;
+    --color-primary-dark: #d97706;
+    --color-secondary: #1e293b;
+  }
+
+  body {
+    @apply bg-slate-900 text-white font-sans antialiased;
+  }
+}
+
+/* KaTeX 수식 렌더링 스타일 */
+.katex-display {
+  @apply my-2 overflow-x-auto;
+}

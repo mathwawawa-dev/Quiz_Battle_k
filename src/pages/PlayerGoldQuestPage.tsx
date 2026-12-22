@@ -1,0 +1,862 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Trophy, Clock, Coins, Sparkles, Flame, Volume2, VolumeX } from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import { useGameSession } from '../hooks/useGameSession'
+import { useQuestions } from '../hooks/useQuestions'
+import { usePlayers } from '../hooks/usePlayers'
+import { checkAnswer, SS, getSavedPlayerSession } from '../utils/gameUtils'
+import {
+  playCorrectSound,
+  playWrongSound,
+  playChestOpenSound,
+  playCoinShowerSound,
+  playJackpotSound,
+  playStealSound,
+  playSwapSound,
+  isSoundMuted,
+  toggleSoundMute,
+} from '../utils/soundEffects'
+import CoinShower from '../components/game/CoinShower'
+import AnimatedCounter from '../components/game/AnimatedCounter'
+import MathText from '../components/ui/MathText'
+import Button from '../components/ui/Button'
+import type { Question } from '../types'
+
+// 선택지 색상
+const CHOICE_COLORS = [
+  'bg-red-500 hover:bg-red-400',
+  'bg-blue-500 hover:bg-blue-400',
+  'bg-yellow-500 hover:bg-yellow-400',
+  'bg-green-500 hover:bg-green-400',
+  'bg-purple-500 hover:bg-purple-400',
+  'bg-pink-500 hover:bg-pink-400',
+]
+const OX_LABELS = ['O', 'X']
+
+// ── 보물상자 CONFIG ─────────────────────────────────────────
+const CHEST_CONFIG = {
+  SMALL_GOLD: { prob: 30, min: 20,  max: 50  },
+  BIG_GOLD:   { prob: 20, min: 60,  max: 120 },
+  DOUBLE:     { prob: 5,  maxBonus: 300       },
+  STEAL:      { prob: 15, minPct: 10, maxPct: 25 },
+  GIFT:       { prob: 5,  give: 30, receive: 10  },
+  TRAP:       { prob: 10, losePct: 10            },
+  SWAP:       { prob: 5                           },
+  NOTHING:    { prob: 10                          },
+} as const
+
+type ChestRewardType = 'small_gold' | 'big_gold' | 'double' | 'steal' | 'gift' | 'trap' | 'swap' | 'nothing'
+// 이득 타입 집합 (최소 1개 보장 검사용)
+const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'big_gold', 'double', 'gift', 'steal']
+
+type GamePhase = 'question' | 'chest' | 'reward' | 'target_select'
+
+interface RewardInfo {
+  type: ChestRewardType
+  amount?: number      // 내 골드 변화량 (계산된 값)
+  targetId?: string   // steal/gift/swap 대상 플레이어 ID (미리 결정)
+  targetNickname?: string
+  label: string
+  desc: string
+  icon: string
+}
+
+export default function PlayerGoldQuestPage() {
+  const { sessionId } = useParams<{ sessionId: string }>()
+  const navigate = useNavigate()
+
+  const [activePlayerId, setActivePlayerId] = useState<string>(() => {
+    const direct = sessionStorage.getItem(SS.PLAYER_ID)
+    if (direct) return direct
+    const saved = getSavedPlayerSession()
+    if (saved && saved.sessionId === sessionId) return saved.playerId
+    return ''
+  })
+
+  const [activeNickname, setActiveNickname] = useState<string>(() => {
+    const direct = sessionStorage.getItem(SS.NICKNAME)
+    if (direct) return direct
+    const saved = getSavedPlayerSession()
+    if (saved && saved.sessionId === sessionId) return saved.nickname
+    return ''
+  })
+
+  const { session } = useGameSession(sessionId ?? null)
+  const questionSetId = session?.questionSetId ?? ''
+  const { questions } = useQuestions(questionSetId)
+  const { players } = usePlayers(sessionId ?? null)
+
+  // 현재 나의 플레이어 정보
+  const me = players.find(p => p.id === activePlayerId)
+  const myGold = me?.gold ?? 0
+
+  // 단계 관리
+  const [phase, setPhase] = useState<GamePhase>('question')
+  const [qIndex, setQIndex] = useState(0)
+  const [selectedChoices, setSelectedChoices] = useState<string[]>([])
+  const [shortAnswer, setShortAnswer] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null)
+
+  // 상자 & 보상 상태
+  const [preGenChests, setPreGenChests] = useState<RewardInfo[]>([])
+  const [openedChestIndex, setOpenedChestIndex] = useState<number | null>(null)
+  const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
+  const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
+  const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | null>(null)
+  const [targetSelectCountdown, setTargetSelectCountdown] = useState(5)
+
+  // 사운드 & 파티클 상태
+  const [soundMuted, setSoundMuted] = useState(isSoundMuted())
+  const [showShower, setShowShower] = useState(false)
+  const [showerIntensity, setShowerIntensity] = useState<'normal' | 'jackpot'>('normal')
+
+  const handleToggleMute = () => {
+    setSoundMuted(toggleSoundMute())
+  }
+
+  // 남은 세션 시간
+  const [timeLeft, setTimeLeft] = useState(300)
+
+  useEffect(() => {
+    if (!session || session.status !== 'in_progress') return
+    const totalSecs = session.timeLimitSeconds || 300
+    const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : Date.now()
+
+    const updateTimer = () => {
+      const elapsed = Math.floor((Date.now() - startedMs) / 1000)
+      const remaining = Math.max(0, totalSecs - elapsed)
+      setTimeLeft(remaining)
+    }
+
+    updateTimer()
+    const timer = setInterval(updateTimer, 1000)
+    return () => clearInterval(timer)
+  }, [session?.startedAt, session?.timeLimitSeconds, session?.status])
+
+  // 상대방이 골드 건드렸을 때 알림 토스트
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const prevGoldRef = useRef(myGold)
+
+  const currentQuestion: Question | undefined = questions[qIndex]
+
+  // 세션 복구 및 없으면 /play로
+  useEffect(() => {
+    if (!activePlayerId) {
+      const saved = getSavedPlayerSession()
+      if (saved && saved.sessionId === sessionId) {
+        setActivePlayerId(saved.playerId)
+        setActiveNickname(saved.nickname)
+      } else {
+        navigate('/play', { replace: true })
+      }
+    }
+  }, [activePlayerId, sessionId, navigate])
+
+  // 골드 변동 감지 (상대방의 훔치기/맞바꾸기 감지)
+  useEffect(() => {
+    if (prevGoldRef.current !== myGold) {
+      const diff = myGold - prevGoldRef.current
+      if (diff < 0) {
+        setToastMessage(`⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}G를 훔쳐갔습니다!`)
+        setTimeout(() => setToastMessage(null), 3500)
+      } else if (diff > 0 && phase === 'question') {
+        setToastMessage(`✨ 골드가 ${diff.toLocaleString()}G 변동되었습니다!`)
+        setTimeout(() => setToastMessage(null), 3500)
+      }
+      prevGoldRef.current = myGold
+    }
+  }, [myGold, phase])
+
+  // 게임 종료 시 결과 페이지로
+  useEffect(() => {
+    if (session?.status === 'finished') {
+      navigate(`/result/${sessionId}`, { replace: true })
+    }
+  }, [session?.status, sessionId, navigate])
+
+  // 문제 변경 시 상태 초기화
+  const nextQuestion = useCallback(() => {
+    setSelectedChoices([])
+    setShortAnswer('')
+    setSubmitted(false)
+    setIsCorrect(null)
+    setOpenedChestIndex(null)
+    setOpeningChestIdx(null)
+    setPreGenChests([])
+    setCurrentReward(null)
+    setPendingAction(null)
+    setShowShower(false)
+    setPhase('question')
+    setQIndex(prev => (questions.length > 0 ? (prev + 1) % questions.length : 0))
+  }, [questions.length])
+
+  // reward 단계에서 Space / Enter → 다음 문제 풀기
+  useEffect(() => {
+    if (phase !== 'reward') return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault()
+        nextQuestion()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [phase, nextQuestion])
+
+  // target_select 진입 시 5초 카운트다운 → 시간 초과 시 자동 다음 문제
+  useEffect(() => {
+    if (phase !== 'target_select') return
+    setTargetSelectCountdown(5)
+    const interval = setInterval(() => {
+      setTargetSelectCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(interval)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    const timeout = setTimeout(() => {
+      setPhase('question')
+      nextQuestion()
+    }, 5000)
+    return () => {
+      clearInterval(interval)
+      clearTimeout(timeout)
+    }
+  }, [phase, nextQuestion])
+
+  // 순서 배열 문제: 클릭 순서대로 selectedChoices에 추가/제거
+  const handleOrderingClick = (id: string) => {
+    if (submitted) return
+    setSelectedChoices(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    )
+  }
+
+  // ── 3개 상자 미리 생성 (최소 1개 이득 보장) ─────────────────
+  const generateThreeChests = (currentGold: number): RewardInfo[] => {
+    const otherPlayers = players.filter(p => p.id !== activePlayerId)
+    const othersWithGold = otherPlayers.filter(p => (p.gold ?? 0) > 0)
+
+    // 확률 테이블 빌드 (steal/swap은 상대 존재 시에만 가중치 부여)
+    const table: { type: ChestRewardType; weight: number }[] = [
+      { type: 'small_gold', weight: CHEST_CONFIG.SMALL_GOLD.prob },
+      { type: 'big_gold',   weight: CHEST_CONFIG.BIG_GOLD.prob   },
+      { type: 'double',     weight: CHEST_CONFIG.DOUBLE.prob      },
+      { type: 'steal',      weight: othersWithGold.length > 0 ? CHEST_CONFIG.STEAL.prob : 0 },
+      { type: 'gift',       weight: otherPlayers.length > 0 ? CHEST_CONFIG.GIFT.prob : 0    },
+      { type: 'trap',       weight: CHEST_CONFIG.TRAP.prob        },
+      { type: 'swap',       weight: otherPlayers.length >= 2 ? CHEST_CONFIG.SWAP.prob : 0  },
+      { type: 'nothing',    weight: CHEST_CONFIG.NOTHING.prob     },
+    ]
+
+    const rollOne = (): ChestRewardType => {
+      const total = table.reduce((s, t) => s + t.weight, 0)
+      let r = Math.random() * total
+      for (const t of table) {
+        r -= t.weight
+        if (r <= 0) return t.type
+      }
+      return 'nothing'
+    }
+
+    const buildReward = (type: ChestRewardType): RewardInfo => {
+      const randomTarget = () => {
+        const pool = type === 'steal' ? othersWithGold : otherPlayers
+        return pool[Math.floor(Math.random() * pool.length)]
+      }
+
+      switch (type) {
+        case 'small_gold': {
+          const amt = Math.floor(Math.random() * (CHEST_CONFIG.SMALL_GOLD.max - CHEST_CONFIG.SMALL_GOLD.min + 1)) + CHEST_CONFIG.SMALL_GOLD.min
+          return { type, amount: amt, label: `+${amt}G 소형 보물`, desc: `${amt} 골드를 획득했습니다!`, icon: '🪙' }
+        }
+        case 'big_gold': {
+          const amt = Math.floor(Math.random() * (CHEST_CONFIG.BIG_GOLD.max - CHEST_CONFIG.BIG_GOLD.min + 1)) + CHEST_CONFIG.BIG_GOLD.min
+          return { type, amount: amt, label: `+${amt}G 대형 보물!`, desc: `${amt} 골드를 획득했습니다!`, icon: '💰' }
+        }
+        case 'double': {
+          const bonus = Math.min(currentGold, CHEST_CONFIG.DOUBLE.maxBonus)
+          return { type, amount: bonus, label: '골드 2배!', desc: `현재 골드가 2배로 증가합니다! (+${bonus}G 상한 적용)`, icon: '✨' }
+        }
+        case 'steal': {
+          if (othersWithGold.length === 0) return buildReward('small_gold')
+          const pct = Math.floor(Math.random() * (CHEST_CONFIG.STEAL.maxPct - CHEST_CONFIG.STEAL.minPct + 1)) + CHEST_CONFIG.STEAL.minPct
+          // 타겟은 target_select UI에서 사용자가 직접 선택 — 여기선 비율(amount)만 저장
+          return { type, amount: pct, label: '🏴‍☠️ 약탈!', desc: `상대를 골라 골드의 ${pct}%를 약탈합니다!`, icon: '🦹' }
+        }
+        case 'gift': {
+          const tgt = randomTarget()
+          if (!tgt) return buildReward('small_gold')
+          return { type, amount: CHEST_CONFIG.GIFT.receive, targetId: tgt.id, targetNickname: tgt.nickname, label: '🎁 선물!', desc: `${tgt.nickname}님에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`, icon: '🎁' }
+        }
+        case 'trap': {
+          const loss = Math.max(0, Math.floor(currentGold * CHEST_CONFIG.TRAP.losePct / 100))
+          return { type, amount: -loss, label: '⚠️ 함정!', desc: `보유 골드의 ${CHEST_CONFIG.TRAP.losePct}% (${loss}G)를 잃었습니다!`, icon: '🕸️' }
+        }
+        case 'swap': {
+          const tgt = randomTarget()
+          if (!tgt) return buildReward('small_gold')
+          return { type, targetId: tgt.id, targetNickname: tgt.nickname, label: '🔄 맞바꾸기!', desc: `${tgt.nickname}님과 골드를 맞바꿉니다!`, icon: '🔄' }
+        }
+        default:
+          return { type: 'nothing', label: '빈 상자…', desc: '상자가 비어 있었습니다. 다음 기회에!', icon: '📦' }
+      }
+    }
+
+    const chests: RewardInfo[] = [rollOne(), rollOne(), rollOne()].map(buildReward)
+
+    // 최소 1개 이득 보장 검사
+    const hasBenefit = chests.some(c => BENEFIT_TYPES.includes(c.type))
+    if (!hasBenefit) {
+      const replaceIdx = Math.floor(Math.random() * 3)
+      chests[replaceIdx] = buildReward('small_gold')
+    }
+    return chests
+  }
+
+  // 답안 제출 처리 (주관식 / 다지선다)
+  const handleSubmitAnswer = async () => {
+    if (submitted || !currentQuestion || !activePlayerId) return
+    setSubmitted(true)
+
+    let answer: string | string[]
+    if (currentQuestion.type === 'multi_select' || currentQuestion.type === 'ordering') {
+      answer = selectedChoices
+    } else if (currentQuestion.type === 'short_answer') {
+      answer = shortAnswer.trim()
+    } else {
+      answer = selectedChoices[0] ?? ''
+    }
+
+    const correct = checkAnswer(currentQuestion, answer)
+    setIsCorrect(correct)
+
+    if (correct) {
+      playCorrectSound()
+      // score = gold 통합: chest 결과에서 gold+score 동시 업데이트
+      const chests = generateThreeChests(myGold)
+      setPreGenChests(chests)
+      setTimeout(() => { setPhase('chest') }, 800)
+    } else {
+      playWrongSound()
+      setTimeout(() => { nextQuestion() }, 1600)
+    }
+  }
+
+  // 상자 클릭 처리 (미리 생성된 보상 꺼내기)
+  const handleOpenChest = async (chestIdx: number) => {
+    if (openedChestIndex !== null || preGenChests.length === 0) return
+
+    // 흔들림 애니메이션 → 350ms 후 오픈
+    setOpeningChestIdx(chestIdx)
+    playChestOpenSound()
+
+    await new Promise<void>(resolve => setTimeout(resolve, 350))
+    setOpeningChestIdx(null)
+    setOpenedChestIndex(chestIdx)
+
+    const reward = preGenChests[chestIdx]
+    setCurrentReward(reward)
+
+    // ── steal / swap: 타겟 선택 UI로 분기 ──────────────────────
+    if (reward.type === 'steal' || reward.type === 'swap') {
+      setPendingAction(reward.type)
+      setTimeout(() => { setPhase('target_select') }, 700)
+      return
+    }
+
+    // ── 나머지는 즉시 자동 처리 ─────────────────────────────────
+    let finalGold = myGold
+
+    if (reward.type === 'small_gold' || reward.type === 'big_gold') {
+      finalGold = myGold + (reward.amount ?? 0)
+    } else if (reward.type === 'double') {
+      finalGold = myGold + (reward.amount ?? 0)
+    } else if (reward.type === 'trap') {
+      finalGold = Math.max(0, myGold + (reward.amount ?? 0)) // amount는 음수
+    } else if (reward.type === 'gift') {
+      // 선물: 무작위 타겟에게 30G, 나에게 10G
+      finalGold = myGold + CHEST_CONFIG.GIFT.receive
+      if (reward.targetId) {
+        const target = players.find(p => p.id === reward.targetId)
+        if (target) {
+          const targetNewGold = (target.gold ?? 0) + CHEST_CONFIG.GIFT.give
+          // score = gold 동기화
+          await supabase.from('players').update({ gold: targetNewGold, score: targetNewGold }).eq('id', reward.targetId)
+        }
+      }
+    }
+    // nothing: finalGold 그대로
+
+    // score = gold 동기화하여 저장
+    await supabase.from('players').update({ gold: finalGold, score: finalGold }).eq('id', activePlayerId)
+
+    // 사운드 & 코인 샤워
+    if (reward.type === 'big_gold') {
+      playJackpotSound()
+      setShowerIntensity('jackpot')
+      setShowShower(true)
+    } else if (['small_gold', 'double', 'gift'].includes(reward.type)) {
+      playCoinShowerSound()
+      setShowerIntensity('normal')
+      setShowShower(true)
+    }
+
+    setTimeout(() => { setPhase('reward') }, 700)
+  }
+
+  // 맞바꾸기 타겟 선택 실행 (swap 전용)
+  const handleExecuteTargetAction = async (targetPlayerId: string) => {
+    const target = players.find(p => p.id === targetPlayerId)
+    if (!target || !pendingAction) return
+
+    if (pendingAction === 'steal') {
+      // 약탈: 상대 골드의 reward.amount% 빼앗기 (amount에 pct 비율 저장됨)
+      const pct = currentReward?.amount ?? CHEST_CONFIG.STEAL.minPct
+      const targetGold = target.gold ?? 0
+      const stealAmt = Math.max(1, Math.floor(targetGold * pct / 100))
+      const targetNewGold = Math.max(0, targetGold - stealAmt)
+      const myNewGold = myGold + stealAmt
+
+      // score = gold 동기화
+      await supabase.from('players').update({ gold: targetNewGold, score: targetNewGold }).eq('id', target.id)
+      await supabase.from('players').update({ gold: myNewGold, score: myNewGold }).eq('id', activePlayerId)
+
+      playStealSound()
+      setShowerIntensity('normal')
+      setShowShower(true)
+
+      setCurrentReward({
+        type: 'steal',
+        label: `🦹 ${target.nickname}님 약탈 성공!`,
+        desc: `${target.nickname}님에게서 ${pct}% (${stealAmt.toLocaleString()}G)를 빼앗았습니다!`,
+        icon: '🦹',
+      })
+    } else if (pendingAction === 'swap') {
+      const targetGold = target.gold ?? 0
+      const myNewGold = targetGold
+      const targetNewGold = myGold
+
+      // score = gold 동기화
+      await supabase.from('players').update({ gold: targetNewGold, score: targetNewGold }).eq('id', target.id)
+      await supabase.from('players').update({ gold: myNewGold, score: myNewGold }).eq('id', activePlayerId)
+
+      playSwapSound()
+      setShowerIntensity('normal')
+      setShowShower(true)
+
+      setCurrentReward({
+        type: 'swap',
+        label: `🔄 ${target.nickname}님과 맞바꾸기 성공!`,
+        desc: `내 골드가 ${myNewGold.toLocaleString()}G가 되었습니다!`,
+        icon: '🔄',
+      })
+    }
+    setPhase('reward')
+  }
+
+  // 단일 선택(객관식/OX): 클릭 즉시 자동 제출
+  const handleSelectAndSubmit = async (id: string) => {
+    if (submitted || !currentQuestion || !activePlayerId) return
+    setSelectedChoices([id])
+    setSubmitted(true)
+
+    const correct = checkAnswer(currentQuestion, id)
+    setIsCorrect(correct)
+
+    if (correct) {
+      playCorrectSound()
+      // score = gold 통합: chest 결과에서 gold+score 동시 업데이트
+      const chests = generateThreeChests(myGold)
+      setPreGenChests(chests)
+      setTimeout(() => { setPhase('chest') }, 800)
+    } else {
+      playWrongSound()
+      setTimeout(() => { nextQuestion() }, 1600)
+    }
+  }
+
+  // 다지선다 전용 토글 (제출 버튼 따로 있음)
+  const toggleChoice = (id: string) => {
+    if (submitted) return
+    setSelectedChoices(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }
+
+  if (!session || questions.length === 0 || !currentQuestion) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
+        <p className="text-slate-400">골드 퀘스트 로딩 중...</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-950 flex flex-col text-white select-none relative overflow-x-hidden">
+      {/* 코인 파티클 샤워 애니메이션 */}
+      {showShower && (
+        <CoinShower
+          intensity={showerIntensity}
+          onComplete={() => setShowShower(false)}
+        />
+      )}
+
+      {/* 상단 알림 토스트 (훔치기 알림) */}
+      {toastMessage && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-red-600/95 text-white font-bold px-5 py-3 rounded-2xl shadow-2xl border border-red-400 animate-bounce text-sm">
+          {toastMessage}
+        </div>
+      )}
+
+      {/* 상단 골드 및 내 정보 헤더 */}
+      <header className="bg-slate-900 border-b border-amber-500/30 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+        <div className="flex items-center gap-2">
+          <Trophy className="w-5 h-5 text-amber-400" />
+          <span className="font-bold text-sm text-slate-200">{activeNickname}</span>
+        </div>
+
+        {/* 내 골드 크게 표시 (AnimatedCounter 적용) */}
+        <div className="flex items-center gap-1.5 bg-amber-400/20 border border-amber-400/50 px-3.5 py-1.5 rounded-xl shadow-inner">
+          <Coins className="w-4 h-4 text-amber-300" />
+          <span className="text-lg font-black text-amber-300 font-mono tracking-tight flex items-baseline gap-1">
+            <AnimatedCounter value={myGold} />
+            <span className="text-xs">G</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {/* 음소거 토글 버튼 */}
+          <button
+            type="button"
+            onClick={handleToggleMute}
+            className="p-1.5 rounded-lg bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            title={soundMuted ? '음소거 해제' : '음소거'}
+          >
+            {soundMuted ? (
+              <VolumeX className="w-4 h-4 text-red-400" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-green-400" />
+            )}
+          </button>
+
+          {/* 남은 시간 타이머 */}
+          <div className="flex items-center gap-1 bg-slate-800 border border-slate-700/80 px-2.5 py-1 rounded-lg text-xs">
+            <Clock className={`w-3.5 h-3.5 ${timeLeft <= 30 ? 'text-red-400 animate-spin' : 'text-amber-400'}`} />
+            <span className={`font-mono font-bold ${timeLeft <= 30 ? 'text-red-400' : 'text-white'}`}>
+              {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* ── 1. 문제 풀이 단계 ── */}
+      {phase === 'question' && (
+        <main className="flex-1 flex flex-col p-4 gap-4 max-w-lg mx-auto w-full justify-center">
+          {currentQuestion.imageUrl && (
+            <img
+              src={currentQuestion.imageUrl}
+              alt=""
+              className="w-full max-h-40 object-contain rounded-xl border border-slate-800"
+            />
+          )}
+
+          <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-md">
+            <p className="text-white text-lg leading-relaxed text-center font-medium">
+              <MathText text={currentQuestion.content} />
+            </p>
+          </div>
+
+          {/* 주관식 입력 */}
+          {currentQuestion.type === 'short_answer' ? (
+            <div className="space-y-3">
+              <input
+                type="text"
+                value={shortAnswer}
+                onChange={e => setShortAnswer(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && !submitted && handleSubmitAnswer()}
+                disabled={submitted}
+                placeholder="정답 입력"
+                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-center text-lg focus:outline-none focus:border-amber-400"
+              />
+              {!submitted && (
+                <button
+                  onClick={handleSubmitAnswer}
+                  disabled={!shortAnswer.trim()}
+                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer disabled:bg-slate-800 disabled:text-slate-500"
+                >
+                  제출하기
+                </button>
+              )}
+            </div>
+          ) : currentQuestion.type === 'ordering' ? (
+            /* 순서 배열 문제 */
+            <div className="space-y-3">
+              <p className="text-xs text-slate-400 text-center">
+                선택지를 <span className="text-amber-400 font-bold">정답 순서대로</span> 클릭하세요
+              </p>
+              <div className="space-y-2">
+                {currentQuestion.choices.map((choice) => {
+                  const orderIndex = selectedChoices.indexOf(choice.id)
+                  const rank = orderIndex + 1
+                  const isSelected = orderIndex !== -1
+
+                  let itemClass = 'border-slate-700 bg-slate-900 hover:border-amber-400'
+                  if (submitted && isCorrect !== null) {
+                    try {
+                      const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
+                      const correctPos = correctOrder.indexOf(choice.id)
+                      const isCorrectPos = selectedChoices[correctPos] === choice.id
+                      itemClass = isCorrectPos
+                        ? 'border-green-500 bg-green-500/10'
+                        : 'border-red-500/50 bg-red-500/10'
+                    } catch { /* no-op */ }
+                  } else if (isSelected) {
+                    itemClass = 'border-amber-400 bg-amber-400/10'
+                  }
+
+                  return (
+                    <button
+                      key={choice.id}
+                      onClick={() => handleOrderingClick(choice.id)}
+                      disabled={submitted}
+                      className={`w-full border-2 rounded-2xl p-4 flex items-center gap-3 transition-all cursor-pointer disabled:cursor-not-allowed ${itemClass}`}
+                    >
+                      <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shrink-0 ${isSelected ? 'bg-amber-400 text-slate-900' : 'bg-slate-700 text-slate-400'}`}>
+                        {isSelected ? rank : '?'}
+                      </span>
+                      <span className="text-white font-medium leading-snug">
+                        <MathText text={choice.text} />
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+              {!submitted && (
+                <button
+                  onClick={handleSubmitAnswer}
+                  disabled={selectedChoices.length !== currentQuestion.choices.length}
+                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer disabled:bg-slate-800 disabled:text-slate-500"
+                >
+                  {selectedChoices.length === currentQuestion.choices.length
+                    ? '순서 제출하기 ✓'
+                    : `${selectedChoices.length} / ${currentQuestion.choices.length}개 선택됨`}
+                </button>
+              )}
+              {/* 오답 시 정답 순서 힌트 */}
+              {submitted && isCorrect === false && (() => {
+                try {
+                  const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
+                  return (
+                    <div className="bg-slate-800 rounded-xl p-3 text-xs text-slate-300">
+                      <p className="font-bold text-amber-400 mb-1">정답 순서:</p>
+                      <p>{correctOrder.map((id, i) => {
+                        const c = currentQuestion.choices.find(ch => ch.id === id)
+                        return `${i + 1}. ${c?.text ?? id}`
+                      }).join(' → ')}</p>
+                    </div>
+                  )
+                } catch { return null }
+              })()}
+            </div>
+          ) : (
+            /* 객관식/OX/다지선다 */
+            <div className={`grid gap-3 ${currentQuestion.type === 'ox' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {currentQuestion.choices.map((choice, i) => {
+                const isSelected = selectedChoices.includes(choice.id)
+                let colorClass = CHOICE_COLORS[i % CHOICE_COLORS.length]
+
+                if (submitted && isCorrect !== null) {
+                  colorClass = choice.isCorrect ? 'bg-green-500' : 'bg-slate-800 opacity-60'
+                } else if (isSelected) {
+                  colorClass += ' ring-4 ring-white'
+                }
+
+                // 다지선다: 토글(체크박스 방식) / 나머지: 클릭 즉시 제출
+                const handleClick = currentQuestion.type === 'multi_select'
+                  ? () => toggleChoice(choice.id)
+                  : () => handleSelectAndSubmit(choice.id)
+
+                return (
+                  <button
+                    key={choice.id}
+                    onClick={handleClick}
+                    disabled={submitted}
+                    className={`${colorClass} text-white font-bold py-4 px-5 rounded-2xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 shadow`}
+                  >
+                    {currentQuestion.type === 'ox' ? (
+                      <span className="text-3xl w-full text-center font-black">{OX_LABELS[i]}</span>
+                    ) : (
+                      <>
+                        <span className="bg-black/20 rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm">
+                          {i + 1}
+                        </span>
+                        <span className="leading-snug"><MathText text={choice.text} /></span>
+                      </>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {/* 다지선다 제출 버튼 */}
+          {currentQuestion.type === 'multi_select' && !submitted && (
+            <button
+              onClick={handleSubmitAnswer}
+              disabled={selectedChoices.length === 0}
+              className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer disabled:bg-slate-800 disabled:text-slate-500"
+            >
+              선택 완료 ({selectedChoices.length}개)
+            </button>
+          )}
+
+          {/* 정답/오답 결과 배너 */}
+          {submitted && isCorrect === true && (
+            <div className="bg-green-500/20 border-2 border-green-500 rounded-2xl p-4 text-center animate-bounce">
+              <p className="text-green-400 font-black text-xl flex items-center justify-center gap-1.5">
+                <Sparkles className="w-5 h-5" /> 정답입니다! 보물상자를 엽니다!
+              </p>
+            </div>
+          )}
+
+          {submitted && isCorrect === false && (
+            <div className="bg-red-500/20 border border-red-500/50 rounded-2xl p-4 text-center">
+              <p className="text-red-400 font-bold text-base">오답입니다! 다음 문제로 넘어갑니다...</p>
+            </div>
+          )}
+        </main>
+      )}
+
+      {/* ── 2. 보물상자 선택 단계 (Choose a Chest) ── */}
+      {phase === 'chest' && (
+        <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease]">
+          <div>
+            <span className="text-amber-400 text-sm font-black uppercase tracking-widest flex items-center justify-center gap-1">
+              <Sparkles className="w-4 h-4" /> 정답 보너스
+            </span>
+            <h2 className="text-2xl font-black text-white mt-1">상자 하나를 선택하세요!</h2>
+            <p className="text-slate-400 text-xs mt-1">3개 중 최소 1개에는 이득이 숨겨져 있어요!</p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 w-full">
+            {[0, 1, 2].map((idx) => {
+              const isChosen = openedChestIndex === idx
+              const isShaking = openingChestIdx === idx
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleOpenChest(idx)}
+                  disabled={openedChestIndex !== null || openingChestIdx !== null}
+                  style={isShaking ? { animation: 'shake 0.35s ease' } : undefined}
+                  className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center gap-2 p-3 transition-all cursor-pointer ${
+                    isChosen
+                      ? 'bg-amber-500/30 border-amber-400 scale-105 shadow-xl shadow-amber-400/20 ring-4 ring-amber-400/40'
+                      : openedChestIndex !== null || openingChestIdx !== null
+                      ? 'bg-slate-900 border-slate-800 opacity-40'
+                      : 'bg-gradient-to-b from-amber-500/20 to-slate-900 border-amber-400/60 hover:border-amber-400 hover:scale-105 active:scale-95'
+                  }`}
+                >
+                  <span className={`text-5xl transition-transform ${isChosen ? 'animate-bounce' : isShaking ? '' : 'hover:rotate-12'}`}>
+                    {isChosen ? '📦' : '🎁'}
+                  </span>
+                  <span className="text-xs font-black text-amber-300">상자 {idx + 1}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="text-slate-500 text-xs">어떤 행운이 기다리고 있을까요?</p>
+          {/* 흔들림 keyframe (인라인) */}
+          <style>{`@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}`}</style>
+        </main>
+      )}
+
+      {/* ── 3. 약탈/맞바꾸기 타겟 선택 단계 ── */}
+      {phase === 'target_select' && (
+        <main className="flex-1 flex flex-col p-4 max-w-lg mx-auto w-full space-y-4 animate-[fadeIn_0.3s_ease]">
+          <div className="text-center">
+            <span className="text-3xl">{pendingAction === 'steal' ? '🦹' : '🔄'}</span>
+            <h2 className="text-xl font-black text-white mt-1">
+              {pendingAction === 'steal' ? '누구의 골드를 약탈할까요?' : '누구와 골드를 맞바꿀까요?'}
+            </h2>
+            <p className="text-slate-400 text-xs mt-1">
+              {pendingAction === 'steal'
+                ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
+                : '선택한 상대와 골드 전액을 맞바꿉니다.'}
+            </p>
+            {/* 카운트다운 */}
+            <div className="flex items-center justify-center gap-2 mt-3">
+              <span
+                className={`w-12 h-12 rounded-full flex items-center justify-center font-black text-2xl transition-colors ${
+                  targetSelectCountdown <= 2
+                    ? 'bg-red-500/20 border-2 border-red-500 text-red-400'
+                    : targetSelectCountdown <= 3
+                    ? 'bg-orange-500/20 border-2 border-orange-400 text-orange-300'
+                    : 'bg-amber-400/20 border-2 border-amber-400 text-amber-300'
+                }`}
+              >
+                {targetSelectCountdown}
+              </span>
+              <span className="text-slate-400 text-xs">
+                {targetSelectCountdown > 0 ? '초 안에 선택하세요' : '시간 초과!'}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 min-[360px]:grid-cols-4 min-[480px]:grid-cols-5 gap-1.5">
+            {players
+              .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
+              .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
+              .map(target => (
+                <button
+                  key={target.id}
+                  onClick={() => handleExecuteTargetAction(target.id)}
+                  className={`bg-slate-900 border-2 rounded-lg p-2 flex flex-col gap-0.5 text-left transition-colors cursor-pointer ${
+                    pendingAction === 'steal'
+                      ? 'border-slate-700 hover:border-red-400 hover:bg-red-500/10'
+                      : 'border-slate-700 hover:border-amber-400 hover:bg-amber-400/10'
+                  }`}
+                >
+                  <p className="font-bold text-white text-xs leading-tight truncate">{target.nickname}</p>
+                  <p className={`text-xs font-bold ${pendingAction === 'steal' ? 'text-red-400' : 'text-amber-400'}`}>
+                    {target.gold?.toLocaleString()}G
+                  </p>
+                </button>
+              ))}
+          </div>
+        </main>
+      )}
+
+      {/* ── 4. 보상 공개 연출 단계 ── */}
+      {phase === 'reward' && currentReward && (
+        <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center space-y-6 animate-[fadeIn_0.3s_ease]">
+          <div className="bg-gradient-to-b from-amber-500/20 to-slate-900 border-2 border-amber-400 rounded-3xl p-8 w-full shadow-2xl space-y-4">
+            <span className="text-6xl inline-block animate-bounce">{currentReward.icon}</span>
+            <h2 className="text-2xl font-black text-amber-300">{currentReward.label}</h2>
+            <p className="text-slate-300 text-sm">{currentReward.desc}</p>
+
+            <div className="pt-2 border-t border-slate-800">
+              <p className="text-xs text-slate-400">내 현재 골드</p>
+              <p className="text-3xl font-black text-amber-400 font-mono mt-0.5 flex items-center justify-center gap-1">
+                <AnimatedCounter value={myGold} />
+                <span>G</span>
+              </p>
+            </div>
+          </div>
+
+          <Button
+            onClick={nextQuestion}
+            className="w-full py-4 text-base font-black flex items-center justify-center gap-2"
+          >
+            <span>다음 문제 풀기</span>
+            <Flame className="w-4 h-4 text-amber-950 fill-amber-950" />
+          </Button>
+        </main>
+      )}
+    </div>
+  )
+}

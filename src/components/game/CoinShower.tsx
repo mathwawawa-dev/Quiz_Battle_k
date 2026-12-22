@@ -1,0 +1,145 @@
+import { useEffect, useRef } from 'react'
+
+interface CoinShowerProps {
+  intensity?: 'normal' | 'jackpot'
+  onComplete?: () => void
+}
+
+interface Particle {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  radius: number
+  rotation: number
+  rotationSpeed: number
+  alpha: number
+  scaleX: number
+  color: string
+  sparkle: boolean
+}
+
+const GOLD_COLORS = ['#fbbf24', '#f59e0b', '#d97706', '#fef08a', '#ffffff']
+
+export default function CoinShower({ intensity = 'normal', onComplete }: CoinShowerProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+
+    const count = intensity === 'jackpot' ? 70 : 35
+    const particles: Particle[] = []
+
+    const originX = canvas.width / 2
+    const originY = canvas.height * 0.45
+
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5
+      const speed = intensity === 'jackpot' ? 6 + Math.random() * 12 : 4 + Math.random() * 8
+
+      particles.push({
+        x: originX + (Math.random() - 0.5) * 40,
+        y: originY + (Math.random() - 0.5) * 20,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (intensity === 'jackpot' ? 7 : 4),
+        radius: 8 + Math.random() * 8,
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() - 0.5) * 0.2,
+        alpha: 1,
+        scaleX: Math.cos(Math.random() * Math.PI),
+        color: GOLD_COLORS[Math.floor(Math.random() * GOLD_COLORS.length)],
+        sparkle: Math.random() > 0.6,
+      })
+    }
+
+    let animationId: number
+    const gravity = 0.35
+    const startTime = Date.now()
+    const duration = intensity === 'jackpot' ? 2400 : 1800
+
+    const render = () => {
+      const elapsed = Date.now() - startTime
+      if (elapsed > duration) {
+        if (onComplete) onComplete()
+        return
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+      particles.forEach(p => {
+        p.x += p.vx
+        p.y += p.vy
+        p.vy += gravity
+        p.vx *= 0.98
+        p.rotation += p.rotationSpeed
+        p.scaleX = Math.cos(p.rotation)
+
+        if (elapsed > duration * 0.6) {
+          p.alpha = Math.max(0, 1 - (elapsed - duration * 0.6) / (duration * 0.4))
+        }
+
+        ctx.save()
+        ctx.globalAlpha = p.alpha
+        ctx.translate(p.x, p.y)
+
+        if (p.sparkle) {
+          // 반짝이 별 파티클
+          ctx.rotate(p.rotation)
+          ctx.fillStyle = p.color
+          ctx.beginPath()
+          for (let s = 0; s < 4; s++) {
+            ctx.lineTo(Math.cos((s * Math.PI) / 2) * p.radius, Math.sin((s * Math.PI) / 2) * p.radius)
+            ctx.lineTo(
+              Math.cos(((s + 0.5) * Math.PI) / 2) * (p.radius * 0.3),
+              Math.sin(((s + 0.5) * Math.PI) / 2) * (p.radius * 0.3)
+            )
+          }
+          ctx.closePath()
+          ctx.fill()
+        } else {
+          // 회전하는 황금 코인
+          ctx.scale(p.scaleX, 1)
+          ctx.beginPath()
+          ctx.arc(0, 0, p.radius, 0, Math.PI * 2)
+          ctx.fillStyle = p.color
+          ctx.fill()
+
+          // 코인 테두리
+          ctx.lineWidth = 2
+          ctx.strokeStyle = '#b45309'
+          ctx.stroke()
+
+          // 코인 중앙 각인
+          ctx.fillStyle = '#b45309'
+          ctx.font = `bold ${Math.round(p.radius * 0.9)}px sans-serif`
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.fillText('G', 0, 0)
+        }
+
+        ctx.restore()
+      })
+
+      animationId = requestAnimationFrame(render)
+    }
+
+    render()
+
+    return () => {
+      cancelAnimationFrame(animationId)
+    }
+  }, [intensity, onComplete])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none fixed inset-0 z-50 w-full h-full"
+    />
+  )
+}

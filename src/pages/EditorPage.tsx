@@ -1,0 +1,273 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, Plus, Pencil, Trash2, Trophy, Clock, Star, FileSpreadsheet } from 'lucide-react'
+import { useQuestions } from '../hooks/useQuestions'
+import { supabase } from '../lib/supabase'
+import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
+import Button from '../components/ui/Button'
+import QuestionEditorModal from '../components/editor/QuestionEditorModal'
+import ExcelImportModal from '../components/editor/ExcelImportModal'
+import MathText from '../components/ui/MathText'
+import type { Question, NewQuestion } from '../types'
+
+const TYPE_LABELS: Record<string, string> = {
+  multiple_choice: '객관식',
+  multi_select:    '다지선다',
+  short_answer:    '주관식',
+  ox:              'OX',
+  ordering:        '순서 배열',
+}
+const TYPE_COLORS: Record<string, string> = {
+  multiple_choice: 'bg-blue-500/20 text-blue-300',
+  multi_select:    'bg-purple-500/20 text-purple-300',
+  short_answer:    'bg-green-500/20 text-green-300',
+  ox:              'bg-amber-500/20 text-amber-300',
+  ordering:        'bg-rose-500/20 text-rose-300',
+}
+
+export default function EditorPage() {
+  const { setId } = useParams<{ setId: string }>()
+  const navigate = useNavigate()
+  const { questions, loading, addQuestion, updateQuestion, deleteQuestion, bulkAddQuestions } = useQuestions(setId!)
+
+  const [showModal, setShowModal]         = useState(false)
+  const [showExcelModal, setShowExcelModal] = useState(false)
+  const [editTarget, setEditTarget]       = useState<Question | undefined>()
+  const [deleteTarget, setDeleteTarget]   = useState<Question | undefined>()
+  const [setTitle, setSetTitle]           = useState<string>('')
+  const [savingSheets, setSavingSheets]   = useState(false)
+  const [sheetSaved, setSheetSaved]       = useState(false)
+
+  // 세트 제목 불러오기
+  useState(() => {
+    if (!setId) return
+    supabase.from('question_sets').select('title').eq('id', setId).single()
+      .then(({ data }) => { if (data) setSetTitle(data.title) })
+  })
+
+  const handleExportToSheets = async () => {
+    if (!setId) return
+    setSavingSheets(true)
+    const exportQuestions: QuestionSetExportItem[] = questions.map((q, idx) => {
+      const correctChoices = q.choices.filter(c => c.isCorrect).map(c => c.text)
+      const correctAns = q.correctAnswer || correctChoices.join(', ')
+      return {
+        orderIndex: idx + 1,
+        type: TYPE_LABELS[q.type] || q.type,
+        content: q.content,
+        timeLimit: q.timeLimit,
+        points: q.points,
+        choices: q.choices.map(c => c.text),
+        correctAnswer: correctAns,
+        imageUrl: q.imageUrl || '',
+      }
+    })
+
+    await saveQuestionSetToSheets({
+      setId,
+      title: setTitle || '문제 세트',
+      questions: exportQuestions,
+    })
+
+    setSavingSheets(false)
+    setSheetSaved(true)
+    setTimeout(() => setSheetSaved(false), 3000)
+  }
+
+  const handleSave = async (q: NewQuestion): Promise<boolean> => {
+    if (editTarget) return updateQuestion(editTarget.id, q)
+    return addQuestion(q)
+  }
+
+  const openAdd = () => { setEditTarget(undefined); setShowModal(true) }
+  const openEdit = (q: Question) => { setEditTarget(q); setShowModal(true) }
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return
+    await deleteQuestion(deleteTarget.id)
+    setDeleteTarget(undefined)
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-900">
+      {/* 헤더 */}
+      <header className="border-b border-slate-800 px-6 py-4">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate('/sets')}
+              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <span className="text-xs text-amber-400 font-semibold">Gold Quest</span>
+              </div>
+              <h1 className="text-lg font-black text-white leading-tight">
+                {setTitle || '문제 편집기'}
+              </h1>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap justify-end">
+            <span className="text-slate-400 text-sm">{questions.length}문제</span>
+            <Button
+              variant="secondary"
+              onClick={handleExportToSheets}
+              disabled={savingSheets || questions.length === 0}
+              size="sm"
+              title="현재 문제들을 Google Sheets에 저장"
+            >
+              <span className="flex items-center gap-1.5 text-emerald-300">
+                <FileSpreadsheet className="w-4 h-4" />
+                {savingSheets ? '시트 저장 중...' : (sheetSaved ? '✓ 저장 완료!' : '구글 시트에 저장')}
+              </span>
+            </Button>
+            <Button variant="secondary" onClick={() => setShowExcelModal(true)} size="sm">
+              <span className="flex items-center gap-1.5"><FileSpreadsheet className="w-4 h-4" /> 엑셀 업로드</span>
+            </Button>
+            <Button onClick={openAdd} size="sm">
+              <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 문제 추가</span>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* 메인 */}
+      <main className="max-w-4xl mx-auto px-6 py-8">
+        {loading && <p className="text-slate-400 text-center py-16">불러오는 중...</p>}
+
+        {!loading && questions.length === 0 && (
+          <div className="text-center py-16">
+            <p className="text-slate-400 text-lg mb-2">아직 문제가 없습니다.</p>
+            <p className="text-slate-500 text-sm mb-6">+ 문제 추가 버튼을 눌러 첫 문제를 만들어보세요.</p>
+            <Button onClick={openAdd}>
+              <span className="flex items-center gap-2"><Plus className="w-4 h-4" /> 첫 문제 추가</span>
+            </Button>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          {questions.map((q, idx) => (
+            <div
+              key={q.id}
+              className="bg-slate-800 rounded-2xl border border-slate-700 hover:border-slate-600 transition-colors"
+            >
+              <div className="p-4 flex items-start gap-4">
+                {/* 번호 */}
+                <div className="shrink-0 w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center
+                  text-slate-300 font-bold text-sm">
+                  {idx + 1}
+                </div>
+
+                {/* 내용 */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${TYPE_COLORS[q.type]}`}>
+                      {TYPE_LABELS[q.type]}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-slate-500">
+                      <Clock className="w-3 h-3" />{q.timeLimit}초
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-slate-500">
+                      <Star className="w-3 h-3" />{q.points}점
+                    </span>
+                  </div>
+
+                  {/* 문제 내용 */}
+                  <div className="text-white text-sm leading-relaxed line-clamp-2">
+                    <MathText text={q.content} />
+                  </div>
+
+                  {/* 이미지 썸네일 */}
+                  {q.imageUrl && (
+                    <img src={q.imageUrl} alt="" className="mt-2 h-16 rounded-lg object-cover border border-slate-600" />
+                  )}
+
+                  {/* 선택지 미리보기 */}
+                  {q.choices.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {q.choices.slice(0, 4).map(c => (
+                        <span
+                          key={c.id}
+                          className={`text-xs px-2 py-0.5 rounded-full border ${
+                            c.isCorrect
+                              ? 'border-amber-400/50 bg-amber-400/10 text-amber-300'
+                              : 'border-slate-600 text-slate-400'
+                          }`}
+                        >
+                          <MathText text={c.text || '(비어있음)'} />
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 액션 버튼 */}
+                <div className="shrink-0 flex items-center gap-1">
+                  <button
+                    onClick={() => openEdit(q)}
+                    className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+                    title="편집"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setDeleteTarget(q)}
+                    className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-colors cursor-pointer"
+                    title="삭제"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 하단 추가 버튼 */}
+        {questions.length > 0 && (
+          <div className="mt-6 text-center">
+            <Button onClick={openAdd} variant="secondary">
+              <span className="flex items-center gap-2"><Plus className="w-4 h-4" /> 문제 추가</span>
+            </Button>
+          </div>
+        )}
+      </main>
+
+      {/* 문제 편집 모달 */}
+      {showModal && (
+        <QuestionEditorModal
+          question={editTarget}
+          onSave={handleSave}
+          onClose={() => { setShowModal(false); setEditTarget(undefined) }}
+        />
+      )}
+
+      {/* 엑셀 일괄 업로드 모달 */}
+      {showExcelModal && (
+        <ExcelImportModal
+          onImport={bulkAddQuestions}
+          onClose={() => setShowExcelModal(false)}
+        />
+      )}
+
+      {/* 삭제 확인 모달 */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+          <div className="bg-slate-800 rounded-2xl p-6 max-w-sm w-full border border-slate-700 space-y-4">
+            <h3 className="text-lg font-bold text-white">문제 삭제</h3>
+            <p className="text-slate-300 text-sm">
+              이 문제를 삭제하시겠습니까? 되돌릴 수 없습니다.
+            </p>
+            <div className="flex justify-end gap-3">
+              <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(undefined)}>취소</Button>
+              <Button variant="danger" size="sm" onClick={handleDelete}>삭제</Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

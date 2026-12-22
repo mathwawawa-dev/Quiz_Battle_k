@@ -1,0 +1,22 @@
+| 코드명 | 한국어 설명 | 유형 | 파일 경로 |
+|--------|------------|------|-----------|
+| homeLogoIcon | 홈 화면 트로피 로고 아이콘 | 아이콘 | src/pages/HomePage.tsx |
+| homeTitle | 홈 화면 "Gold Quest" 제목 텍스트 | 텍스트 | src/pages/HomePage.tsx |
+| homeSubtitle | 홈 화면 부제목 텍스트 | 텍스트 | src/pages/HomePage.tsx |
+| btnCreateSet | "문제 세트 만들기" 버튼 | 버튼 | src/pages/HomePage.tsx |
+| btnStartGame | "게임 시작" 버튼 | 버튼 | src/pages/HomePage.tsx |
+| featureCardMath | 수식 지원 특징 카드 | 카드 | src/pages/HomePage.tsx |
+| featureCardImage | 이미지 삽입 특징 카드 | 카드 | src/pages/HomePage.tsx |
+| featureCardMultiplayer | 40인 동시 플레이 특징 카드 | 카드 | src/pages/HomePage.tsx |
+| versionLabel | 하단 버전 표기 텍스트 | 텍스트 | src/pages/HomePage.tsx |
+| resumeSessionBanner | 게임 참여 화면 세션 복구 배너 | 카드 | src/pages/PlayerJoinPage.tsx |
+| btnResumeSession | 세션 복구 "바로 이어하기" 버튼 | 버튼 | src/pages/PlayerJoinPage.tsx |
+| inProgressNotice | 게임 진행 중 재접속 안내 배너 | 패널 | src/pages/PlayerJoinPage.tsx |
+| gameModeSelectModal | 게임 모드(골드 퀘스트/클래식) 선택 모달 | 모달 | src/pages/QuestionSetsPage.tsx |
+| hostGoldQuestDashboard | 교사용 실시간 골드 퀘스트 중계 대시보드 | 패널 | src/pages/HostGoldQuestPage.tsx |
+| goldChestSelectionGrid | 학생용 보물상자 3개 선택 그리드 | 레이아웃 | src/pages/PlayerGoldQuestPage.tsx |
+| goldRewardCard | 상자 오픈 보상 공개 연출 카드 | 카드 | src/pages/PlayerGoldQuestPage.tsx |
+| stealTargetList | 골드 훔치기/맞바꾸기 상대 선택 목록 | 목록 | src/pages/PlayerGoldQuestPage.tsx |
+| coinShowerCanvas | 골드 획득/잭팟 축하 코인 샤워 파티클 캔버스 | 애니메이션 | src/components/game/CoinShower.tsx |
+| btnSoundToggle | 게임 화면 효과음 켜기/끄기 음소거 토글 버튼 | 버튼 | src/pages/PlayerGoldQuestPage.tsx |
+| animatedGoldCounter | 부드러운 카운트업 숫자 골드 표시 컴포넌트 | 텍스트 | src/components/game/AnimatedCounter.tsx |
