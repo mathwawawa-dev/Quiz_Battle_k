@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Pencil, Trash2, Trophy, Play, Coins, Clock, Sparkles, FileSpreadsheet } from 'lucide-react'
+import { Plus, Pencil, Trash2, Trophy, Play, Coins, Clock, Sparkles, FileSpreadsheet, Settings2 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useQuestionSets } from '../hooks/useQuestionSets'
 import { createGameSession } from '../lib/firebase'
@@ -12,11 +12,17 @@ import type { GameMode } from '../types'
 
 export default function QuestionSetsPage() {
   const navigate = useNavigate()
-  const { sets, loading, error, createSet, deleteSet } = useQuestionSets()
+  const { sets, loading, error, createSet, updateSet, deleteSet } = useQuestionSets()
   const [creating, setCreating] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [saving, setSaving] = useState(false)
+
+  // 세트 제목·설명 수정 모달 관련
+  const [editTarget, setEditTarget] = useState<{ id: string; title: string; description?: string } | null>(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editDescription, setEditDescription] = useState('')
+  const [updating, setUpdating] = useState(false)
 
   // 게임 시작 모달 관련
   const [modeModalTarget, setModeModalTarget] = useState<{ id: string; title: string } | null>(null)
@@ -117,6 +123,24 @@ export default function QuestionSetsPage() {
     }
   }
 
+  const handleOpenEditModal = (set: { id: string; title: string; description?: string }) => {
+    setEditTarget(set)
+    setEditTitle(set.title)
+    setEditDescription(set.description ?? '')
+  }
+
+  const handleUpdateSet = async () => {
+    if (!editTarget || !editTitle.trim()) return
+    setUpdating(true)
+    const ok = await updateSet(editTarget.id, editTitle.trim(), editDescription.trim() || undefined)
+    setUpdating(false)
+    if (ok) {
+      setEditTarget(null)
+      setEditTitle('')
+      setEditDescription('')
+    }
+  }
+
   const handleDelete = async () => {
     if (!deleteTarget) return
     await deleteSet(deleteTarget.id)
@@ -191,6 +215,15 @@ export default function QuestionSetsPage() {
                   <Button
                     size="sm"
                     variant="secondary"
+                    onClick={() => handleOpenEditModal(set)}
+                    className="px-2.5"
+                    title="세트 제목·설명 수정"
+                  >
+                    <Settings2 className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
                     onClick={() => handleSaveSetToSheets(set)}
                     disabled={savingSetId === set.id}
                     className="px-2.5"
@@ -248,6 +281,52 @@ export default function QuestionSetsPage() {
               <Button variant="ghost" onClick={() => { setCreating(false); setTitle(''); setDescription('') }}>취소</Button>
               <Button onClick={handleCreate} disabled={!title.trim() || saving}>
                 {saving ? '생성 중...' : '만들기 →'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* 문제 세트 제목·설명 수정 모달 */}
+      {editTarget && (
+        <Modal
+          title="문제 세트 정보 수정"
+          onClose={() => { setEditTarget(null); setEditTitle(''); setEditDescription('') }}
+        >
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-sm font-semibold text-slate-300">세트 이름 *</label>
+              <input
+                type="text"
+                value={editTitle}
+                onChange={e => setEditTitle(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleUpdateSet()}
+                placeholder="예: 중3 이차방정식 단원평가"
+                autoFocus
+                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
+                  placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-sm font-semibold text-slate-300">설명 (선택)</label>
+              <textarea
+                value={editDescription}
+                onChange={e => setEditDescription(e.target.value)}
+                placeholder="세트에 대한 간단한 설명"
+                rows={2}
+                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
+                  placeholder-slate-500 resize-none focus:outline-none focus:border-amber-400 text-sm"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <Button
+                variant="ghost"
+                onClick={() => { setEditTarget(null); setEditTitle(''); setEditDescription('') }}
+              >
+                취소
+              </Button>
+              <Button onClick={handleUpdateSet} disabled={!editTitle.trim() || updating}>
+                {updating ? '저장 중...' : '저장'}
               </Button>
             </div>
           </div>

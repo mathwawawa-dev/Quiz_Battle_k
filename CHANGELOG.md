@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.10.6_20261223_0406_세트제목설명수정 | `QuestionSetsPage` 카드에 세트 제목·설명 수정 버튼(`Settings2`) 및 수정 모달 추가 (`useQuestionSets.updateSet` 연결, Drive JSON 파일명 자동 갱신) |
 | v1.10.5_20261223_0400_JSON파일명및엑셀다운로드 | Google Drive JSON 파일명을 `세트이름_YYMMDD_HHmm.json`으로 변경(`gas/Code.gs`, 기존 `{id}.json` 하위 호환 조회/삭제 지원), 문제 편집기 `엑셀 다운로드` 버튼 및 `exportQuestionsToExcel` 추가(`QuizBattleK_문제템플릿.xlsx` 파일명 정리 포함) |
 | v1.10.4_20261223_0348_홈UI정리 | 홈 화면 부제목(`수식·이미지 특화 실시간 교육 퀴즈 플랫폼`) 주석 처리, 제목 앞 `Trophy` SVG 아이콘 숨김, 버전 표기 화면 하단 20px(`bottom-5`) 고정 |
 | v1.10.3_20261223_0343_홈특징카드삭제 | 홈 화면 특징 카드 3종(`수식 지원`, `이미지 삽입`, `30인 동시 플레이`) 삭제 및 `UI_IDENTIFIERS.md` 항목 정리, 버전 표기 하단 유지 |

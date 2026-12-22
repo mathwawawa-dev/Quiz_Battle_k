@@ -10,6 +10,8 @@
 | btnResumeSession | 세션 복구 "바로 이어하기" 버튼 | 버튼 | src/pages/PlayerJoinPage.tsx |
 | inProgressNotice | 게임 진행 중 재접속 안내 배너 | 패널 | src/pages/PlayerJoinPage.tsx |
 | gameModeSelectModal | 게임 모드(골드 퀘스트/클래식) 선택 모달 | 모달 | src/pages/QuestionSetsPage.tsx |
+| btnEditSetInfo | 문제 세트 카드 "세트 제목·설명 수정" 버튼 | 버튼 | src/pages/QuestionSetsPage.tsx |
+| editSetInfoModal | 문제 세트 제목·설명 수정 모달 | 모달 | src/pages/QuestionSetsPage.tsx |
 | hostGoldQuestDashboard | 교사용 실시간 골드 퀘스트 중계 대시보드 | 패널 | src/pages/HostGoldQuestPage.tsx |
 | goldChestSelectionGrid | 학생용 보물상자 3개 선택 그리드 | 레이아웃 | src/pages/PlayerGoldQuestPage.tsx |
 | goldRewardCard | 상자 오픈 보상 공개 연출 카드 | 카드 | src/pages/PlayerGoldQuestPage.tsx |
