@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.10.0_20261223_0322_문제편집일괄저장적용 | 문제 편집 일괄 저장 전환: `useQuestions`의 추가/수정/삭제/엑셀 일괄 추가를 로컬 즉시 반영(`isDirty`)으로 변경하고 `saveAll()` 추가, `EditorPage` 헤더에 `드라이브 저장` 버튼·`미저장` 배지·오류 안내·`beforeunload`/뒤로가기 이탈 경고 추가, `UI_IDENTIFIERS.md`/`DECISIONS.md` 갱신 |
 | v1.9.9_20261223_0318_문제편집기입력지연개선 | 문제 추가/편집 모달 타이핑 끊김 개선: `MathEditor` KaTeX 렌더링 `useDeferredValue`+`useMemo` 지연/캐싱(미리보기 숨김 시 미렌더), `MathEditor`·`ChoiceList`·`ImageUploader` `React.memo` 적용, `Modal` `backdrop-blur-sm` 제거, `isDirty` `JSON.stringify` 비교 제거 |
 | v1.9.8_20261223_0258_QuizBattleK리브랜딩 | `Gold Quest` → `Quiz Battle K` 전체 리브랜딩(`package.json`, `index.html`, UI 6개 페이지) 및 문서 현행화(`AGENTS.md`, `ARCHITECTURE.md`, `UI_IDENTIFIERS.md` — React 19/Vite 8/Firebase RTDB/Google Drive JSON/30인 기준) |
 | v1.9.7_20261223_0256_FirebaseRTDB전환 | Supabase 완전 제거(`@supabase/supabase-js` 삭제, `src/lib/supabase.ts` 삭제) 및 Firebase Realtime DB 전환(`src/lib/firebase.ts` 신규, `useGameSession`/`usePlayers`/`QuestionSetsPage`/`PlayerJoinPage`/`PlayerGamePage`/`PlayerGoldQuestPage`/`ResultPage` 마이그레이션, `runTransaction` 경합 방지, `.env.example` 갱신, 홈 카드 `30인 동시 플레이` / `Firebase Realtime DB 기반` 갱신) |

@@ -51,7 +51,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="mt-8 text-slate-600 text-xs">
-        v1.9.9_20261223_0318_문제편집기입력지연개선
+        v1.10.0_20261223_0322_문제편집일괄저장적용
       </p>
     </div>
   )

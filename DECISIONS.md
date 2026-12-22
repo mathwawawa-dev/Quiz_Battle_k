@@ -15,3 +15,4 @@
 - 타워디펜스(1·2) 모드 및 미니게임 삭제: Quiz Battle K 전환 및 유지보수 단순화를 위해 사용자 요청으로 제거 → 클래식/골드 퀘스트 2개 모드에 집중
 - 문제 세트·이미지 영구 저장: Google Drive(GAS Web App) 채택 — `sets/{setId}.json`과 `images/` 분리 저장 → Base64 JSON 내장은 파일 크기/로딩 저하 우려, Supabase Storage/DB는 7일 일시정지로 제거 예정
 - 실시간 게임 백엔드: Firebase Realtime Database(Spark 무료, `asia-southeast1`) 전환 및 Supabase 완전 제거 → Supabase 무료 티어 7일 미사용 자동 일시정지 해소, 30명 실시간 동시 접속(한도 100명) 여유 확보, 약탈/선물/맞바꾸기 경합 방지를 위해 `runTransaction` 적용
+- 문제 편집 저장 방식: 매 문제 추가/수정/삭제마다 GAS 호출 대신 로컬 즉시 반영 + `[드라이브 저장]` 버튼 1회 일괄 저장 채택 → GAS 호출 횟수·`LockService` 경합 대폭 감소, 미저장 배지 및 `beforeunload`/뒤로가기 경고로 유실 방지

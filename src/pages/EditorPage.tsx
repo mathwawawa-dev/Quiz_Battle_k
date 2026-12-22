@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Plus, Pencil, Trash2, Trophy, Clock, Star, FileSpreadsheet } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Trash2, Trophy, Clock, Star, FileSpreadsheet, Save } from 'lucide-react'
 import { useQuestions } from '../hooks/useQuestions'
 import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
 import Button from '../components/ui/Button'
@@ -27,7 +27,19 @@ const TYPE_COLORS: Record<string, string> = {
 export default function EditorPage() {
   const { setId } = useParams<{ setId: string }>()
   const navigate = useNavigate()
-  const { questions, setTitle, loading, addQuestion, updateQuestion, deleteQuestion, bulkAddQuestions } = useQuestions(setId!)
+  const {
+    questions,
+    setTitle,
+    loading,
+    saving,
+    isDirty,
+    error,
+    addQuestion,
+    updateQuestion,
+    deleteQuestion,
+    bulkAddQuestions,
+    saveAll,
+  } = useQuestions(setId!)
 
   const [showModal, setShowModal]         = useState(false)
   const [showExcelModal, setShowExcelModal] = useState(false)
@@ -35,6 +47,33 @@ export default function EditorPage() {
   const [deleteTarget, setDeleteTarget]   = useState<Question | undefined>()
   const [savingSheets, setSavingSheets]   = useState(false)
   const [sheetSaved, setSheetSaved]       = useState(false)
+  const [driveSaved, setDriveSaved]       = useState(false)
+
+  // 미저장 상태에서 탭 닫기/새로고침 방지
+  useEffect(() => {
+    if (!isDirty) return
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [isDirty])
+
+  const handleBack = () => {
+    if (isDirty && !window.confirm('저장하지 않은 변경사항이 있습니다. 저장하지 않고 나가시겠습니까?')) {
+      return
+    }
+    navigate('/sets')
+  }
+
+  const handleSaveToDrive = async () => {
+    const ok = await saveAll()
+    if (ok) {
+      setDriveSaved(true)
+      setTimeout(() => setDriveSaved(false), 3000)
+    }
+  }
 
   const handleExportToSheets = async () => {
     if (!setId) return
@@ -86,7 +125,7 @@ export default function EditorPage() {
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate('/sets')}
+              onClick={handleBack}
               className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -103,6 +142,22 @@ export default function EditorPage() {
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
             <span className="text-slate-400 text-sm">{questions.length}문제</span>
+            {isDirty && (
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                미저장
+              </span>
+            )}
+            <Button
+              onClick={handleSaveToDrive}
+              disabled={saving || !isDirty}
+              size="sm"
+              title="변경된 문제들을 Google Drive에 한 번에 저장"
+            >
+              <span className="flex items-center gap-1.5">
+                <Save className="w-4 h-4" />
+                {saving ? '저장 중...' : (driveSaved ? '✓ 저장 완료!' : '드라이브 저장')}
+              </span>
+            </Button>
             <Button
               variant="secondary"
               onClick={handleExportToSheets}
@@ -118,7 +173,7 @@ export default function EditorPage() {
             <Button variant="secondary" onClick={() => setShowExcelModal(true)} size="sm">
               <span className="flex items-center gap-1.5"><FileSpreadsheet className="w-4 h-4" /> 엑셀 업로드</span>
             </Button>
-            <Button onClick={openAdd} size="sm">
+            <Button variant="secondary" onClick={openAdd} size="sm">
               <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 문제 추가</span>
             </Button>
           </div>
@@ -127,6 +182,11 @@ export default function EditorPage() {
 
       {/* 메인 */}
       <main className="max-w-4xl mx-auto px-6 py-8">
+        {error && (
+          <div className="mb-4 text-sm text-red-400 bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-3">
+            {error}
+          </div>
+        )}
         {loading && <p className="text-slate-400 text-center py-16">불러오는 중...</p>}
 
         {!loading && questions.length === 0 && (
