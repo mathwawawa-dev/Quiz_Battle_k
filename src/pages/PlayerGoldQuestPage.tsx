@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Trophy, Clock, Coins, Sparkles, Flame, Volume2, VolumeX } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { adjustPlayerGold, setPlayerGold } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePlayers } from '../hooks/usePlayers'
@@ -381,19 +381,20 @@ export default function PlayerGoldQuestPage() {
     } else if (reward.type === 'gift') {
       // 선물: 무작위 타겟에게 30G, 나에게 10G
       finalGold = myGold + CHEST_CONFIG.GIFT.receive
-      if (reward.targetId) {
+      if (reward.targetId && sessionId) {
         const target = players.find(p => p.id === reward.targetId)
         if (target) {
-          const targetNewGold = (target.gold ?? 0) + CHEST_CONFIG.GIFT.give
-          // score = gold 동기화
-          await supabase.from('players').update({ gold: targetNewGold, score: targetNewGold }).eq('id', reward.targetId)
+          // score = gold 동기화 (트랜잭션으로 동시 선물 경합 방지)
+          await adjustPlayerGold(sessionId, reward.targetId, CHEST_CONFIG.GIFT.give)
         }
       }
     }
     // nothing: finalGold 그대로
 
-    // score = gold 동기화하여 저장
-    await supabase.from('players').update({ gold: finalGold, score: finalGold }).eq('id', activePlayerId)
+    // score = gold 동기화하여 저장 (트랜잭션)
+    if (sessionId && activePlayerId) {
+      await setPlayerGold(sessionId, activePlayerId, finalGold)
+    }
 
     // 사운드 & 코인 샤워
     if (reward.type === 'big_gold') {
@@ -419,12 +420,12 @@ export default function PlayerGoldQuestPage() {
       const pct = currentReward?.amount ?? CHEST_CONFIG.STEAL.minPct
       const targetGold = target.gold ?? 0
       const stealAmt = Math.max(1, Math.floor(targetGold * pct / 100))
-      const targetNewGold = Math.max(0, targetGold - stealAmt)
-      const myNewGold = myGold + stealAmt
 
-      // score = gold 동기화
-      await supabase.from('players').update({ gold: targetNewGold, score: targetNewGold }).eq('id', target.id)
-      await supabase.from('players').update({ gold: myNewGold, score: myNewGold }).eq('id', activePlayerId)
+      // score = gold 동기화 (트랜잭션으로 동시 약탈 경합 방지)
+      if (sessionId && activePlayerId) {
+        await adjustPlayerGold(sessionId, target.id, -stealAmt)
+        await adjustPlayerGold(sessionId, activePlayerId, stealAmt)
+      }
 
       playStealSound()
       setShowerIntensity('normal')
@@ -441,9 +442,11 @@ export default function PlayerGoldQuestPage() {
       const myNewGold = targetGold
       const targetNewGold = myGold
 
-      // score = gold 동기화
-      await supabase.from('players').update({ gold: targetNewGold, score: targetNewGold }).eq('id', target.id)
-      await supabase.from('players').update({ gold: myNewGold, score: myNewGold }).eq('id', activePlayerId)
+      // score = gold 동기화 (트랜잭션)
+      if (sessionId && activePlayerId) {
+        await setPlayerGold(sessionId, target.id, targetNewGold)
+        await setPlayerGold(sessionId, activePlayerId, myNewGold)
+      }
 
       playSwapSound()
       setShowerIntensity('normal')

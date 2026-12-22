@@ -14,3 +14,4 @@
 ## 2026-12-23
 - 타워디펜스(1·2) 모드 및 미니게임 삭제: Quiz Battle K 전환 및 유지보수 단순화를 위해 사용자 요청으로 제거 → 클래식/골드 퀘스트 2개 모드에 집중
 - 문제 세트·이미지 영구 저장: Google Drive(GAS Web App) 채택 — `sets/{setId}.json`과 `images/` 분리 저장 → Base64 JSON 내장은 파일 크기/로딩 저하 우려, Supabase Storage/DB는 7일 일시정지로 제거 예정
+- 실시간 게임 백엔드: Firebase Realtime Database(Spark 무료, `asia-southeast1`) 전환 및 Supabase 완전 제거 → Supabase 무료 티어 7일 미사용 자동 일시정지 해소, 30명 실시간 동시 접속(한도 100명) 여유 확보, 약탈/선물/맞바꾸기 경합 방지를 위해 `runTransaction` 적용

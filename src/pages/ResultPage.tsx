@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Trophy, Home, Download, Medal } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { getGameSession, getPlayers } from '../lib/firebase'
 import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
 import { SS, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
@@ -26,18 +26,14 @@ export default function ResultPage() {
     if (!sessionId) return
     ;(async () => {
       // 세션 → 문제 세트 정보 가져오기
-      const { data: session } = await supabase
-        .from('game_sessions')
-        .select('question_set_id, game_mode')
-        .eq('id', sessionId)
-        .single()
+      const session = await getGameSession(sessionId)
 
-      const mode = session?.game_mode ?? 'classic'
+      const mode = session?.gameMode ?? 'classic'
       setGameMode(mode)
 
-      if (session?.question_set_id) {
+      if (session?.questionSetId) {
         try {
-          const qs = await getSetFromDrive(session.question_set_id)
+          const qs = await getSetFromDrive(session.questionSetId)
           if (qs) {
             setQuestionSet({
               id: qs.id,
@@ -53,30 +49,13 @@ export default function ResultPage() {
       }
 
       // 플레이어 목록
-      const { data: pData } = await supabase
-        .from('players')
-        .select('*')
-        .eq('session_id', sessionId)
-
-      if (pData) {
-        const mapped = pData.map(row => ({
-          id: row.id,
-          sessionId: row.session_id,
-          nickname: row.nickname,
-          score: row.score ?? 0,
-          gold: row.gold ?? 0,
-          answers: row.answers ?? {},
-          joinedAt: row.joined_at,
-        }))
-
-        // 모드별 정렬
-        if (mode === 'gold_quest') {
-          mapped.sort((a, b) => b.gold - a.gold)
-        } else {
-          mapped.sort((a, b) => b.score - a.score)
-        }
-        setPlayers(mapped)
+      const mapped = await getPlayers(sessionId)
+      if (mode === 'gold_quest') {
+        mapped.sort((a, b) => b.gold - a.gold)
+      } else {
+        mapped.sort((a, b) => b.score - a.score)
       }
+      setPlayers(mapped)
 
       setLoading(false)
     })()

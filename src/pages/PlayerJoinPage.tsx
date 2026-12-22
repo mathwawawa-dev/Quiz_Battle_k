@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trophy, LogIn, RotateCcw, ArrowRight } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { nanoid } from 'nanoid'
+import {
+  getGameSession,
+  getSessionByPin,
+  getPlayer,
+  findPlayerByNickname,
+  addPlayer,
+  subscribeGameSession,
+} from '../lib/firebase'
 import { getSavedPlayerSession, savePlayerSession, clearPlayerSession, SS, type SavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
 
@@ -29,11 +37,7 @@ export default function PlayerJoinPage() {
       if (!saved) return
 
       // DB에서 실제 세션 상태 및 플레이어 존재 여부 검증
-      const { data: session } = await supabase
-        .from('game_sessions')
-        .select('id, status, pin, game_mode')
-        .eq('id', saved.sessionId)
-        .maybeSingle()
+      const session = await getGameSession(saved.sessionId)
 
       if (!session || session.status === 'finished') {
         clearPlayerSession()
@@ -41,11 +45,7 @@ export default function PlayerJoinPage() {
       }
 
       // 플레이어도 존재하는지 확인
-      const { data: player } = await supabase
-        .from('players')
-        .select('id')
-        .eq('id', saved.playerId)
-        .maybeSingle()
+      const player = await getPlayer(saved.sessionId, saved.playerId)
 
       if (!player) {
         clearPlayerSession()
@@ -63,11 +63,7 @@ export default function PlayerJoinPage() {
     if (!savedSession) return
     setLoading(true)
 
-    const { data: session } = await supabase
-      .from('game_sessions')
-      .select('status, game_mode')
-      .eq('id', savedSession.sessionId)
-      .single()
+    const session = await getGameSession(savedSession.sessionId)
 
     setLoading(false)
     if (!session || session.status === 'finished') {
@@ -80,7 +76,7 @@ export default function PlayerJoinPage() {
     savePlayerSession(savedSession)
 
     if (session.status === 'in_progress') {
-      const path = session.game_mode === 'gold_quest'
+      const path = session.gameMode === 'gold_quest'
         ? `/play/goldquest/${savedSession.sessionId}`
         : `/play/game/${savedSession.sessionId}`
       navigate(path, { replace: true })
@@ -89,7 +85,7 @@ export default function PlayerJoinPage() {
         id: savedSession.sessionId,
         status: session.status,
         pin: savedSession.pin ?? '',
-        gameMode: session.game_mode ?? 'classic',
+        gameMode: session.gameMode ?? 'classic',
       }
       setStep('waiting')
     }
@@ -108,21 +104,17 @@ export default function PlayerJoinPage() {
     setLoading(true)
     setError('')
 
-    const { data, error: dbErr } = await supabase
-      .from('game_sessions')
-      .select('id, status, pin, game_mode')
-      .eq('pin', pin)
-      .single()
+    const data = await getSessionByPin(pin)
 
     setLoading(false)
-    if (dbErr || !data) { setError('해당 PIN의 게임을 찾을 수 없습니다.'); return }
+    if (!data) { setError('해당 PIN의 게임을 찾을 수 없습니다.'); return }
     if (data.status === 'finished') { setError('이미 종료된 게임입니다.'); return }
 
     sessionRef.current = {
       id: data.id,
       status: data.status,
       pin: data.pin,
-      gameMode: data.game_mode ?? 'classic',
+      gameMode: data.gameMode ?? 'classic',
     }
     setSessionStatus(data.status)
     setStep('nickname')
@@ -136,12 +128,7 @@ export default function PlayerJoinPage() {
     setLoading(true)
     setError('')
 
-    const { data: existing } = await supabase
-      .from('players')
-      .select('id, nickname')
-      .eq('session_id', sessionRef.current.id)
-      .eq('nickname', name)
-      .maybeSingle()
+    const existing = await findPlayerByNickname(sessionRef.current.id, name)
 
     // 1) 기존 플레이어가 존재하는 경우 (재접속)
     if (existing) {
@@ -173,14 +160,16 @@ export default function PlayerJoinPage() {
     }
 
     // 3) 대기실 상태에서 신규 플레이어 등록
-    const { data: player, error: insertErr } = await supabase
-      .from('players')
-      .insert({ session_id: sessionRef.current.id, nickname: name, score: 0, gold: 0, answers: {} })
-      .select()
-      .single()
+    let player
+    try {
+      player = await addPlayer(sessionRef.current.id, nanoid(12), name)
+    } catch {
+      setLoading(false)
+      setError('참여 중 오류가 발생했습니다. 다시 시도해주세요.')
+      return
+    }
 
     setLoading(false)
-    if (insertErr || !player) { setError('참여 중 오류가 발생했습니다. 다시 시도해주세요.'); return }
 
     savePlayerSession({
       playerId: player.id,
@@ -197,26 +186,17 @@ export default function PlayerJoinPage() {
     const sid = sessionRef.current?.id ?? getSavedPlayerSession()?.sessionId
     if (!sid) return
 
-    const channel = supabase
-      .channel(`join-wait-${sid}`)
-      .on('postgres_changes', {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'game_sessions',
-        filter: `id=eq.${sid}`,
-      }, payload => {
-        const updated = payload.new as { status: string; game_mode?: string }
-        if (updated.status === 'in_progress') {
-          const mode = updated.game_mode ?? sessionRef.current?.gameMode ?? 'classic'
-          const path = mode === 'gold_quest'
-            ? `/play/goldquest/${sid}`
-            : `/play/game/${sid}`
-          navigate(path, { replace: true })
-        }
-      })
-      .subscribe()
+    const unsubscribe = subscribeGameSession(sid, updated => {
+      if (updated && updated.status === 'in_progress') {
+        const mode = updated.gameMode ?? sessionRef.current?.gameMode ?? 'classic'
+        const path = mode === 'gold_quest'
+          ? `/play/goldquest/${sid}`
+          : `/play/game/${sid}`
+        navigate(path, { replace: true })
+      }
+    })
 
-    return () => { supabase.removeChannel(channel) }
+    return () => { unsubscribe() }
   }, [step, navigate])
 
   // ── 렌더 ─────────────────────────────────────────────

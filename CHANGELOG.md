@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.9.7_20261223_0256_FirebaseRTDB전환 | Supabase 완전 제거(`@supabase/supabase-js` 삭제, `src/lib/supabase.ts` 삭제) 및 Firebase Realtime DB 전환(`src/lib/firebase.ts` 신규, `useGameSession`/`usePlayers`/`QuestionSetsPage`/`PlayerJoinPage`/`PlayerGamePage`/`PlayerGoldQuestPage`/`ResultPage` 마이그레이션, `runTransaction` 경합 방지, `.env.example` 갱신, 홈 카드 `30인 동시 플레이` / `Firebase Realtime DB 기반` 갱신) |
 | v1.9.6_20261223_0238_구글드라이브JSON연동 | 문제 세트 CRUD(`useQuestionSets`), 문제 CRUD(`useQuestions`), 이미지 업로드(`ImageUploader`), `EditorPage`, `QuestionSetsPage`(시트백업), `ResultPage` 세트 조회를 Google Drive(GAS) JSON 구조로 전환 및 새 GAS 엔드포인트 적용 |
 | v1.9.5_20261223_0228_구글드라이브GAS스크립트추가 | Google Drive JSON 문제 세트(`sets/`)·이미지(`images/`) 업로드 및 기존 Sheets 연동을 통합한 `gas/Code.gs` 추가 |
 | v1.9.4_20261223_0218_타워디펜스삭제 | 타워디펜스 1·2 모드 및 미니게임 관련 전체 삭제(페이지 4종·TowerDefenseCanvas·public/games/tower-defense2·라우트·효과음 4종·GameMode 분기·홈 링크·UI_IDENTIFIERS 항목 정리), 모드 선택 모달 2열 그리드로 조정 |

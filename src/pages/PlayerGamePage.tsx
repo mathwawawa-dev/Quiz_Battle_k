@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Trophy, Clock, Volume2, VolumeX } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { getPlayer, submitPlayerAnswer } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { checkAnswer, SS, getSavedPlayerSession } from '../utils/gameUtils'
@@ -88,15 +88,12 @@ export default function PlayerGamePage() {
     let isMounted = true
 
     const checkExistingAnswer = async () => {
-      const { data: player } = await supabase
-        .from('players')
-        .select('answers')
-        .eq('id', activePlayerId)
-        .maybeSingle()
+      if (!sessionId) return
+      const player = await getPlayer(sessionId, activePlayerId)
 
       if (!isMounted) return
 
-      const answers = (player?.answers as Record<string, string | string[]>) ?? {}
+      const answers = player?.answers ?? {}
       const existingAnswer = answers[question.id]
 
       if (existingAnswer !== undefined && existingAnswer !== null) {
@@ -180,22 +177,11 @@ export default function PlayerGamePage() {
 
     setFeedback(isCorrect ? 'correct' : 'wrong')
 
-    // DB 업데이트: answers 병합, score/gold 누적
-    const { data: current } = await supabase
-      .from('players')
-      .select('score, gold, answers')
-      .eq('id', activePlayerId)
-      .single()
-
-    if (current) {
-      const newAnswers = { ...(current.answers as object), [question.id]: answer }
-      await supabase.from('players').update({
-        answers: newAnswers,
-        score: (current.score as number) + earnedPoints,
-        gold:  (current.gold  as number) + earnedPoints,
-      }).eq('id', activePlayerId)
+    // DB 업데이트: answers 병합, score/gold 원자적 누적
+    if (sessionId) {
+      await submitPlayerAnswer(sessionId, activePlayerId, question.id, answer, earnedPoints)
     }
-  }, [submitted, question, activePlayerId, selected, textAnswer])
+  }, [submitted, question, activePlayerId, sessionId, selected, textAnswer])
 
   // 선택지 선택 토글 (다지선다)
   const toggleChoice = (id: string) => {

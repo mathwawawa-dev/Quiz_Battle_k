@@ -39,7 +39,7 @@ export default function HomePage() {
         {[
           { icon: '∑', title: '수식 지원', desc: 'LaTeX/KaTeX 실시간 렌더링' },
           { icon: '🖼️', title: '이미지 삽입', desc: '드래그&드롭 / 클립보드 붙여넣기' },
-          { icon: '👥', title: '40인 동시 플레이', desc: 'Supabase Realtime 기반' },
+          { icon: '👥', title: '30인 동시 플레이', desc: 'Firebase Realtime DB 기반' },
         ].map((feat) => (
           <div key={feat.title} className="bg-slate-800 rounded-xl p-4 text-center">
             <div className="text-3xl mb-2">{feat.icon}</div>
@@ -51,7 +51,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="mt-8 text-slate-600 text-xs">
-        v1.9.6_20261223_0238_구글드라이브JSON연동
+        v1.9.7_20261223_0256_FirebaseRTDB전환
       </p>
     </div>
   )

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Pencil, Trash2, Trophy, Play, Coins, Clock, Sparkles, FileSpreadsheet } from 'lucide-react'
+import { nanoid } from 'nanoid'
 import { useQuestionSets } from '../hooks/useQuestionSets'
-import { supabase } from '../lib/supabase'
+import { createGameSession } from '../lib/firebase'
 import { getSetFromDrive, saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
 import { generatePin } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
@@ -32,25 +33,25 @@ export default function QuestionSetsPage() {
   const handleConfirmStartGame = async () => {
     if (!modeModalTarget) return
     setStartingGame(true)
-    const pin = generatePin()
-    const { data: session, error: sessionErr } = await supabase
-      .from('game_sessions')
-      .insert({
+    try {
+      const pin = generatePin()
+      const sessionId = nanoid(16)
+      const session = await createGameSession({
+        id: sessionId,
         pin,
-        question_set_id: modeModalTarget.id,
-        status: 'waiting',
-        current_question_index: 0,
-        game_mode: chosenMode,
-        time_limit_seconds: timeLimitMinutes * 60,
+        questionSetId: modeModalTarget.id,
+        gameMode: chosenMode,
+        timeLimitSeconds: timeLimitMinutes * 60,
       })
-      .select()
-      .single()
-
-    setStartingGame(false)
-    if (sessionErr || !session) { alert('게임 세션 생성에 실패했습니다.'); return }
-    sessionStorage.setItem('gq_host_pin', pin)
-    setModeModalTarget(null)
-    navigate(`/host/lobby/${session.id}`)
+      sessionStorage.setItem('gq_host_pin', pin)
+      setModeModalTarget(null)
+      navigate(`/host/lobby/${session.id}`)
+    } catch (err) {
+      console.error(err)
+      alert('게임 세션 생성에 실패했습니다.')
+    } finally {
+      setStartingGame(false)
+    }
   }
 
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null)
