@@ -94,7 +94,7 @@ export default function EditorPage() {
             <div>
               <div className="flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-amber-400" />
-                <span className="text-xs text-amber-400 font-semibold">Gold Quest</span>
+                <span className="text-xs text-amber-400 font-semibold">Quiz Battle K</span>
               </div>
               <h1 className="text-lg font-black text-white leading-tight">
                 {setTitle || '문제 편집기'}

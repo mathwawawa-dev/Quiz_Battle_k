@@ -206,7 +206,7 @@ export default function PlayerJoinPage() {
         {/* 로고 */}
         <div className="flex items-center justify-center gap-2 mb-10">
           <Trophy className="w-8 h-8 text-amber-400" />
-          <span className="text-2xl font-black text-amber-400">Gold Quest</span>
+          <span className="text-2xl font-black text-amber-400">Quiz Battle K</span>
         </div>
 
         {/* ── PIN 입력 단계 ── */}

@@ -12,7 +12,7 @@ export default function HomePage() {
       {/* 로고 */}
       <div className="flex items-center gap-3 mb-4">
         <Trophy className="w-12 h-12 text-amber-400" />
-        <h1 className="text-5xl font-black text-amber-400 tracking-tight">Gold Quest</h1>
+        <h1 className="text-5xl font-black text-amber-400 tracking-tight">Quiz Battle K</h1>
       </div>
       <p className="text-slate-400 text-lg mb-12">수식·이미지 특화 실시간 교육 퀴즈 플랫폼</p>
 
@@ -51,7 +51,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="mt-8 text-slate-600 text-xs">
-        v1.9.7_20261223_0256_FirebaseRTDB전환
+        v1.9.8_20261223_0258_QuizBattleK리브랜딩
       </p>
     </div>
   )

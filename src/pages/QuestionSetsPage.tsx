@@ -129,7 +129,7 @@ export default function QuestionSetsPage() {
       <header className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <button onClick={() => navigate('/')} className="flex items-center gap-2 cursor-pointer">
           <Trophy className="w-6 h-6 text-amber-400" />
-          <span className="text-lg font-black text-amber-400">Gold Quest</span>
+          <span className="text-lg font-black text-amber-400">Quiz Battle K</span>
         </button>
         <Button onClick={() => setCreating(true)}>
           <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 새 문제 세트</span>

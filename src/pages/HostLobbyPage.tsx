@@ -40,7 +40,7 @@ export default function HostLobbyPage() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <Trophy className="w-6 h-6 text-amber-400" />
-            <span className="text-lg font-black text-amber-400">Gold Quest</span>
+            <span className="text-lg font-black text-amber-400">Quiz Battle K</span>
           </div>
           {session && (
             <span className={`text-xs px-2.5 py-1 rounded-full font-bold flex items-center gap-1 ${

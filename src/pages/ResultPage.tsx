@@ -102,7 +102,7 @@ export default function ResultPage() {
       <header className="bg-gradient-to-r from-amber-600 to-amber-400 px-6 py-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
           <Trophy className="w-8 h-8 text-white" />
-          <span className="text-2xl font-black text-white">Gold Quest</span>
+          <span className="text-2xl font-black text-white">Quiz Battle K</span>
         </div>
         <h1 className="text-white text-3xl font-black">게임 종료!</h1>
         {questionSet && (
