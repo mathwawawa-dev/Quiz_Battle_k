@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.10.10_20261223_0420_건의버튼색상및기본본문 | 첫 화면 `시스템 건의` 버튼 박스 색상을 고대비 앰버(`bg-amber-400`)로 선명하게 변경, Gmail 기본 본문(`안녕하세요? 건의사항이 있어 메일을 보냅니다.\n`) 포함 |
 | v1.10.9_20261223_0413_건의사항메일버튼추가 | `대문03` 참고하여 첫 화면 우측 상단에 `시스템 건의` Gmail 작성 링크 버튼 추가 (`blessed258@seojong.ms.kr`, 제목 `[Quiz Battle K 건의사항]`) |
 | v1.10.8_20261223_0411_트로피아이콘전체숨김 | 전체 페이지(`EditorPage`, `HostGamePage`, `HostGoldQuestPage`, `HostLobbyPage`, `PlayerGamePage`, `PlayerGoldQuestPage`, `PlayerJoinPage`, `QuestionSetsPage`, `ResultPage`)의 `Trophy` SVG 아이콘 주석 처리 |
 | v1.10.7_20261223_0408_문제세트문항수표시 | `QuestionSet` 타입에 `questionCount` 추가, `useQuestionSets`에서 매핑, `QuestionSetsPage` 카드 상단에 `{n}문항` 배지 표시 |

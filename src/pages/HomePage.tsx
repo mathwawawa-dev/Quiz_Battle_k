@@ -4,6 +4,12 @@ import { useNavigate } from 'react-router-dom'
 import { verifyTeacherPin } from '../lib/gas'
 import { isTeacherUnlocked, setTeacherUnlocked } from '../utils/teacherAuth'
 
+const SUGGEST_MAIL_URL =
+  'https://mail.google.com/mail/?view=cm&fs=1' +
+  '&to=' + encodeURIComponent('blessed258@seojong.ms.kr') +
+  '&su=' + encodeURIComponent('[Quiz Battle K 건의사항]') +
+  '&body=' + encodeURIComponent('안녕하세요? 건의사항이 있어 메일을 보냅니다.\n')
+
 /**
  * 홈 페이지 — 스타팅 화면
  * - 기본: 학생용 '게임 참여' 버튼만 표시
@@ -60,12 +66,12 @@ export default function HomePage() {
     <div className="relative min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
       {/* 시스템 건의 메일 버튼 (대문03 참고) */}
       <a
-        href="https://mail.google.com/mail/?view=cm&fs=1&to=blessed258@seojong.ms.kr&su=%5BQuiz%20Battle%20K%20%EA%B1%B4%EC%9D%98%EC%82%AC%ED%95%AD%5D"
+        href={SUGGEST_MAIL_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-500 text-slate-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+        className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-200 text-slate-900 text-xs sm:text-sm font-bold shadow-lg shadow-amber-400/20 transition-colors cursor-pointer"
       >
-        <MessageCircle className="w-4 h-4 text-amber-400" />
+        <MessageCircle className="w-4 h-4 text-slate-900" />
         시스템 건의
       </a>
 
@@ -110,7 +116,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.10.9_20261223_0413_건의사항메일버튼추가
+        v1.10.10_20261223_0420_건의버튼색상및기본본문
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
