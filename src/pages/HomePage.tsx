@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Zap, BookOpen, Lock } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Zap, BookOpen, Lock, MessageCircle } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { useNavigate } from 'react-router-dom'
 import { verifyTeacherPin } from '../lib/gas'
 import { isTeacherUnlocked, setTeacherUnlocked } from '../utils/teacherAuth'
@@ -58,6 +58,17 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
+      {/* 시스템 건의 메일 버튼 (대문03 참고) */}
+      <a
+        href="https://mail.google.com/mail/?view=cm&fs=1&to=blessed258@seojong.ms.kr&su=%5BQuiz%20Battle%20K%20%EA%B1%B4%EC%9D%98%EC%82%AC%ED%95%AD%5D"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-500 text-slate-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+      >
+        <MessageCircle className="w-4 h-4 text-amber-400" />
+        시스템 건의
+      </a>
+
       {/* 로고 */}
       <div className="flex items-center gap-3 mb-12">
         {/* <Trophy className="w-12 h-12 text-amber-400" /> */}
@@ -99,7 +110,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.10.8_20261223_0411_트로피아이콘전체숨김
+        v1.10.9_20261223_0413_건의사항메일버튼추가
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

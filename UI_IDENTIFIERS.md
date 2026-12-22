@@ -25,3 +25,4 @@
 | editorDirtyBadge | 문제 편집기 헤더 "미저장" 상태 배지 | 배지 | src/pages/EditorPage.tsx |
 | teacherPinInput | Ctrl+Space 호출 완전 투명 교사 PIN 입력창(Enter 제출) | 입력창 | src/pages/HomePage.tsx |
 | btnTeacherLock | 홈 화면 "교사 모드 잠그기" 버튼 | 버튼 | src/pages/HomePage.tsx |
+| btnSuggestSystem | 홈 화면 우측 상단 "시스템 건의" Gmail 작성 버튼 | 버튼 | src/pages/HomePage.tsx |

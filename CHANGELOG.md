@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.10.9_20261223_0413_건의사항메일버튼추가 | `대문03` 참고하여 첫 화면 우측 상단에 `시스템 건의` Gmail 작성 링크 버튼 추가 (`blessed258@seojong.ms.kr`, 제목 `[Quiz Battle K 건의사항]`) |
 | v1.10.8_20261223_0411_트로피아이콘전체숨김 | 전체 페이지(`EditorPage`, `HostGamePage`, `HostGoldQuestPage`, `HostLobbyPage`, `PlayerGamePage`, `PlayerGoldQuestPage`, `PlayerJoinPage`, `QuestionSetsPage`, `ResultPage`)의 `Trophy` SVG 아이콘 주석 처리 |
 | v1.10.7_20261223_0408_문제세트문항수표시 | `QuestionSet` 타입에 `questionCount` 추가, `useQuestionSets`에서 매핑, `QuestionSetsPage` 카드 상단에 `{n}문항` 배지 표시 |
 | v1.10.6_20261223_0406_세트제목설명수정 | `QuestionSetsPage` 카드에 세트 제목·설명 수정 버튼(`Settings2`) 및 수정 모달 추가 (`useQuestionSets.updateSet` 연결, Drive JSON 파일명 자동 갱신) |
