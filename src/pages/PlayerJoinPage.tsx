@@ -9,6 +9,7 @@ import {
   findPlayerByNickname,
   addPlayer,
   subscribeGameSession,
+  subscribePlayer,
 } from '../lib/firebase'
 import { getSavedPlayerSession, savePlayerSession, clearPlayerSession, SS, type SavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
@@ -20,6 +21,7 @@ export default function PlayerJoinPage() {
   const [step, setStep]         = useState<Step>('pin')
   const [pinInput, setPinInput] = useState('')
   const [nickname, setNickname] = useState('')
+  const [joinedNickname, setJoinedNickname] = useState('')
   const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [sessionStatus, setSessionStatus] = useState<string>('waiting')
@@ -196,7 +198,32 @@ export default function PlayerJoinPage() {
       }
     })
 
-    return () => { unsubscribe() }
+    // 방장(교사)의 닉네임 수정 및 내쫓기 실시간 감지
+    const pid = sessionStorage.getItem(SS.PLAYER_ID) ?? getSavedPlayerSession()?.playerId
+    let unsubscribePlayer: (() => void) | undefined
+    if (pid) {
+      unsubscribePlayer = subscribePlayer(sid, pid, player => {
+        if (!player) {
+          clearPlayerSession()
+          navigate('/', { replace: true })
+          return
+        }
+        setJoinedNickname(player.nickname)
+        if (sessionStorage.getItem(SS.NICKNAME) !== player.nickname) {
+          savePlayerSession({
+            playerId: pid,
+            nickname: player.nickname,
+            sessionId: sid,
+            pin: sessionRef.current?.pin,
+          })
+        }
+      })
+    }
+
+    return () => {
+      unsubscribe()
+      unsubscribePlayer?.()
+    }
   }, [step, navigate])
 
   // ── 렌더 ─────────────────────────────────────────────
@@ -318,7 +345,7 @@ export default function PlayerJoinPage() {
             <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8">
               <p className="text-slate-400 text-sm mb-2">참여 완료!</p>
               <p className="text-3xl font-black text-white mb-1">
-                {sessionStorage.getItem(SS.NICKNAME)}
+                {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}
               </p>
               <p className="text-slate-500 text-xs">선생님이 게임을 시작할 때까지 기다려주세요.</p>
             </div>

@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Copy, Check, Users, Zap, Coins } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Copy, Check, Users, Zap, Coins, UserX } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { usePlayers } from '../hooks/usePlayers'
 import { useGameSession } from '../hooks/useGameSession'
+import { renamePlayer, kickPlayer } from '../lib/firebase'
 import Button from '../components/ui/Button'
+import Modal from '../components/ui/Modal'
+import type { Player } from '../types'
 
 export default function HostLobbyPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
@@ -14,7 +17,62 @@ export default function HostLobbyPage() {
   const [copied, setCopied] = useState(false)
   const [starting, setStarting] = useState(false)
 
+  // 참가자 관리(닉네임 수정 / 내쫓기) 모달
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null)
+  const [editNickname, setEditNickname] = useState('')
+  const [manageError, setManageError] = useState('')
+  const [managing, setManaging] = useState(false)
+
   const isGoldQuest = session?.gameMode === 'gold_quest'
+
+  const handleOpenPlayerModal = (player: Player) => {
+    setSelectedPlayer(player)
+    setEditNickname(player.nickname)
+    setManageError('')
+  }
+
+  const handleClosePlayerModal = () => {
+    if (managing) return
+    setSelectedPlayer(null)
+    setEditNickname('')
+    setManageError('')
+  }
+
+  const handleRenamePlayer = async () => {
+    if (!sessionId || !selectedPlayer) return
+    const nextName = editNickname.trim()
+    if (!nextName) { setManageError('닉네임을 입력해주세요.'); return }
+    if (nextName === selectedPlayer.nickname) { handleClosePlayerModal(); return }
+    const duplicate = players.some(p => p.id !== selectedPlayer.id && p.nickname === nextName)
+    if (duplicate) { setManageError('이미 사용 중인 닉네임입니다.'); return }
+
+    setManaging(true)
+    setManageError('')
+    try {
+      await renamePlayer(sessionId, selectedPlayer.id, nextName)
+      setSelectedPlayer(null)
+      setEditNickname('')
+    } catch {
+      setManageError('닉네임 수정에 실패했습니다.')
+    } finally {
+      setManaging(false)
+    }
+  }
+
+  const handleKickPlayer = async () => {
+    if (!sessionId || !selectedPlayer) return
+    setManaging(true)
+    setManageError('')
+    try {
+      await kickPlayer(sessionId, selectedPlayer.id)
+      setSelectedPlayer(null)
+      setEditNickname('')
+    } catch {
+      setManageError('내쫓기에 실패했습니다.')
+    } finally {
+      setManaging(false)
+    }
+  }
 
   const handleCopyPin = () => {
     navigator.clipboard.writeText(pin)
@@ -94,20 +152,25 @@ export default function HostLobbyPage() {
           <div className="flex items-center gap-2 mb-3">
             <Users className="w-5 h-5 text-slate-400" />
             <h2 className="text-white font-bold">참가자 ({players.length}명)</h2>
-            {players.length === 0 && (
+            {players.length === 0 ? (
               <span className="text-slate-500 text-sm ml-1">— 학생들이 참여하기를 기다리는 중...</span>
+            ) : (
+              <span className="text-slate-500 text-xs ml-1">— 닉네임 클릭 시 수정/내쫓기</span>
             )}
           </div>
 
           <div className="flex flex-wrap gap-2">
             {players.map(player => (
-              <div
+              <button
                 key={player.id}
-                className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-white text-sm font-semibold
-                  animate-[fadeIn_0.3s_ease]"
+                type="button"
+                onClick={() => handleOpenPlayerModal(player)}
+                title="클릭하여 닉네임 수정 또는 내쫓기"
+                className="bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-amber-400 rounded-xl px-4 py-2 text-white text-sm font-semibold
+                  transition-colors cursor-pointer animate-[fadeIn_0.3s_ease]"
               >
                 {player.nickname}
-              </div>
+              </button>
             ))}
           </div>
 
@@ -127,6 +190,48 @@ export default function HostLobbyPage() {
           )}
         </div>
       </main>
+
+      {/* 참가자 관리 모달 (닉네임 수정 / 내쫓기) */}
+      {selectedPlayer && (
+        <Modal title="참가자 관리" onClose={handleClosePlayerModal} size="md">
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-slate-300">닉네임</label>
+              <input
+                type="text"
+                maxLength={12}
+                value={editNickname}
+                onChange={e => { setEditNickname(e.target.value); setManageError('') }}
+                onKeyDown={e => e.key === 'Enter' && handleRenamePlayer()}
+                autoFocus
+                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
+                  font-semibold focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            {manageError && <p className="text-red-400 text-xs">{manageError}</p>}
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-700">
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={handleKickPlayer}
+                disabled={managing}
+                className="flex items-center gap-1.5"
+              >
+                <UserX className="w-4 h-4" />
+                내쫓기
+              </Button>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="sm" onClick={handleClosePlayerModal} disabled={managing}>
+                  취소
+                </Button>
+                <Button size="sm" onClick={handleRenamePlayer} disabled={managing || !editNickname.trim()}>
+                  {managing ? '처리 중...' : '닉네임 저장'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

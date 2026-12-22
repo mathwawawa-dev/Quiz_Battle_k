@@ -5,6 +5,7 @@ import {
   get,
   set,
   update,
+  remove,
   onValue,
   runTransaction,
   type Database,
@@ -168,6 +169,36 @@ export async function addPlayer(sessionId: string, playerId: string, nickname: s
   }
   await set(ref(db, `players/${sessionId}/${playerId}`), payload)
   return { id: playerId, sessionId, ...payload }
+}
+
+export function subscribePlayer(
+  sessionId: string,
+  playerId: string,
+  callback: (player: Player | null) => void
+): () => void {
+  const playerRef = ref(db, `players/${sessionId}/${playerId}`)
+  return onValue(playerRef, snap => {
+    if (!snap.exists()) {
+      callback(null)
+      return
+    }
+    callback(mapPlayer(playerId, sessionId, snap.val() as Record<string, unknown>))
+  })
+}
+
+export async function renamePlayer(
+  sessionId: string,
+  playerId: string,
+  nickname: string
+): Promise<void> {
+  await update(ref(db, `players/${sessionId}/${playerId}`), { nickname })
+}
+
+export async function kickPlayer(
+  sessionId: string,
+  playerId: string
+): Promise<void> {
+  await remove(ref(db, `players/${sessionId}/${playerId}`))
 }
 
 /** 클래식 모드 답안 제출 (answers 병합 + score/gold 원자적 누적) */
