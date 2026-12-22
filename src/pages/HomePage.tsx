@@ -8,7 +8,7 @@ const SUGGEST_MAIL_URL =
   'https://mail.google.com/mail/?view=cm&fs=1' +
   '&to=' + encodeURIComponent('blessed258@seojong.ms.kr') +
   '&su=' + encodeURIComponent('[Quiz Battle K 건의사항]') +
-  '&body=' + encodeURIComponent('안녕하세요? 건의사항이 있어 메일을 보냅니다.\n')
+  '&body=' + encodeURIComponent('안녕하세요? 건의사항이 있어 메일을 보냅니다.\n\n')
 
 /**
  * 홈 페이지 — 스타팅 화면
@@ -116,7 +116,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.10.10_20261223_0420_건의버튼색상및기본본문
+        v1.10.11_20261223_0421_건의메일줄바꿈추가
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
