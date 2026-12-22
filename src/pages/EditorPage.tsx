@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Plus, Pencil, Trash2, Clock, Star, FileSpreadsheet, Save, Download } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { ArrowLeft, Plus, Pencil, Trash2, Clock, Star, FileSpreadsheet, Save, Download, ChevronDown, ChevronUp } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { useQuestions } from '../hooks/useQuestions'
 import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
 import { exportQuestionsToExcel } from '../utils/excelImport'
@@ -49,6 +49,26 @@ export default function EditorPage() {
   const [savingSheets, setSavingSheets]   = useState(false)
   const [sheetSaved, setSheetSaved]       = useState(false)
   const [driveSaved, setDriveSaved]       = useState(false)
+  const [expandedIds, setExpandedIds]     = useState<Set<string>>(() => new Set())
+
+  const allExpanded = questions.length > 0 && questions.every(q => expandedIds.has(q.id))
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleExpandAll = () => {
+    if (allExpanded) {
+      setExpandedIds(new Set())
+    } else {
+      setExpandedIds(new Set(questions.map(q => q.id)))
+    }
+  }
 
   // 미저장 상태에서 탭 닫기/새로고침 방지
   useEffect(() => {
@@ -209,82 +229,137 @@ export default function EditorPage() {
           </div>
         )}
 
-        <div className="space-y-3">
-          {questions.map((q, idx) => (
-            <div
-              key={q.id}
-              className="bg-slate-800 rounded-2xl border border-slate-700 hover:border-slate-600 transition-colors"
+        {!loading && questions.length > 0 && (
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs text-slate-500">문제를 클릭하면 전체 내용이 펼쳐집니다.</span>
+            <button
+              type="button"
+              onClick={toggleExpandAll}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
             >
-              <div className="p-4 flex items-start gap-4">
-                {/* 번호 */}
-                <div className="shrink-0 w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center
-                  text-slate-300 font-bold text-sm">
-                  {idx + 1}
-                </div>
+              {allExpanded ? (
+                <>
+                  <ChevronUp className="w-3.5 h-3.5" /> 전체 접기
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="w-3.5 h-3.5" /> 전체 펼치기
+                </>
+              )}
+            </button>
+          </div>
+        )}
 
-                {/* 내용 */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${TYPE_COLORS[q.type]}`}>
-                      {TYPE_LABELS[q.type]}
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-slate-500">
-                      <Clock className="w-3 h-3" />{q.timeLimit}초
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-slate-500">
-                      <Star className="w-3 h-3" />{q.points}점
-                    </span>
+        <div className="space-y-3">
+          {questions.map((q, idx) => {
+            const isExpanded = expandedIds.has(q.id)
+            return (
+              <div
+                key={q.id}
+                onClick={() => toggleExpand(q.id)}
+                className={`bg-slate-800 rounded-2xl border transition-colors cursor-pointer ${
+                  isExpanded ? 'border-amber-400/50' : 'border-slate-700 hover:border-slate-600'
+                }`}
+              >
+                <div className="p-4 flex items-start gap-4">
+                  {/* 번호 */}
+                  <div className="shrink-0 w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center
+                    text-slate-300 font-bold text-sm">
+                    {idx + 1}
                   </div>
 
-                  {/* 문제 내용 */}
-                  <div className="text-white text-sm leading-relaxed line-clamp-2">
-                    <MathText text={q.content} />
-                  </div>
-
-                  {/* 이미지 썸네일 */}
-                  {q.imageUrl && (
-                    <img src={q.imageUrl} alt="" className="mt-2 h-16 rounded-lg object-cover border border-slate-600" />
-                  )}
-
-                  {/* 선택지 미리보기 */}
-                  {q.choices.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {q.choices.slice(0, 4).map(c => (
-                        <span
-                          key={c.id}
-                          className={`text-xs px-2 py-0.5 rounded-full border ${
-                            c.isCorrect
-                              ? 'border-amber-400/50 bg-amber-400/10 text-amber-300'
-                              : 'border-slate-600 text-slate-400'
-                          }`}
-                        >
-                          <MathText text={c.text || '(비어있음)'} />
-                        </span>
-                      ))}
+                  {/* 내용 */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${TYPE_COLORS[q.type]}`}>
+                        {TYPE_LABELS[q.type]}
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-slate-500">
+                        <Clock className="w-3 h-3" />{q.timeLimit}초
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-slate-500">
+                        <Star className="w-3 h-3" />{q.points}점
+                      </span>
                     </div>
-                  )}
-                </div>
 
-                {/* 액션 버튼 */}
-                <div className="shrink-0 flex items-center gap-1">
-                  <button
-                    onClick={() => openEdit(q)}
-                    className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
-                    title="편집"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setDeleteTarget(q)}
-                    className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-colors cursor-pointer"
-                    title="삭제"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    {/* 문제 내용 */}
+                    <div className={`text-white text-sm leading-relaxed ${isExpanded ? 'whitespace-pre-wrap break-words' : 'line-clamp-2'}`}>
+                      <MathText text={q.content} />
+                    </div>
+
+                    {/* 이미지 */}
+                    {q.imageUrl && (
+                      <img
+                        src={q.imageUrl}
+                        alt=""
+                        className={`mt-2 rounded-lg border border-slate-600 ${
+                          isExpanded ? 'max-h-80 w-auto object-contain bg-slate-900' : 'h-16 object-cover'
+                        }`}
+                      />
+                    )}
+
+                    {/* 주관식 정답 (펼쳤을 때 표시) */}
+                    {isExpanded && q.type === 'short_answer' && q.correctAnswer && (
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-amber-400/50 bg-amber-400/10 text-amber-300">
+                        <span className="font-semibold">정답:</span>
+                        <MathText text={q.correctAnswer} />
+                      </div>
+                    )}
+
+                    {/* 선택지 미리보기 */}
+                    {q.choices.length > 0 && (
+                      <div className={`mt-2 ${isExpanded ? 'flex flex-col gap-1.5' : 'flex flex-wrap gap-1'}`}>
+                        {(isExpanded ? q.choices : q.choices.slice(0, 4)).map((c, cIdx) => (
+                          <span
+                            key={c.id}
+                            className={`text-xs border ${
+                              isExpanded ? 'px-3 py-1.5 rounded-xl flex items-start gap-2' : 'px-2 py-0.5 rounded-full'
+                            } ${
+                              c.isCorrect
+                                ? 'border-amber-400/50 bg-amber-400/10 text-amber-300'
+                                : 'border-slate-600 text-slate-400'
+                            }`}
+                          >
+                            {isExpanded && <span className="font-bold shrink-0">{cIdx + 1}.</span>}
+                            <MathText text={c.text || '(비어있음)'} />
+                          </span>
+                        ))}
+                        {!isExpanded && q.choices.length > 4 && (
+                          <span className="text-xs px-2 py-0.5 text-slate-500">+{q.choices.length - 4}개</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 액션 버튼 */}
+                  <div className="shrink-0 flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(q.id)}
+                      className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+                      title={isExpanded ? '접기' : '펼치기'}
+                    >
+                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
+                    <button
+                      onClick={() => openEdit(q)}
+                      className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+                      title="편집"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => setDeleteTarget(q)}
+                      className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-colors cursor-pointer"
+                      title="삭제"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {/* 하단 추가 버튼 */}
