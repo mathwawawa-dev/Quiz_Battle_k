@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Trophy, Copy, Check, Users, Zap, Coins } from 'lucide-react'
+import { Copy, Check, Users, Zap, Coins } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { usePlayers } from '../hooks/usePlayers'
 import { useGameSession } from '../hooks/useGameSession'
 import Button from '../components/ui/Button'
@@ -39,7 +39,7 @@ export default function HostLobbyPage() {
       <header className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <Trophy className="w-6 h-6 text-amber-400" />
+            {/* <Trophy className="w-6 h-6 text-amber-400" /> */}
             <span className="text-lg font-black text-amber-400">Quiz Battle K</span>
           </div>
           {session && (

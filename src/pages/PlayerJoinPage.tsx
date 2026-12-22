@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Trophy, LogIn, RotateCcw, ArrowRight } from 'lucide-react'
+import { LogIn, RotateCcw, ArrowRight } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { nanoid } from 'nanoid'
 import {
   getGameSession,
@@ -205,7 +205,7 @@ export default function PlayerJoinPage() {
       <div className="w-full max-w-sm">
         {/* 로고 */}
         <div className="flex items-center justify-center gap-2 mb-10">
-          <Trophy className="w-8 h-8 text-amber-400" />
+          {/* <Trophy className="w-8 h-8 text-amber-400" /> */}
           <span className="text-2xl font-black text-amber-400">Quiz Battle K</span>
         </div>
 

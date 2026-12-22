@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Trophy, Clock, Square, Crown, Sparkles, AlertCircle } from 'lucide-react'
+import { Clock, Square, Crown, Sparkles, AlertCircle } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { useGameSession } from '../hooks/useGameSession'
 import { usePlayers } from '../hooks/usePlayers'
 import Button from '../components/ui/Button'
@@ -75,7 +75,7 @@ export default function HostGoldQuestPage() {
       <header className="border-b border-amber-500/20 bg-slate-900/80 backdrop-blur px-6 py-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-            <Trophy className="w-6 h-6" />
+            {/* <Trophy className="w-6 h-6" /> */}
           </div>
           <div>
             <div className="flex items-center gap-2">

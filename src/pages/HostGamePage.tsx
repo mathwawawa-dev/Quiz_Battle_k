@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Trophy, ChevronRight, Square } from 'lucide-react'
+import { ChevronRight, Square } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { useGameSession } from '../hooks/useGameSession'
 import { usePlayers } from '../hooks/usePlayers'
 import { useQuestions } from '../hooks/useQuestions'
@@ -76,7 +76,7 @@ export default function HostGamePage() {
       {/* 헤더 */}
       <header className="border-b border-slate-800 px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Trophy className="w-5 h-5 text-amber-400" />
+          {/* <Trophy className="w-5 h-5 text-amber-400" /> */}
           <span className="text-sm font-semibold text-slate-300">
             {qIdx + 1} / {questions.length}문제
           </span>

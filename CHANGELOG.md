@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.10.8_20261223_0411_트로피아이콘전체숨김 | 전체 페이지(`EditorPage`, `HostGamePage`, `HostGoldQuestPage`, `HostLobbyPage`, `PlayerGamePage`, `PlayerGoldQuestPage`, `PlayerJoinPage`, `QuestionSetsPage`, `ResultPage`)의 `Trophy` SVG 아이콘 주석 처리 |
 | v1.10.7_20261223_0408_문제세트문항수표시 | `QuestionSet` 타입에 `questionCount` 추가, `useQuestionSets`에서 매핑, `QuestionSetsPage` 카드 상단에 `{n}문항` 배지 표시 |
 | v1.10.6_20261223_0406_세트제목설명수정 | `QuestionSetsPage` 카드에 세트 제목·설명 수정 버튼(`Settings2`) 및 수정 모달 추가 (`useQuestionSets.updateSet` 연결, Drive JSON 파일명 자동 갱신) |
 | v1.10.5_20261223_0400_JSON파일명및엑셀다운로드 | Google Drive JSON 파일명을 `세트이름_YYMMDD_HHmm.json`으로 변경(`gas/Code.gs`, 기존 `{id}.json` 하위 호환 조회/삭제 지원), 문제 편집기 `엑셀 다운로드` 버튼 및 `exportQuestionsToExcel` 추가(`QuizBattleK_문제템플릿.xlsx` 파일명 정리 포함) |

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Pencil, Trash2, Trophy, Play, Coins, Clock, Sparkles, FileSpreadsheet, Settings2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, Play, Coins, Clock, Sparkles, FileSpreadsheet, Settings2 } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { nanoid } from 'nanoid'
 import { useQuestionSets } from '../hooks/useQuestionSets'
 import { createGameSession } from '../lib/firebase'
@@ -152,7 +152,7 @@ export default function QuestionSetsPage() {
       {/* 상단 헤더 */}
       <header className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <button onClick={() => navigate('/')} className="flex items-center gap-2 cursor-pointer">
-          <Trophy className="w-6 h-6 text-amber-400" />
+          {/* <Trophy className="w-6 h-6 text-amber-400" /> */}
           <span className="text-lg font-black text-amber-400">Quiz Battle K</span>
         </button>
         <Button onClick={() => setCreating(true)}>
@@ -403,7 +403,7 @@ export default function QuestionSetsPage() {
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="w-10 h-10 rounded-xl bg-slate-400/20 text-slate-400 flex items-center justify-center">
-                      <Trophy className="w-6 h-6" />
+                      {/* <Trophy className="w-6 h-6" /> */}
                     </div>
                     <span className="bg-slate-700 text-slate-300 text-xs font-semibold px-2 py-0.5 rounded-full">
                       기본형

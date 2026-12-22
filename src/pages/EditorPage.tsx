@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Plus, Pencil, Trash2, Trophy, Clock, Star, FileSpreadsheet, Save, Download } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Trash2, Clock, Star, FileSpreadsheet, Save, Download } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { useQuestions } from '../hooks/useQuestions'
 import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
 import { exportQuestionsToExcel } from '../utils/excelImport'
@@ -133,7 +133,7 @@ export default function EditorPage() {
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-400" />
+                {/* <Trophy className="w-4 h-4 text-amber-400" /> */}
                 <span className="text-xs text-amber-400 font-semibold">Quiz Battle K</span>
               </div>
               <h1 className="text-lg font-black text-white leading-tight">

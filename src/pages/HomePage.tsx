@@ -99,7 +99,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.10.7_20261223_0408_문제세트문항수표시
+        v1.10.8_20261223_0411_트로피아이콘전체숨김
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Trophy, Home, Download, Medal } from 'lucide-react'
+import { Home, Download, Medal } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { getGameSession, getPlayers } from '../lib/firebase'
 import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
 import { SS, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
@@ -101,7 +101,7 @@ export default function ResultPage() {
       {/* 헤더 */}
       <header className="bg-gradient-to-r from-amber-600 to-amber-400 px-6 py-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <Trophy className="w-8 h-8 text-white" />
+          {/* <Trophy className="w-8 h-8 text-white" /> */}
           <span className="text-2xl font-black text-white">Quiz Battle K</span>
         </div>
         <h1 className="text-white text-3xl font-black">게임 종료!</h1>

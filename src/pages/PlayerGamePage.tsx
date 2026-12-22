@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Trophy, Clock, Volume2, VolumeX } from 'lucide-react'
+import { Clock, Volume2, VolumeX } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { getPlayer, submitPlayerAnswer } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
@@ -218,7 +218,7 @@ export default function PlayerGamePage() {
       {/* 상단 바 */}
       <header className="bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-amber-400" />
+          {/* <Trophy className="w-5 h-5 text-amber-400" /> */}
           <span className="text-sm font-bold text-white">{activeNickname}</span>
         </div>
 
