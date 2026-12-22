@@ -5,9 +5,6 @@
 | homeSubtitle | 홈 화면 부제목 텍스트 | 텍스트 | src/pages/HomePage.tsx |
 | btnCreateSet | "문제 세트 만들기" 버튼 | 버튼 | src/pages/HomePage.tsx |
 | btnStartGame | "게임 시작" 버튼 | 버튼 | src/pages/HomePage.tsx |
-| featureCardMath | 수식 지원 특징 카드 | 카드 | src/pages/HomePage.tsx |
-| featureCardImage | 이미지 삽입 특징 카드 | 카드 | src/pages/HomePage.tsx |
-| featureCardMultiplayer | 30인 동시 플레이 특징 카드 | 카드 | src/pages/HomePage.tsx |
 | versionLabel | 하단 버전 표기 텍스트 | 텍스트 | src/pages/HomePage.tsx |
 | resumeSessionBanner | 게임 참여 화면 세션 복구 배너 | 카드 | src/pages/PlayerJoinPage.tsx |
 | btnResumeSession | 세션 복구 "바로 이어하기" 버튼 | 버튼 | src/pages/PlayerJoinPage.tsx |

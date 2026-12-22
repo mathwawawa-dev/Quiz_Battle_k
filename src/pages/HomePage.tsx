@@ -66,7 +66,7 @@ export default function HomePage() {
       <p className="text-slate-400 text-lg mb-12">수식·이미지 특화 실시간 교육 퀴즈 플랫폼</p>
 
       {/* 메인 액션 버튼 */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-16">
+      <div className="flex flex-col sm:flex-row gap-4 mb-6">
         {teacherMode && (
           <button
             className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-lg px-8 py-4 rounded-2xl transition-colors cursor-pointer"
@@ -85,27 +85,12 @@ export default function HomePage() {
         </button>
       </div>
 
-      {/* 특징 카드 */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl">
-        {[
-          { icon: '∑', title: '수식 지원', desc: 'LaTeX/KaTeX 실시간 렌더링' },
-          { icon: '🖼️', title: '이미지 삽입', desc: '드래그&드롭 / 클립보드 붙여넣기' },
-          { icon: '👥', title: '30인 동시 플레이', desc: 'Firebase Realtime DB 기반' },
-        ].map((feat) => (
-          <div key={feat.title} className="bg-slate-800 rounded-xl p-4 text-center">
-            <div className="text-3xl mb-2">{feat.icon}</div>
-            <div className="font-bold text-white mb-1">{feat.title}</div>
-            <div className="text-slate-400 text-sm">{feat.desc}</div>
-          </div>
-        ))}
-      </div>
-
       {/* 교사 모드 잠금 버튼 (인증된 경우에만 표시) */}
       {teacherMode && (
         <button
           type="button"
           onClick={handleLockTeacherMode}
-          className="mt-6 flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+          className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
         >
           <Lock className="w-3.5 h-3.5" />
           교사 모드 잠그기
@@ -114,7 +99,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="mt-8 text-slate-600 text-xs">
-        v1.10.2_20261223_0338_투명교사PIN입력창
+        v1.10.3_20261223_0343_홈특징카드삭제
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
