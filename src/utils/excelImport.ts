@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx'
 import { nanoid } from 'nanoid'
-import type { NewQuestion, Choice, QuestionType } from '../types'
+import type { NewQuestion, Question, Choice, QuestionType } from '../types'
 
 // ─── 문제 유형 매핑 ──────────────────────────────────────────────────────────
 
@@ -195,5 +195,78 @@ export function downloadTemplate(): void {
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '문제')
   XLSX.utils.book_append_sheet(wb, wsGuide, '작성 가이드')
-  XLSX.writeFile(wb, 'GoldQuest_문제템플릿.xlsx')
+  XLSX.writeFile(wb, 'QuizBattleK_문제템플릿.xlsx')
+}
+
+// ─── 문제 세트 → 엑셀 다운로드 (업로드와 동일 포맷) ─────────────────────────
+
+const TYPE_TO_KOR: Record<QuestionType, string> = {
+  multiple_choice: '객관식',
+  multi_select: '다지선다',
+  short_answer: '주관식',
+  ox: 'OX',
+  ordering: '순서배열',
+}
+
+export function exportQuestionsToExcel(title: string, questions: Question[]): void {
+  const headers = [
+    '번호', '문제유형', '문제내용', '이미지URL',
+    '선택지1', '선택지2', '선택지3', '선택지4', '선택지5', '선택지6',
+    '정답', '제한시간(초)', '배점',
+  ]
+
+  const rows = questions.map((q, idx) => {
+    const typeKor = TYPE_TO_KOR[q.type] || '객관식'
+    const isOx = q.type === 'ox'
+    const isShort = q.type === 'short_answer'
+
+    const choiceCols = [0, 1, 2, 3, 4, 5].map(i => {
+      if (isOx || isShort) return ''
+      return q.choices[i]?.text ?? ''
+    })
+
+    let answer = ''
+    if (isShort) {
+      answer = q.correctAnswer ?? ''
+    } else if (isOx) {
+      const correct = q.choices.find(c => c.isCorrect)
+      answer = correct ? correct.id.toUpperCase() : ''
+    } else if (q.type === 'multiple_choice') {
+      const ci = q.choices.findIndex(c => c.isCorrect)
+      answer = ci >= 0 ? String(ci + 1) : ''
+    } else if (q.type === 'multi_select') {
+      answer = q.choices
+        .map((c, i) => (c.isCorrect ? i + 1 : -1))
+        .filter(i => i > 0)
+        .join(',')
+    }
+
+    return [
+      idx + 1,
+      typeKor,
+      q.content,
+      q.imageUrl ?? '',
+      ...choiceCols,
+      answer,
+      q.timeLimit ?? 30,
+      q.points ?? 100,
+    ]
+  })
+
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows])
+  ws['!cols'] = [
+    { wch: 5 }, { wch: 10 }, { wch: 48 }, { wch: 28 },
+    { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 16 },
+    { wch: 12 }, { wch: 12 }, { wch: 8 },
+  ]
+
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, '문제')
+
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const stamp = `${String(now.getFullYear()).slice(-2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`
+  const safeTitle = (title || '문제세트').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') || '문제세트'
+
+  XLSX.writeFile(wb, `${safeTitle}_${stamp}.xlsx`)
 }

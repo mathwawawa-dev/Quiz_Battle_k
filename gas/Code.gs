@@ -53,11 +53,45 @@ function sanitizeId_(raw) {
   return String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
+function sanitizeFileName_(raw) {
+  var name = String(raw || '')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  if (name.length > 40) {
+    name = name.slice(0, 40);
+  }
+  return name || '문제세트';
+}
+
+function buildSetFileName_(title) {
+  var stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyMMdd_HHmm');
+  return sanitizeFileName_(title) + '_' + stamp + '.json';
+}
+
 function findSetFile_(setsFolder, safeSetId) {
-  var fileName = safeSetId + '.json';
-  var iter = setsFolder.getFilesByName(fileName);
-  if (iter.hasNext()) {
-    return iter.next();
+  // 기존 {setId}.json 파일명 하위 호환 우선 조회
+  var legacyIter = setsFolder.getFilesByName(safeSetId + '.json');
+  while (legacyIter.hasNext()) {
+    var legacyFile = legacyIter.next();
+    if (!legacyFile.isTrashed()) {
+      return legacyFile;
+    }
+  }
+  // 세트명_날짜_시각.json 파일 내부 id 기준 조회
+  var iter = setsFolder.getFilesByType('application/json');
+  while (iter.hasNext()) {
+    var file = iter.next();
+    if (file.isTrashed()) continue;
+    try {
+      var parsed = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+      if (parsed && String(parsed.id || '') === safeSetId) {
+        return file;
+      }
+    } catch (err) {
+      // 손상된 JSON은 건너뜀
+    }
   }
   return null;
 }
@@ -237,16 +271,17 @@ function saveSet_(body) {
   };
 
   var jsonText = JSON.stringify(payload, null, 2);
-  var fileName = safeSetId + '.json';
+  var fileName = buildSetFileName_(payload.title);
 
   if (existing && !existing.isTrashed()) {
     existing.setContent(jsonText);
-    return { ok: true, id: safeSetId, fileId: existing.getId(), updatedAt: now };
+    existing.setName(fileName);
+    return { ok: true, id: safeSetId, fileId: existing.getId(), fileName: fileName, updatedAt: now };
   }
 
   var blob = Utilities.newBlob(jsonText, 'application/json', fileName);
   var created = folders.sets.createFile(blob);
-  return { ok: true, id: safeSetId, fileId: created.getId(), updatedAt: now };
+  return { ok: true, id: safeSetId, fileId: created.getId(), fileName: fileName, updatedAt: now };
 }
 
 function deleteSet_(body) {
@@ -256,12 +291,23 @@ function deleteSet_(body) {
   }
 
   var folders = getDataFolders_();
-  var iter = folders.sets.getFilesByName(safeSetId + '.json');
+  var iter = folders.sets.getFilesByType('application/json');
   var deleted = 0;
 
   while (iter.hasNext()) {
     var file = iter.next();
-    if (!file.isTrashed()) {
+    if (file.isTrashed()) continue;
+    var matchByName = file.getName() === (safeSetId + '.json');
+    var matchById = false;
+    if (!matchByName) {
+      try {
+        var parsed = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+        matchById = Boolean(parsed && String(parsed.id || '') === safeSetId);
+      } catch (err) {
+        matchById = false;
+      }
+    }
+    if (matchByName || matchById) {
       file.setTrashed(true);
       deleted++;
     }

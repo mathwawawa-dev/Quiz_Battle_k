@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Plus, Pencil, Trash2, Trophy, Clock, Star, FileSpreadsheet, Save } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Trash2, Trophy, Clock, Star, FileSpreadsheet, Save, Download } from 'lucide-react'
 import { useQuestions } from '../hooks/useQuestions'
 import { saveQuestionSetToSheets, type QuestionSetExportItem } from '../lib/gas'
+import { exportQuestionsToExcel } from '../utils/excelImport'
 import Button from '../components/ui/Button'
 import QuestionEditorModal from '../components/editor/QuestionEditorModal'
 import ExcelImportModal from '../components/editor/ExcelImportModal'
@@ -169,6 +170,15 @@ export default function EditorPage() {
                 <FileSpreadsheet className="w-4 h-4" />
                 {savingSheets ? '시트 저장 중...' : (sheetSaved ? '✓ 저장 완료!' : '구글 시트에 저장')}
               </span>
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => exportQuestionsToExcel(setTitle || '문제세트', questions)}
+              disabled={questions.length === 0}
+              size="sm"
+              title="현재 문제 세트를 엑셀(.xlsx)로 다운로드"
+            >
+              <span className="flex items-center gap-1.5"><Download className="w-4 h-4" /> 엑셀 다운로드</span>
             </Button>
             <Button variant="secondary" onClick={() => setShowExcelModal(true)} size="sm">
               <span className="flex items-center gap-1.5"><FileSpreadsheet className="w-4 h-4" /> 엑셀 업로드</span>

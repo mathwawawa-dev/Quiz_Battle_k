@@ -17,3 +17,4 @@
 - 실시간 게임 백엔드: Firebase Realtime Database(Spark 무료, `asia-southeast1`) 전환 및 Supabase 완전 제거 → Supabase 무료 티어 7일 미사용 자동 일시정지 해소, 30명 실시간 동시 접속(한도 100명) 여유 확보, 약탈/선물/맞바꾸기 경합 방지를 위해 `runTransaction` 적용
 - 문제 편집 저장 방식: 매 문제 추가/수정/삭제마다 GAS 호출 대신 로컬 즉시 반영 + `[드라이브 저장]` 버튼 1회 일괄 저장 채택 → GAS 호출 횟수·`LockService` 경합 대폭 감소, 미저장 배지 및 `beforeunload`/뒤로가기 경고로 유실 방지
 - 교사 권한 잠금: `Ctrl + Space` 숨김 PIN 모달 + GAS 스크립트 속성(`TEACHER_PIN`) 서버 검증(`verify_teacher_pin`) + `/sets`, `/editor/:setId` 라우트 가드(`TeacherRouteGuard`) 채택 → Vite `VITE_*` 환경변수는 JS 번들에 노출되므로 서버 검증으로 전환, `sessionStorage`로 탭 닫을 시 자동 잠금
+- Drive JSON 파일명 규칙: `세트이름_YYMMDD_HHmm.json`(Asia/Seoul 기준) 채택, 내부 `id`는 유지하고 `findSetFile_`/`deleteSet_`는 기존 `{id}.json`과 JSON 내부 `id` 매칭 모두 지원 → 가독성 확보 및 기존 세션/URL 하위 호환 유지
