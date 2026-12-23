@@ -119,7 +119,7 @@ export default function PlayerGoldQuestPage() {
   const [openedChestIndex, setOpenedChestIndex] = useState<number | null>(null)
   const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
-  const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | null>(null)
+  const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
   const [targetSelectCountdown, setTargetSelectCountdown] = useState(5)
 
   // 사운드 & 파티클 상태
@@ -342,9 +342,9 @@ export default function PlayerGoldQuestPage() {
           return { type, amount: pct, label: '🏴‍☠️ 약탈!', desc: `상대를 골라 골드의 ${pct}%를 약탈합니다!`, icon: '🦹' }
         }
         case 'gift': {
-          const tgt = randomTarget()
-          if (!tgt) return buildReward('small_gold')
-          return { type, amount: CHEST_CONFIG.GIFT.receive, targetId: tgt.id, targetNickname: tgt.nickname, label: '🎁 선물!', desc: `${tgt.nickname}님에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`, icon: '🎁' }
+          if (otherPlayers.length === 0) return buildReward('small_gold')
+          // 타겟은 target_select UI에서 사용자가 직접 선택
+          return { type, amount: CHEST_CONFIG.GIFT.receive, label: '🎁 선물!', desc: `상대를 골라 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`, icon: '🎁' }
         }
         case 'trap': {
           const loss = Math.max(0, Math.floor(currentGold * CHEST_CONFIG.TRAP.losePct / 100))
@@ -410,8 +410,8 @@ export default function PlayerGoldQuestPage() {
     const reward = preGenChests[chestIdx]
     setCurrentReward(reward)
 
-    // ── steal / swap: 타겟 선택 UI로 즉시 분기 ──────────────────────
-    if (reward.type === 'steal' || reward.type === 'swap') {
+    // ── steal / swap / gift: 타겟 선택 UI로 즉시 분기 ───────────────
+    if (reward.type === 'steal' || reward.type === 'swap' || reward.type === 'gift') {
       setPendingAction(reward.type)
       setPhase('target_select')
       return
@@ -428,16 +428,6 @@ export default function PlayerGoldQuestPage() {
       finalGold = myGold + (reward.amount ?? 0)
     } else if (reward.type === 'trap') {
       finalGold = Math.max(0, myGold + (reward.amount ?? 0)) // amount는 음수
-    } else if (reward.type === 'gift') {
-      // 선물: 무작위 타겟에게 30G, 나에게 10G
-      finalGold = myGold + CHEST_CONFIG.GIFT.receive
-      if (reward.targetId && sessionId) {
-        const target = players.find(p => p.id === reward.targetId)
-        if (target) {
-          // score = gold 동기화 (트랜잭션으로 동시 선물 경합 방지)
-          await adjustPlayerGold(sessionId, reward.targetId, CHEST_CONFIG.GIFT.give)
-        }
-      }
     }
     // nothing: finalGold 그대로
 
@@ -451,14 +441,14 @@ export default function PlayerGoldQuestPage() {
       playJackpotSound()
       setShowerIntensity('jackpot')
       setShowShower(true)
-    } else if (['small_gold', 'double', 'gift'].includes(reward.type)) {
+    } else if (['small_gold', 'double'].includes(reward.type)) {
       playCoinShowerSound()
       setShowerIntensity('normal')
       setShowShower(true)
     }
   }
 
-  // 맞바꾸기 타겟 선택 실행 (swap 전용)
+  // 타겟 선택 실행 (steal / swap / gift)
   const handleExecuteTargetAction = async (targetPlayerId: string) => {
     const target = players.find(p => p.id === targetPlayerId)
     if (!target || !pendingAction) return
@@ -505,6 +495,25 @@ export default function PlayerGoldQuestPage() {
         label: `🔄 ${target.nickname}님과 맞바꾸기 성공!`,
         desc: `내 골드가 ${myNewGold.toLocaleString()}G가 되었습니다!`,
         icon: '🔄',
+      })
+    } else if (pendingAction === 'gift') {
+      // 선물: 선택한 타겟에게 30G, 나에게 10G
+      if (sessionId && activePlayerId) {
+        await adjustPlayerGold(sessionId, target.id, CHEST_CONFIG.GIFT.give)
+        await adjustPlayerGold(sessionId, activePlayerId, CHEST_CONFIG.GIFT.receive)
+      }
+
+      playCoinShowerSound()
+      setShowerIntensity('normal')
+      setShowShower(true)
+
+      setCurrentReward({
+        type: 'gift',
+        targetId: target.id,
+        targetNickname: target.nickname,
+        label: '🎁 선물!',
+        desc: `${target.nickname}님에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`,
+        icon: '🎁',
       })
     }
     setPhase('reward')
@@ -871,17 +880,25 @@ export default function PlayerGoldQuestPage() {
         </main>
       )}
 
-      {/* ── 3. 약탈/맞바꾸기 타겟 선택 단계 ── */}
+      {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 ── */}
       {phase === 'target_select' && (
         <main className="flex-1 flex flex-col p-4 max-w-lg mx-auto w-full space-y-4 animate-[fadeIn_0.3s_ease]">
           <div className="text-center">
-            <span className="text-3xl">{pendingAction === 'steal' ? '🦹' : '🔄'}</span>
-            <h2 className="text-xl font-black text-white mt-1">
-              {pendingAction === 'steal' ? '누구의 골드를 약탈할까요?' : '누구와 골드를 맞바꿀까요?'}
+            <span className="text-3xl">
+              {pendingAction === 'steal' ? '🦹' : pendingAction === 'gift' ? '🎁' : '🔄'}
+            </span>
+            <h2 className="text-xl font-black text-black mt-1">
+              {pendingAction === 'steal'
+                ? '누구의 골드를 약탈할까요?'
+                : pendingAction === 'gift'
+                ? '누구에게 골드를 선물할까요?'
+                : '누구와 골드를 맞바꿀까요?'}
             </h2>
-            <p className="text-slate-400 text-xs mt-1">
+            <p className="text-slate-600 text-xs mt-1">
               {pendingAction === 'steal'
                 ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
+                : pendingAction === 'gift'
+                ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
                 : '선택한 상대와 골드 전액을 맞바꿉니다.'}
             </p>
             {/* 카운트다운 */}
@@ -889,15 +906,15 @@ export default function PlayerGoldQuestPage() {
               <span
                 className={`w-12 h-12 rounded-full flex items-center justify-center font-black text-2xl transition-colors ${
                   targetSelectCountdown <= 2
-                    ? 'bg-red-500/20 border-2 border-red-500 text-red-400'
+                    ? 'bg-red-100 border-2 border-red-500 text-red-600'
                     : targetSelectCountdown <= 3
-                    ? 'bg-orange-500/20 border-2 border-orange-400 text-orange-300'
-                    : 'bg-amber-400/20 border-2 border-amber-400 text-amber-300'
+                    ? 'bg-orange-100 border-2 border-orange-400 text-orange-600'
+                    : 'bg-amber-100 border-2 border-amber-400 text-amber-700'
                 }`}
               >
                 {targetSelectCountdown}
               </span>
-              <span className="text-slate-400 text-xs">
+              <span className="text-slate-600 text-xs">
                 {targetSelectCountdown > 0 ? '초 안에 선택하세요' : '시간 초과!'}
               </span>
             </div>
@@ -911,14 +928,24 @@ export default function PlayerGoldQuestPage() {
                 <button
                   key={target.id}
                   onClick={() => handleExecuteTargetAction(target.id)}
-                  className={`bg-slate-900 border-2 rounded-lg p-2 flex flex-col gap-0.5 text-left transition-colors cursor-pointer ${
+                  className={`bg-white border-[1.7px] border-black shadow-[2px_2px_0_#000000] rounded-lg p-2 flex flex-col gap-0.5 text-left transition-colors cursor-pointer ${
                     pendingAction === 'steal'
-                      ? 'border-slate-700 hover:border-red-400 hover:bg-red-500/10'
-                      : 'border-slate-700 hover:border-amber-400 hover:bg-amber-400/10'
+                      ? 'hover:bg-red-100'
+                      : pendingAction === 'gift'
+                      ? 'hover:bg-emerald-100'
+                      : 'hover:bg-amber-100'
                   }`}
                 >
-                  <p className="font-bold text-white text-xs leading-tight truncate">{target.nickname}</p>
-                  <p className={`text-xs font-bold ${pendingAction === 'steal' ? 'text-red-400' : 'text-amber-400'}`}>
+                  <p className="font-bold text-black text-xs leading-tight truncate">{target.nickname}</p>
+                  <p
+                    className={`text-xs font-bold ${
+                      pendingAction === 'steal'
+                        ? 'text-red-600'
+                        : pendingAction === 'gift'
+                        ? 'text-emerald-700'
+                        : 'text-amber-700'
+                    }`}
+                  >
                     {target.gold?.toLocaleString()}G
                   </p>
                 </button>
