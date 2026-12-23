@@ -389,6 +389,7 @@ export default function PlayerGoldQuestPage() {
   // 답안 제출 처리 (주관식 / 다지선다)
   const handleSubmitAnswer = async () => {
     if (submitted || !currentQuestion || !activePlayerId) return
+    if (currentQuestion.type === 'short_answer' && !shortAnswer.trim()) return
     setSubmitted(true)
 
     let answer: string | string[]
@@ -693,7 +694,11 @@ export default function PlayerGoldQuestPage() {
                 type="text"
                 value={shortAnswer}
                 onChange={e => setShortAnswer(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && !submitted && handleSubmitAnswer()}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !submitted && shortAnswer.trim()) {
+                    handleSubmitAnswer()
+                  }
+                }}
                 onBlur={() => {
                   if (phase === 'question' && !submitted && currentQuestion?.type === 'short_answer') {
                     setTimeout(() => shortAnswerInputRef.current?.focus(), 0)

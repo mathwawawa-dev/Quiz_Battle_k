@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.68_20261223_1507_주관식빈칸제출방지 | `PlayerGoldQuestPage` 주관식(`short_answer`)에서 빈칸(공백 포함)일 때 Enter 키 및 `handleSubmitAnswer` 제출을 차단 |
 | v1.11.67_20261223_1505_다지선다선택표시강화 | `PlayerGoldQuestPage` 다지선다(`multi_select`) 선택 시 선지를 진한 노랑(`bg-amber-300`)·눌림 상태(섀도우 제거·`2.2px` 테두리)·검정 `✓` 번호 배지·우측 `선택됨` 배지로 명확히 구분 |
 | v1.11.66_20261223_1503_한글IME닉네임8자즉시제한 | `PlayerJoinPage`·`HostLobbyPage` 한글 IME 조합 중에도 9번째 글자가 입력되지 않도록 `onChange`·`onCompositionEnd`에서 즉시 8자로 절삭 및 DOM 값 동기화 |
 | v1.11.65_20261223_1459_닉네임최대8자제한 | `PlayerJoinPage`·`HostLobbyPage` 게임 아이디(닉네임) 최대 입력 글자수를 `12자`에서 `8자`(`maxLength={8}`)로 변경 |
