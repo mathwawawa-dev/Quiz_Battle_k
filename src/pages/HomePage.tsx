@@ -78,7 +78,7 @@ export default function HomePage() {
       {/* 로고 */}
       <div className="flex items-center gap-3 mb-12">
         {/* <Trophy className="w-12 h-12 text-amber-400" /> */}
-        <h1 className="text-5xl font-black text-amber-500 tracking-tight">Quiz Battle K</h1>
+        <h1 className="text-5xl font-black text-black tracking-tight">Quiz Battle K</h1>
       </div>
       {/* <p className="text-slate-400 text-lg mb-12">수식·이미지 특화 실시간 교육 퀴즈 플랫폼</p> */}
 
@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.13_20261223_1114_홈화이트배경검정섀도우
+        v1.11.14_20261223_1116_타이틀검정색상변경
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
