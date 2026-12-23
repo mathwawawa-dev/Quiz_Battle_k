@@ -39,3 +39,4 @@ gas/
 - 한글 UI 텍스트는 터미널로 절대 수정하지 말 것 (인코딩 깨짐)
 - Firebase RTDB `onValue` 구독은 컴포넌트 unmount 시 반드시 unsubscribe
 - KaTeX 렌더링 오류는 try-catch로 반드시 처리 (오류 시 원문 표시)
+- **Git 푸시 규칙:** Vercel 무료 플랜 일일 배포 한도(100회) 초과 방지를 위해 매 요청마다 **로컬 커밋·태그만 수행**하고, `git push`는 사용자가 명시적으로 요청할 때만 1회 실행할 것
