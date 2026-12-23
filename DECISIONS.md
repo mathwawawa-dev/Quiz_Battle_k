@@ -19,3 +19,4 @@
 - 교사 권한 잠금: `Ctrl + Space` 숨김 PIN 모달 + GAS 스크립트 속성(`TEACHER_PIN`) 서버 검증(`verify_teacher_pin`) + `/sets`, `/editor/:setId` 라우트 가드(`TeacherRouteGuard`) 채택 → Vite `VITE_*` 환경변수는 JS 번들에 노출되므로 서버 검증으로 전환, `sessionStorage`로 탭 닫을 시 자동 잠금
 - Drive JSON 파일명 규칙: `세트이름_YYMMDD_HHmm.json`(Asia/Seoul 기준) 채택, 내부 `id`는 유지하고 `findSetFile_`/`deleteSet_`는 기존 `{id}.json`과 JSON 내부 `id` 매칭 모두 지원 → 가독성 확보 및 기존 세션/URL 하위 호환 유지
 - 배포/푸시 전략: 매 요청마다 `git push` 대신 **로컬 커밋·태그만 수행하고, `git push`는 사용자가 요청할 때 1회만 일괄 실행** → Vercel 무료(Hobby) 플랜 일일 배포 한도(하루 100회) 초과 방지
+- 배포/푸시 전략 변경: 매 요청마다 **`[skip ci]`를 붙여 GitHub에 즉시 푸시·백업**하고, **Vercel 배포가 필요할 때만 `[skip ci]` 없는 커밋으로 푸시**하여 배포 → GitHub 원격 백업과 Vercel 일일 배포 한도(100회) 절약을 동시에 달성 (대안: `deploy` 별도 브랜치 운영은 Vercel 대시보드 설정 변경이 필요해 미채택)
