@@ -38,35 +38,44 @@ export default function CoinShower({ intensity = 'normal', onComplete }: CoinSho
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
 
-    const count = intensity === 'jackpot' ? 70 : 35
+    const count = 18
     const particles: Particle[] = []
 
     const originX = canvas.width / 2
-    const originY = canvas.height * 0.45
+    const originY = canvas.height * 0.39
+    const minSpeed = 1.5
+    const maxSpeed = 4
+    const upwardBoost = 9
+    const minRadius = 4.5
+    const maxRadius = 9
+    const spreadX = 15
+    const spreadY = 5
+    const sparkleThreshold = 1 - 0.45
 
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5
-      const speed = intensity === 'jackpot' ? 6 + Math.random() * 12 : 4 + Math.random() * 8
+      const speed = minSpeed + Math.random() * (maxSpeed - minSpeed)
 
       particles.push({
-        x: originX + (Math.random() - 0.5) * 40,
-        y: originY + (Math.random() - 0.5) * 20,
+        x: originX + (Math.random() - 0.5) * spreadX,
+        y: originY + (Math.random() - 0.5) * spreadY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (intensity === 'jackpot' ? 7 : 4),
-        radius: 8 + Math.random() * 8,
+        vy: Math.sin(angle) * speed - upwardBoost,
+        radius: minRadius + Math.random() * (maxRadius - minRadius),
         rotation: Math.random() * Math.PI * 2,
         rotationSpeed: (Math.random() - 0.5) * 0.2,
         alpha: 1,
         scaleX: Math.cos(Math.random() * Math.PI),
         color: GOLD_COLORS[Math.floor(Math.random() * GOLD_COLORS.length)],
-        sparkle: Math.random() > 0.6,
+        sparkle: Math.random() > sparkleThreshold,
       })
     }
 
     let animationId: number
-    const gravity = 0.35
+    const gravity = 0.8
+    const drag = 0.94
     const startTime = Date.now()
-    const duration = intensity === 'jackpot' ? 2400 : 1800
+    const duration = 700
 
     const render = () => {
       const elapsed = Date.now() - startTime
@@ -81,7 +90,7 @@ export default function CoinShower({ intensity = 'normal', onComplete }: CoinSho
         p.x += p.vx
         p.y += p.vy
         p.vy += gravity
-        p.vx *= 0.98
+        p.vx *= drag
         p.rotation += p.rotationSpeed
         p.scaleX = Math.cos(p.rotation)
 
