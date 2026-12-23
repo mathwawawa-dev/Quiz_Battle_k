@@ -120,7 +120,7 @@ export default function HostLobbyPage() {
         <Button
           onClick={handleStart}
           disabled={players.length === 0 || starting}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 border-[1.7px] border-black shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
         >
           <Zap className="w-4 h-4" />
           {starting ? '시작 중...' : `게임 시작 (${players.length}명)`}
