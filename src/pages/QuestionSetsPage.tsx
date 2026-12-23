@@ -185,16 +185,16 @@ export default function QuestionSetsPage() {
           {sets.map(set => (
             <div
               key={set.id}
-              className="bg-slate-800 rounded-2xl p-5 border border-slate-700 hover:border-slate-600 transition-colors"
+              className="bg-white rounded-2xl p-5 border-2 border-black shadow-[3px_3px_0_#000000] transition-colors"
             >
               <div className="flex items-center justify-between gap-2 mb-1">
-                <h2 className="text-lg font-bold text-white truncate">{set.title}</h2>
-                <span className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-700 text-amber-300">
+                <h2 className="text-lg font-bold text-black truncate">{set.title}</h2>
+                <span className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                   {set.questionCount ?? 0}문항
                 </span>
               </div>
               {set.description && (
-                <p className="text-slate-400 text-sm mb-3 line-clamp-2">{set.description}</p>
+                <p className="text-slate-600 text-sm mb-3 line-clamp-2">{set.description}</p>
               )}
               <p className="text-slate-500 text-xs mb-4">
                 수정: {new Date(set.updatedAt).toLocaleDateString('ko-KR')}
@@ -234,7 +234,7 @@ export default function QuestionSetsPage() {
                     className="px-2.5"
                     title="Google Sheets에 백업/저장"
                   >
-                    <span className="flex items-center gap-1 text-xs text-emerald-300">
+                    <span className="flex items-center gap-1 text-xs text-emerald-700">
                       <FileSpreadsheet className="w-3.5 h-3.5" />
                       {savingSetId === set.id ? '저장중' : (savedSetId === set.id ? '✓완료' : '시트저장')}
                     </span>

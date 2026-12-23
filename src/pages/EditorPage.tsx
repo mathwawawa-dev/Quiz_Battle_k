@@ -186,7 +186,7 @@ export default function EditorPage() {
               size="sm"
               title="현재 문제들을 Google Sheets에 저장"
             >
-              <span className="flex items-center gap-1.5 text-emerald-300">
+              <span className="flex items-center gap-1.5 text-emerald-700">
                 <FileSpreadsheet className="w-4 h-4" />
                 {savingSheets ? '시트 저장 중...' : (sheetSaved ? '✓ 저장 완료!' : '구글 시트에 저장')}
               </span>

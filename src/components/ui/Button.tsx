@@ -8,9 +8,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants = {
   primary:   'bg-amber-400 hover:bg-amber-300 text-slate-900',
-  secondary: 'bg-slate-700 hover:bg-slate-600 text-white border border-slate-600',
+  secondary: 'bg-white hover:bg-slate-100 text-black border border-slate-300',
   danger:    'bg-red-600 hover:bg-red-500 text-white',
-  ghost:     'bg-transparent hover:bg-slate-700 text-slate-400 hover:text-white',
+  ghost:     'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-black',
 }
 const sizes = {
   sm: 'px-3 py-1.5 text-sm rounded-lg',
