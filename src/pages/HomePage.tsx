@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.11.4_20261223_1021_게임참여버튼쉬머적용
+        v1.11.5_20261223_1024_게임참여버튼글로우최소화
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
