@@ -155,7 +155,10 @@ export default function QuestionSetsPage() {
           {/* <Trophy className="w-6 h-6 text-amber-400" /> */}
           <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
         </button>
-        <Button onClick={() => setCreating(true)}>
+        <Button
+          onClick={() => setCreating(true)}
+          className="rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+        >
           <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 새 문제 세트</span>
         </Button>
       </header>
