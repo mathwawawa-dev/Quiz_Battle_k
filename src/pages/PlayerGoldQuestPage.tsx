@@ -581,7 +581,7 @@ export default function PlayerGoldQuestPage() {
   if (!session || questions.length === 0 || !currentQuestion) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center text-slate-900">
-        <p className="text-slate-500">골드 퀘스트 로딩 중...</p>
+        <p className="text-slate-600 font-medium loading-dots">로딩중</p>
       </div>
     )
   }

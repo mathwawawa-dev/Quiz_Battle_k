@@ -64,7 +64,7 @@ export default function HostGoldQuestPage() {
   if (!session) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
-        <p className="text-slate-500">골드 퀘스트 로딩 중...</p>
+        <p className="text-slate-600 font-medium loading-dots">로딩중</p>
       </div>
     )
   }

@@ -90,3 +90,27 @@
 .animate-bounce-twice {
   animation: bounceTwice 0.95s both;
 }
+
+/* 로딩 점 애니메이션: 로딩중. → .. → ... → .... */
+@keyframes loadingDots {
+  0% {
+    content: '.';
+  }
+  25% {
+    content: '..';
+  }
+  50% {
+    content: '...';
+  }
+  75% {
+    content: '....';
+  }
+}
+
+.loading-dots::after {
+  content: '.';
+  display: inline-block;
+  width: 1.5em;
+  text-align: left;
+  animation: loadingDots 1.2s steps(1, end) infinite;
+}
