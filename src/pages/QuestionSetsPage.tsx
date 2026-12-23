@@ -185,7 +185,7 @@ export default function QuestionSetsPage() {
           {sets.map(set => (
             <div
               key={set.id}
-              className="bg-white rounded-[10px] p-5 border-[1.5px] border-black shadow-[2px_2px_0_#000000] flex flex-col gap-3.5"
+              className="bg-white rounded-[10px] p-5 border-[1.7px] border-black shadow-[2px_2px_0_#000000] flex flex-col gap-3.5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2.5">
