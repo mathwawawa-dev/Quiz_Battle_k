@@ -808,7 +808,6 @@ export default function PlayerGoldQuestPage() {
                   }
                   shadowClass = ''
                 } else if (isMultiActive) {
-                  colorClass = 'bg-amber-300 border-black'
                   shadowClass = 'shadow-none translate-x-[1.5px] translate-y-[1.5px]'
                 } else if (isSelected) {
                   colorClass += ' ring-2 ring-black'
@@ -824,7 +823,7 @@ export default function PlayerGoldQuestPage() {
                     key={choice.id}
                     onClick={handleClick}
                     disabled={submitted}
-                    className={`${colorClass} ${isMultiActive ? 'border-[2.2px]' : 'border-[1.7px]'} text-black font-semibold py-4 px-5 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 ${shadowClass}`}
+                    className={`${colorClass} border-[1.7px] text-black font-semibold py-4 px-5 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 ${shadowClass}`}
                   >
                     {currentQuestion.type === 'ox' ? (
                       <span className="text-3xl w-full text-center font-black">{OX_LABELS[i]}</span>
@@ -834,11 +833,6 @@ export default function PlayerGoldQuestPage() {
                           {showCheck ? '✓' : i + 1}
                         </span>
                         <span className="leading-snug"><MathText text={choice.text} /></span>
-                        {isMultiActive && (
-                          <span className="ml-auto shrink-0 bg-black text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
-                            선택됨
-                          </span>
-                        )}
                       </>
                     )}
                   </button>
