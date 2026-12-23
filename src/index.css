@@ -62,3 +62,18 @@
     display: none;
   }
 }
+
+/* 보물 보상 아이콘 1회 바운스 후 정지 */
+@keyframes bounceOnce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-22%);
+  }
+}
+
+.animate-bounce-once {
+  animation: bounceOnce 0.55s ease-out 1;
+}

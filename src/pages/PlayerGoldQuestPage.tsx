@@ -919,7 +919,7 @@ export default function PlayerGoldQuestPage() {
       {phase === 'reward' && currentReward && (
         <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center space-y-6 animate-[fadeIn_0.3s_ease]">
           <div className="bg-gradient-to-b from-amber-500/20 to-slate-900 border-2 border-amber-400 rounded-3xl p-8 w-full shadow-2xl space-y-4">
-            <span className="text-6xl inline-block animate-bounce">{currentReward.icon}</span>
+            <span className="text-6xl inline-block animate-bounce-once">{currentReward.icon}</span>
             <h2 className="text-2xl font-black text-amber-300">{currentReward.label}</h2>
             <p className="text-slate-300 text-sm">{currentReward.desc}</p>
 
