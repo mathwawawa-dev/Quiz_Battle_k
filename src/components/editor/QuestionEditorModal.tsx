@@ -152,17 +152,17 @@ export default function QuestionEditorModal({ question, onSave, onClose }: Quest
 
           {/* 문제 유형 선택 */}
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-300">문제 유형</label>
+            <label className="text-sm font-semibold text-black">문제 유형</label>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(TYPE_LABELS) as QuestionType[]).map(t => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => handleTypeChange(t)}
-                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer
+                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer border
                     ${type === t
-                      ? 'bg-amber-400 text-slate-900'
-                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}
+                      ? 'bg-amber-400 text-black border-black'
+                      : 'bg-white text-black border-slate-300 hover:bg-slate-100'}`}
                 >
                   {TYPE_LABELS[t]}
                 </button>
@@ -193,12 +193,12 @@ export default function QuestionEditorModal({ question, onSave, onClose }: Quest
           {/* 설정: 제한시간 / 배점 */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-slate-300">제한 시간 (초)</label>
+              <label className="text-sm font-semibold text-black">제한 시간 (초)</label>
               <select
                 value={timeLimit}
                 onChange={e => setTimeLimit(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm
-                  focus:outline-none focus:border-amber-400 cursor-pointer"
+                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-black text-sm
+                  focus:outline-none focus:border-black cursor-pointer"
               >
                 {[10, 15, 20, 30, 45, 60, 90, 120].map(s => (
                   <option key={s} value={s}>{s}초</option>
@@ -206,12 +206,12 @@ export default function QuestionEditorModal({ question, onSave, onClose }: Quest
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-slate-300">배점</label>
+              <label className="text-sm font-semibold text-black">배점</label>
               <select
                 value={points}
                 onChange={e => setPoints(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm
-                  focus:outline-none focus:border-amber-400 cursor-pointer"
+                className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-black text-sm
+                  focus:outline-none focus:border-black cursor-pointer"
               >
                 {[100, 200, 300, 500, 1000].map(p => (
                   <option key={p} value={p}>{p}점</option>
@@ -221,10 +221,10 @@ export default function QuestionEditorModal({ question, onSave, onClose }: Quest
           </div>
 
           {/* 에러 */}
-          {error && <p className="text-red-400 text-sm bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-2">{error}</p>}
+          {error && <p className="text-red-700 text-sm bg-red-50 border border-red-200 rounded-xl px-4 py-2">{error}</p>}
 
           {/* 저장 / 취소 */}
-          <div className="flex justify-end gap-3 pt-2 border-t border-slate-700">
+          <div className="flex justify-end gap-3 pt-2 border-t border-slate-200">
             <Button variant="ghost" onClick={handleClose}>취소</Button>
             <Button onClick={handleSave} disabled={saving}>
               {saving ? '저장 중...' : (question ? '수정 완료' : '문제 추가')}
@@ -236,12 +236,12 @@ export default function QuestionEditorModal({ question, onSave, onClose }: Quest
       {/* ── 저장 확인 다이얼로그 ───────────────────────────────────────────── */}
       {showCloseConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-slate-800 rounded-2xl p-6 max-w-sm w-full border border-slate-600 shadow-2xl space-y-4">
+          <div className="bg-white rounded-xl p-6 max-w-sm w-full border-[1.7px] border-black shadow-[3px_3px_0_#000000] space-y-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-white font-bold text-lg leading-tight">저장되지 않은 변경사항</h3>
-                <p className="text-slate-400 text-sm mt-1">
+                <h3 className="text-black font-bold text-lg leading-tight">저장되지 않은 변경사항</h3>
+                <p className="text-slate-600 text-sm mt-1">
                   수정한 내용이 있습니다. 어떻게 하시겠습니까?
                 </p>
               </div>

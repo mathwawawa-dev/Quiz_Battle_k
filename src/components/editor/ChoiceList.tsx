@@ -27,14 +27,14 @@ function ChoiceList({
   if (type === 'short_answer') {
     return (
       <div className="space-y-2">
-        <label className="text-sm font-semibold text-slate-300">정답</label>
+        <label className="text-sm font-semibold text-black">정답</label>
         <input
           type="text"
           value={correctAnswer ?? ''}
           onChange={e => onCorrectAnswerChange?.(e.target.value)}
           placeholder="정답을 입력하세요 (수식 포함 가능: $x^2$)"
-          className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
-            placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400"
+          className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-black
+            placeholder-slate-400 text-sm focus:outline-none focus:border-black"
         />
       </div>
     )
@@ -51,7 +51,7 @@ function ChoiceList({
     }
     return (
       <div className="space-y-2">
-        <label className="text-sm font-semibold text-slate-300">정답 선택</label>
+        <label className="text-sm font-semibold text-black">정답 선택</label>
         <div className="flex gap-4">
           {(['O', 'X'] as const).map(id => (
             <button
@@ -60,8 +60,8 @@ function ChoiceList({
               onClick={() => setOxCorrect(id)}
               className={`flex-1 py-6 text-4xl font-black rounded-xl border-2 transition-all cursor-pointer
                 ${oxChoices.find(c => c.id === id)?.isCorrect
-                  ? 'border-amber-400 bg-amber-400/10 text-amber-400'
-                  : 'border-slate-600 text-slate-400 hover:border-slate-500'}`}
+                  ? 'border-black bg-amber-100 text-black'
+                  : 'border-slate-300 bg-white text-slate-600 hover:border-slate-500'}`}
             >
               {id}
             </button>
@@ -101,13 +101,13 @@ function ChoiceList({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-semibold text-slate-300">
+        <label className="text-sm font-semibold text-black">
           {isOrdering ? '순서 항목 (위에서 아래 = 정답 순서)' : `선택지 (${isMulti ? '복수 정답 가능' : '정답 하나 선택'})`}
         </label>
-        <span className="text-xs text-slate-500">{choices.length}/6</span>
+        <span className="text-xs font-medium text-slate-600">{choices.length}/6</span>
       </div>
       {isOrdering && (
-        <p className="text-xs text-rose-400 bg-rose-400/10 border border-rose-400/20 rounded-lg px-3 py-2">
+        <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
           ① 번호 순서가 정답 순서입니다. 학생은 화면에서 선택지를 <strong>작은 것부터 클릭</strong>하여 순서를 지정합니다.
         </p>
       )}
@@ -123,14 +123,14 @@ function ChoiceList({
                 title={choice.isCorrect ? '정답으로 선택됨' : '클릭하여 정답 선택'}
                 className={`mt-2 w-6 h-6 shrink-0 rounded-full border-2 transition-all cursor-pointer flex items-center justify-center
                   ${choice.isCorrect
-                    ? 'border-amber-400 bg-amber-400'
-                    : 'border-slate-500 hover:border-amber-400'}`}
+                    ? 'border-black bg-amber-400'
+                    : 'border-slate-400 bg-white hover:border-black'}`}
               >
-                {choice.isCorrect && <span className="text-slate-900 text-xs font-black">✓</span>}
+                {choice.isCorrect && <span className="text-black text-xs font-black">✓</span>}
               </button>
             )}
             {isOrdering && (
-              <span className="mt-2 w-6 h-6 shrink-0 rounded-full bg-slate-700 text-slate-300
+              <span className="mt-2 w-6 h-6 shrink-0 rounded-full bg-slate-200 text-black
                 text-xs flex items-center justify-center font-bold">{idx + 1}</span>
             )}
 
@@ -140,8 +140,8 @@ function ChoiceList({
               value={choice.text}
               onChange={e => updateText(choice.id, e.target.value)}
               placeholder={isOrdering ? `항목 ${idx + 1}` : `선택지 ${idx + 1} (수식: $x^2$)`}
-              className="flex-1 bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white
-                placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400"
+              className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-black
+                placeholder-slate-400 text-sm focus:outline-none focus:border-black"
             />
 
             {/* 삭제 */}
@@ -149,7 +149,7 @@ function ChoiceList({
               <button
                 type="button"
                 onClick={() => removeChoice(choice.id)}
-                className="mt-2 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
+                className="mt-2 text-slate-500 hover:text-red-600 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -162,7 +162,7 @@ function ChoiceList({
         <button
           type="button"
           onClick={addChoice}
-          className="flex items-center gap-1.5 text-sm text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-sm font-medium text-amber-700 hover:text-amber-800 transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" /> 선택지 추가
         </button>
