@@ -23,6 +23,11 @@ const GOLD_COLORS = ['#fbbf24', '#f59e0b', '#d97706', '#fef08a', '#ffffff']
 
 export default function CoinShower({ intensity = 'normal', onComplete }: CoinShowerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const onCompleteRef = useRef(onComplete)
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -66,7 +71,7 @@ export default function CoinShower({ intensity = 'normal', onComplete }: CoinSho
     const render = () => {
       const elapsed = Date.now() - startTime
       if (elapsed > duration) {
-        if (onComplete) onComplete()
+        onCompleteRef.current?.()
         return
       }
 
@@ -134,7 +139,7 @@ export default function CoinShower({ intensity = 'normal', onComplete }: CoinSho
     return () => {
       cancelAnimationFrame(animationId)
     }
-  }, [intensity, onComplete])
+  }, [intensity])
 
   return (
     <canvas
