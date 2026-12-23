@@ -23,14 +23,14 @@ import MathText from '../components/ui/MathText'
 import Button from '../components/ui/Button'
 import type { Question } from '../types'
 
-// 선택지 색상 (눈이 편안한 파스텔 톤)
+// 선택지 색상 (눈이 편안한 파스텔 톤 + 검정 테두리)
 const CHOICE_COLORS = [
-  'bg-red-100 hover:bg-red-200 border-red-300',
-  'bg-blue-100 hover:bg-blue-200 border-blue-300',
-  'bg-amber-100 hover:bg-amber-200 border-amber-300',
-  'bg-green-100 hover:bg-green-200 border-green-300',
-  'bg-purple-100 hover:bg-purple-200 border-purple-300',
-  'bg-pink-100 hover:bg-pink-200 border-pink-300',
+  'bg-red-100 hover:bg-red-200 border-black',
+  'bg-blue-100 hover:bg-blue-200 border-black',
+  'bg-amber-100 hover:bg-amber-200 border-black',
+  'bg-green-100 hover:bg-green-200 border-black',
+  'bg-purple-100 hover:bg-purple-200 border-black',
+  'bg-pink-100 hover:bg-pink-200 border-black',
 ]
 const OX_LABELS = ['O', 'X']
 
