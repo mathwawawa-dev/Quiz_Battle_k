@@ -181,73 +181,69 @@ export default function QuestionSetsPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {sets.map(set => (
             <div
               key={set.id}
-              className="bg-white rounded-2xl p-5 border-2 border-black shadow-[3px_3px_0_#000000] transition-colors"
+              className="bg-white rounded-[10px] p-5 border-2 border-black shadow-[4px_4px_0_#000000] flex flex-col gap-3.5"
             >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <h2 className="text-lg font-bold text-black truncate">{set.title}</h2>
-                <span className="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-900 text-white">
-                  {set.questionCount ?? 0}문항
-                </span>
+              <div>
+                <div className="flex items-start justify-between gap-2.5">
+                  <h2 className="text-lg font-extrabold text-black leading-snug line-clamp-2">{set.title}</h2>
+                  <span className="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-md bg-black text-white whitespace-nowrap">
+                    {set.questionCount ?? 0}문항
+                  </span>
+                </div>
+                {set.description && (
+                  <p className="text-slate-600 text-sm mt-1 line-clamp-2">{set.description}</p>
+                )}
               </div>
-              {set.description && (
-                <p className="text-slate-600 text-sm mb-3 line-clamp-2">{set.description}</p>
-              )}
-              <p className="text-slate-500 text-xs mb-4">
+              <p className="text-slate-500 text-xs">
                 수정: {new Date(set.updatedAt).toLocaleDateString('ko-KR')}
               </p>
-              <div className="flex flex-col gap-2">
-                <Button
-                  size="sm"
+              <div className="border-t-[1.5px] border-dashed border-slate-300" />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
                   onClick={() => handleOpenModeModal(set.id, set.title)}
-                  className="w-full h-9 flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400"
+                  className="flex-1 h-[38px] bg-amber-400 hover:bg-amber-300 text-black border-2 border-black rounded-lg text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   게임 시작
-                </Button>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => navigate(`/editor/${set.id}`)}
-                    className="flex-1 h-9 flex items-center justify-center gap-1.5"
-                  >
-                    <Pencil className="w-3.5 h-3.5" /> 편집
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => handleOpenEditModal(set)}
-                    className="h-9 px-2.5 flex items-center justify-center"
-                    title="세트 제목·설명 수정"
-                  >
-                    <Settings2 className="w-3.5 h-3.5" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => handleSaveSetToSheets(set)}
-                    disabled={savingSetId === set.id}
-                    className="h-9 px-2.5 flex items-center justify-center"
-                    title="Google Sheets에 백업/저장"
-                  >
-                    <span className="flex items-center gap-1 text-xs text-emerald-700">
-                      <FileSpreadsheet className="w-3.5 h-3.5" />
-                      {savingSetId === set.id ? '저장중' : (savedSetId === set.id ? '✓완료' : '시트저장')}
-                    </span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    onClick={() => setDeleteTarget({ id: set.id, title: set.title })}
-                    className="h-9 px-3 flex items-center justify-center"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/editor/${set.id}`)}
+                  className="h-[38px] px-3 bg-white hover:bg-slate-100 text-black border-2 border-black rounded-lg text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  편집
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditModal(set)}
+                  className="h-[38px] w-[38px] bg-white hover:bg-slate-100 text-black border-2 border-black rounded-lg inline-flex items-center justify-center shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  title="세트 제목·설명 수정"
+                >
+                  <Settings2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSaveSetToSheets(set)}
+                  disabled={savingSetId === set.id}
+                  className="h-[38px] w-[38px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-2 border-black rounded-lg inline-flex items-center justify-center shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer disabled:opacity-50"
+                  title={savingSetId === set.id ? '시트 저장 중...' : (savedSetId === set.id ? '시트 저장 완료!' : 'Google Sheets에 백업/저장')}
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget({ id: set.id, title: set.title })}
+                  className="h-[38px] w-[38px] bg-red-500 hover:bg-red-600 text-white border-2 border-black rounded-lg inline-flex items-center justify-center shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  title="문제 세트 삭제"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           ))}
