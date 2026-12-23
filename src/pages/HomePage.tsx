@@ -94,7 +94,7 @@ export default function HomePage() {
           </button>
         )}
         <button
-          className="btn-shimmer-amber flex items-center justify-center text-slate-900 font-extrabold text-lg px-10 py-4 rounded-2xl cursor-pointer"
+          className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-10 py-4 rounded-2xl text-lg transition-colors cursor-pointer"
           onClick={() => navigate('/play')}
         >
           게임 참여
@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.11.8_20261223_1034_게임참여버튼클릭효과
+        v1.11.9_20261223_1036_게임참여버튼제출스타일
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
