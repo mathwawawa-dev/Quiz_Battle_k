@@ -634,11 +634,12 @@ export default function PlayerGoldQuestPage() {
           <span className="font-bold text-sm text-slate-900">{activeNickname}</span>
         </div>
 
-        {/* 내 골드 표시 (상단바 정중앙 고정, 섀도우 없는 플랫 라벨) */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#fef9c3] border-[1.5px] border-black px-3.5 py-1 rounded-lg whitespace-nowrap">
+        {/* 내 골드 표시 (상단바 정중앙 고정, 배경·테두리 투명) */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-transparent border border-transparent px-2 py-1 whitespace-nowrap">
           <span className="text-sm font-bold text-black">보유골드</span>
-          <span className="text-lg font-black text-black tabular-nums tracking-tight leading-none">
-            <AnimatedCounter value={myGold} />G
+          <span className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
+            <AnimatedCounter value={myGold} />
+            <span className="ml-[0.12em]">G</span>
           </span>
         </div>
 
