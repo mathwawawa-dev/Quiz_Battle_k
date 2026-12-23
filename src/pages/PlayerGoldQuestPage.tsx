@@ -52,6 +52,20 @@ const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'big_gold', 'double', 'g
 
 type GamePhase = 'question' | 'chest' | 'reward' | 'target_select'
 
+/** Fisher-Yates 셔플로 문제 출제 순서 배열 생성 (직전 문제와 첫 문제 중복 방지) */
+function createShuffledOrder(length: number, lastIndex?: number): number[] {
+  const order = Array.from({ length }, (_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  if (length > 1 && lastIndex !== undefined && order[0] === lastIndex) {
+    const swapWith = 1 + Math.floor(Math.random() * (length - 1))
+    ;[order[0], order[swapWith]] = [order[swapWith], order[0]]
+  }
+  return order
+}
+
 interface RewardInfo {
   type: ChestRewardType
   amount?: number      // 내 골드 변화량 (계산된 값)
@@ -93,6 +107,7 @@ export default function PlayerGoldQuestPage() {
 
   // 단계 관리
   const [phase, setPhase] = useState<GamePhase>('question')
+  const [questionOrder, setQuestionOrder] = useState<number[]>([])
   const [qIndex, setQIndex] = useState(0)
   const [selectedChoices, setSelectedChoices] = useState<string[]>([])
   const [shortAnswer, setShortAnswer] = useState('')
@@ -139,7 +154,21 @@ export default function PlayerGoldQuestPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const prevGoldRef = useRef(myGold)
 
-  const currentQuestion: Question | undefined = questions[qIndex]
+  // 문제 목록 로드 시 학생별 랜덤 출제 순서 생성
+  useEffect(() => {
+    if (questions.length === 0) {
+      setQuestionOrder([])
+      setQIndex(0)
+      return
+    }
+    setQuestionOrder(createShuffledOrder(questions.length))
+    setQIndex(0)
+  }, [questions.length])
+
+  const currentQuestion: Question | undefined =
+    questionOrder.length === questions.length && questionOrder.length > 0
+      ? questions[questionOrder[qIndex]]
+      : undefined
 
   // 세션 복구 및 없으면 /play로
   useEffect(() => {
@@ -189,8 +218,19 @@ export default function PlayerGoldQuestPage() {
     setPendingAction(null)
     setShowShower(false)
     setPhase('question')
-    setQIndex(prev => (questions.length > 0 ? (prev + 1) % questions.length : 0))
-  }, [questions.length])
+    if (questions.length === 0) {
+      setQIndex(0)
+      return
+    }
+    const nextIdx = qIndex + 1
+    if (nextIdx >= questions.length) {
+      // 한 바퀴 완료 시 직전 문제와 겹치지 않게 재셔플
+      setQuestionOrder(createShuffledOrder(questions.length, questionOrder[qIndex]))
+      setQIndex(0)
+    } else {
+      setQIndex(nextIdx)
+    }
+  }, [questions.length, qIndex, questionOrder])
 
   // reward 단계에서 Space / Enter → 다음 문제 풀기
   useEffect(() => {
