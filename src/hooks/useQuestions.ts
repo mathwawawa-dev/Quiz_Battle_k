@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { nanoid } from 'nanoid'
 import { getSetFromDrive, saveSetToDrive, type DriveSetData } from '../lib/gas'
+import { patchCachedQuestionSetMeta } from './useQuestionSets'
 import type { Question, NewQuestion } from '../types'
 
 export function useQuestions(questionSetId: string) {
@@ -61,6 +62,10 @@ export function useQuestions(questionSetId: string) {
       })
       setSetMeta({ ...base, updatedAt: saved.updatedAt })
       setQuestions(normalized)
+      patchCachedQuestionSetMeta(questionSetId, {
+        questionCount: normalized.length,
+        updatedAt: saved.updatedAt,
+      })
       setIsDirty(false)
       return true
     } catch (err) {

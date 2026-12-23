@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Pencil, Trash2, Play, Coins, Clock, Sparkles, FileSpreadsheet, Settings2 } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Plus, Pencil, Trash2, Play, Coins, Clock, Sparkles, FileSpreadsheet, Settings2, RefreshCw } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { nanoid } from 'nanoid'
 import { useQuestionSets } from '../hooks/useQuestionSets'
 import { createGameSession } from '../lib/firebase'
@@ -12,7 +12,7 @@ import type { GameMode } from '../types'
 
 export default function QuestionSetsPage() {
   const navigate = useNavigate()
-  const { sets, loading, error, createSet, updateSet, deleteSet } = useQuestionSets()
+  const { sets, loading, error, createSet, updateSet, deleteSet, refetch } = useQuestionSets()
   const [creating, setCreating] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -167,7 +167,19 @@ export default function QuestionSetsPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-6 py-8">
-        <h1 className="text-2xl font-black text-slate-900 mb-6">내 문제 세트</h1>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-black text-slate-900">내 문제 세트</h1>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={loading}
+            title="Google Drive에서 문제 세트 목록 새로고침"
+            className="h-[36px] px-3 bg-white hover:bg-slate-100 disabled:opacity-60 text-black border-[1.5px] border-black rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer disabled:cursor-not-allowed"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            새로고침
+          </button>
+        </div>
 
         {loading && (
           <div className="text-slate-500 text-center py-16">불러오는 중...</div>
