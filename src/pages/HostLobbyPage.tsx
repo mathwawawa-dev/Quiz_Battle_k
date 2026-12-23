@@ -126,18 +126,17 @@ export default function HostLobbyPage() {
         </Button>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-start pt-10 gap-8 p-6">
+      <main className="flex-1 flex flex-col items-center justify-start pt-6 gap-14 p-6">
         {/* PIN 안내 */}
         <div className="text-center">
-          <p className="text-slate-500 text-xs mb-4">접속: 이 사이트 주소 → "게임 참여"</p>
           {/* PIN 크게 표시 — 박스 클릭 시 자동 복사 */}
           <button
             type="button"
             onClick={handleCopyPin}
             title="클릭하여 참여코드 복사"
-            className="relative bg-white hover:bg-amber-50 border-2 border-black shadow-[4px_4px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000000] rounded-2xl px-12 sm:px-16 py-7 sm:py-8 transition-all cursor-pointer"
+            className="relative bg-white hover:bg-amber-50 border-2 border-black shadow-[4px_4px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000000] rounded-2xl px-10 sm:px-14 py-6 sm:py-7 transition-all cursor-pointer"
           >
-            <p className="text-7xl sm:text-8xl font-black text-black tracking-[0.28em] pl-[0.28em] tabular-nums">
+            <p className="text-8xl sm:text-9xl font-black text-black tracking-[0.22em] pl-[0.22em] tabular-nums leading-none">
               {pin}
             </p>
             {copied && (
@@ -176,7 +175,7 @@ export default function HostLobbyPage() {
           </div>
 
           {players.length === 0 && (
-            <div className="mt-6 border-2 border-dashed border-slate-700 rounded-2xl p-10 text-center">
+            <div className="mt-6 border-2 border-dashed border-transparent rounded-2xl p-10 text-center">
               <div className="flex justify-center gap-1 mb-3">
                 {[0, 1, 2].map(i => (
                   <div
