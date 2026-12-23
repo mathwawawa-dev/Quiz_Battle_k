@@ -63,17 +63,30 @@
   }
 }
 
-/* 보물 보상 아이콘 1회 바운스 후 정지 */
-@keyframes bounceOnce {
-  0%,
+/* 보물 보상 아이콘 2회 바운스 후 자연스럽게 정지 (기존 높이의 90%) */
+@keyframes bounceTwice {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  22% {
+    transform: translateY(-19.8%);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.36);
+  }
+  44% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  66% {
+    transform: translateY(-11%);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.36);
+  }
+  86%,
   100% {
     transform: translateY(0);
   }
-  40% {
-    transform: translateY(-22%);
-  }
 }
 
-.animate-bounce-once {
-  animation: bounceOnce 0.55s ease-out 1;
+.animate-bounce-twice {
+  animation: bounceTwice 0.95s both;
 }
