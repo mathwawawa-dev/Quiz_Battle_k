@@ -196,7 +196,7 @@ export default function PlayerGamePage() {
   // 로딩 중
   if (!session || !question) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center space-y-3">
           <div className="flex justify-center gap-1">
             {[0,1,2].map(i => (
@@ -204,7 +204,7 @@ export default function PlayerGamePage() {
                 style={{ animationDelay: `${i * 0.15}s` }} />
             ))}
           </div>
-          <p className="text-slate-400">불러오는 중...</p>
+          <p className="text-slate-500">불러오는 중...</p>
         </div>
       </div>
     )
@@ -214,12 +214,12 @@ export default function PlayerGamePage() {
   const timerColor = timeLeft > 10 ? 'bg-green-500' : timeLeft > 5 ? 'bg-yellow-500' : 'bg-red-500'
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* 상단 바 */}
-      <header className="bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center justify-between">
+      <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           {/* <Trophy className="w-5 h-5 text-amber-400" /> */}
-          <span className="text-sm font-bold text-white">{activeNickname}</span>
+          <span className="text-sm font-bold text-slate-900">{activeNickname}</span>
         </div>
 
         <div className="flex items-center gap-3">
@@ -227,19 +227,19 @@ export default function PlayerGamePage() {
           <button
             type="button"
             onClick={handleToggleMute}
-            className="p-1.5 rounded-lg bg-slate-700 border border-slate-600 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:text-black transition-colors cursor-pointer"
             title={soundMuted ? '음소거 해제' : '음소거'}
           >
             {soundMuted ? (
-              <VolumeX className="w-4 h-4 text-red-400" />
+              <VolumeX className="w-4 h-4 text-red-500" />
             ) : (
-              <Volume2 className="w-4 h-4 text-green-400" />
+              <Volume2 className="w-4 h-4 text-green-600" />
             )}
           </button>
 
-          <div className="flex items-center gap-1.5 text-slate-300 text-sm bg-slate-900/60 px-2.5 py-1 rounded-lg">
+          <div className="flex items-center gap-1.5 text-slate-700 text-sm bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">
             <Clock className="w-4 h-4" />
-            <span className={`font-black text-lg ${timeLeft <= 5 ? 'text-red-400 animate-pulse' : 'text-white'}`}>
+            <span className={`font-black text-lg ${timeLeft <= 5 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
               {timeLeft}
             </span>
           </div>
@@ -249,7 +249,7 @@ export default function PlayerGamePage() {
       </header>
 
       {/* 타이머 바 */}
-      <div className="h-1.5 bg-slate-700">
+      <div className="h-1.5 bg-slate-200">
         <div
           className={`h-full transition-all duration-1000 ${timerColor}`}
           style={{ width: `${timePct}%` }}

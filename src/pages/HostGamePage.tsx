@@ -65,28 +65,28 @@ export default function HostGamePage() {
 
   if (!session || questions.length === 0 || !question) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <p className="text-slate-400">불러오는 중...</p>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <p className="text-slate-500">불러오는 중...</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
-      <header className="border-b border-slate-800 px-6 py-3 flex items-center justify-between">
+      <header className="border-b border-slate-200 bg-white px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           {/* <Trophy className="w-5 h-5 text-amber-400" /> */}
-          <span className="text-sm font-semibold text-slate-300">
+          <span className="text-sm font-semibold text-slate-700">
             {qIdx + 1} / {questions.length}문제
           </span>
-          <span className={`text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300`}>
+          <span className={`text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200`}>
             {TYPE_LABELS[question.type]}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-slate-400 text-sm">
-            답변 완료: <span className="text-white font-bold">{totalAnswered}</span> / {players.length}명
+          <span className="text-slate-600 text-sm">
+            답변 완료: <span className="text-slate-900 font-bold">{totalAnswered}</span> / {players.length}명
           </span>
           <Button size="sm" variant="secondary" onClick={() => setShowAnswer(v => !v)}>
             {showAnswer ? '정답 숨기기' : '정답 공개'}
@@ -126,7 +126,7 @@ export default function HostGamePage() {
 
         {/* 오른쪽: 답변 현황 */}
         <div className="space-y-3">
-          <p className="text-slate-400 text-sm font-semibold">답변 현황</p>
+          <p className="text-slate-600 text-sm font-semibold">답변 현황</p>
           {question.choices.length > 0 ? (
             question.choices.map((choice, i) => {
               const count = answerCounts[choice.id] ?? 0
@@ -134,13 +134,13 @@ export default function HostGamePage() {
               return (
                 <div key={choice.id} className="space-y-1">
                   <div className="flex items-center justify-between text-sm">
-                    <span className={`${showAnswer && choice.isCorrect ? 'text-green-400 font-bold' : 'text-white'}`}>
+                    <span className={`${showAnswer && choice.isCorrect ? 'text-green-600 font-bold' : 'text-slate-900'}`}>
                       <MathText text={choice.text} />
                       {showAnswer && choice.isCorrect && ' ✓'}
                     </span>
-                    <span className="text-slate-400">{count}명 ({pct}%)</span>
+                    <span className="text-slate-500">{count}명 ({pct}%)</span>
                   </div>
-                  <div className="h-8 bg-slate-700 rounded-lg overflow-hidden">
+                  <div className="h-8 bg-slate-200 rounded-lg overflow-hidden">
                     <div
                       className={`h-full transition-all duration-500 rounded-lg flex items-center px-3 ${CHOICE_COLORS[i % CHOICE_COLORS.length]}`}
                       style={{ width: `${pct}%`, minWidth: pct > 0 ? '2rem' : '0' }}
@@ -150,22 +150,22 @@ export default function HostGamePage() {
               )
             })
           ) : (
-            <div className="bg-slate-800 rounded-xl p-4 text-slate-400 text-sm">
+            <div className="bg-slate-100 rounded-xl p-4 text-slate-600 text-sm border border-slate-200">
               주관식 답변 {totalAnswered}명 제출 완료
             </div>
           )}
 
           {/* 순위 미리보기 */}
-          <div className="mt-4 pt-4 border-t border-slate-700">
-            <p className="text-slate-400 text-sm font-semibold mb-2">현재 순위 TOP 5</p>
+          <div className="mt-4 pt-4 border-t border-slate-200">
+            <p className="text-slate-600 text-sm font-semibold mb-2">현재 순위 TOP 5</p>
             <div className="space-y-1">
               {[...players].sort((a, b) => b.score - a.score).slice(0, 5).map((p, i) => (
                 <div key={p.id} className="flex items-center justify-between text-sm">
-                  <span className="text-slate-300">
-                    <span className="text-amber-400 font-bold w-5 inline-block">{i + 1}.</span>
+                  <span className="text-slate-700">
+                    <span className="text-amber-600 font-bold w-5 inline-block">{i + 1}.</span>
                     {p.nickname}
                   </span>
-                  <span className="text-white font-bold">{p.score.toLocaleString()}점</span>
+                  <span className="text-slate-900 font-bold">{p.score.toLocaleString()}점</span>
                 </div>
               ))}
             </div>

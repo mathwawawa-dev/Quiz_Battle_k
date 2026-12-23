@@ -531,14 +531,14 @@ export default function PlayerGoldQuestPage() {
 
   if (!session || questions.length === 0 || !currentQuestion) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
-        <p className="text-slate-400">골드 퀘스트 로딩 중...</p>
+      <div className="min-h-screen bg-white flex items-center justify-center text-slate-900">
+        <p className="text-slate-500">골드 퀘스트 로딩 중...</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col text-white select-none relative overflow-x-hidden">
+    <div className="min-h-screen bg-white flex flex-col text-slate-900 select-none relative overflow-x-hidden">
       {/* 코인 파티클 샤워 애니메이션 */}
       {showShower && (
         <CoinShower
@@ -555,16 +555,16 @@ export default function PlayerGoldQuestPage() {
       )}
 
       {/* 상단 골드 및 내 정보 헤더 */}
-      <header className="bg-slate-900 border-b border-amber-500/30 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+      <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-2">
           {/* <Trophy className="w-5 h-5 text-amber-400" /> */}
-          <span className="font-bold text-sm text-slate-200">{activeNickname}</span>
+          <span className="font-bold text-sm text-slate-900">{activeNickname}</span>
         </div>
 
         {/* 내 골드 크게 표시 (AnimatedCounter 적용) */}
-        <div className="flex items-center gap-1.5 bg-amber-400/20 border border-amber-400/50 px-3.5 py-1.5 rounded-xl shadow-inner">
-          <Coins className="w-4 h-4 text-amber-300" />
-          <span className="text-lg font-black text-amber-300 font-mono tracking-tight flex items-baseline gap-1">
+        <div className="flex items-center gap-1.5 bg-amber-100 border border-amber-400 px-3.5 py-1.5 rounded-xl shadow-inner">
+          <Coins className="w-4 h-4 text-amber-600" />
+          <span className="text-lg font-black text-amber-700 font-mono tracking-tight flex items-baseline gap-1">
             <AnimatedCounter value={myGold} />
             <span className="text-xs">G</span>
           </span>
@@ -575,20 +575,20 @@ export default function PlayerGoldQuestPage() {
           <button
             type="button"
             onClick={handleToggleMute}
-            className="p-1.5 rounded-lg bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:text-black transition-colors cursor-pointer"
             title={soundMuted ? '음소거 해제' : '음소거'}
           >
             {soundMuted ? (
-              <VolumeX className="w-4 h-4 text-red-400" />
+              <VolumeX className="w-4 h-4 text-red-500" />
             ) : (
-              <Volume2 className="w-4 h-4 text-green-400" />
+              <Volume2 className="w-4 h-4 text-green-600" />
             )}
           </button>
 
           {/* 남은 시간 타이머 */}
-          <div className="flex items-center gap-1 bg-slate-800 border border-slate-700/80 px-2.5 py-1 rounded-lg text-xs">
-            <Clock className={`w-3.5 h-3.5 ${timeLeft <= 30 ? 'text-red-400 animate-spin' : 'text-amber-400'}`} />
-            <span className={`font-mono font-bold ${timeLeft <= 30 ? 'text-red-400' : 'text-white'}`}>
+          <div className="flex items-center gap-1 bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg text-xs">
+            <Clock className={`w-3.5 h-3.5 ${timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
+            <span className={`font-mono font-bold ${timeLeft <= 30 ? 'text-red-500' : 'text-slate-900'}`}>
               {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
             </span>
           </div>

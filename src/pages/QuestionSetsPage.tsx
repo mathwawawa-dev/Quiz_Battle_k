@@ -148,12 +148,12 @@ export default function QuestionSetsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-white">
       {/* 상단 헤더 */}
-      <header className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+      <header className="border-b border-slate-200 bg-white px-6 py-4 flex items-center justify-between">
         <button onClick={() => navigate('/')} className="flex items-center gap-2 cursor-pointer">
           {/* <Trophy className="w-6 h-6 text-amber-400" /> */}
-          <span className="text-lg font-black text-amber-400">Quiz Battle K</span>
+          <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
         </button>
         <Button onClick={() => setCreating(true)}>
           <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 새 문제 세트</span>
@@ -161,20 +161,20 @@ export default function QuestionSetsPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-6 py-8">
-        <h1 className="text-2xl font-black text-white mb-6">내 문제 세트</h1>
+        <h1 className="text-2xl font-black text-slate-900 mb-6">내 문제 세트</h1>
 
         {loading && (
-          <div className="text-slate-400 text-center py-16">불러오는 중...</div>
+          <div className="text-slate-500 text-center py-16">불러오는 중...</div>
         )}
         {error && (
-          <div className="text-red-400 text-center py-8 bg-red-400/10 rounded-xl border border-red-400/30">
+          <div className="text-red-600 text-center py-8 bg-red-50 rounded-xl border border-red-200">
             불러오기 실패: {error}
           </div>
         )}
 
         {!loading && !error && sets.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-slate-400 text-lg mb-4">아직 만든 문제 세트가 없습니다.</p>
+            <p className="text-slate-500 text-lg mb-4">아직 만든 문제 세트가 없습니다.</p>
             <Button onClick={() => setCreating(true)}>
               <span className="flex items-center gap-1.5"><Plus className="w-4 h-4" /> 첫 문제 세트 만들기</span>
             </Button>

@@ -140,31 +140,31 @@ export default function EditorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-white">
       {/* 헤더 */}
-      <header className="border-b border-slate-800 px-6 py-4">
+      <header className="border-b border-slate-200 bg-white px-6 py-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={handleBack}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-600 hover:text-black hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
               <div className="flex items-center gap-2">
                 {/* <Trophy className="w-4 h-4 text-amber-400" /> */}
-                <span className="text-xs text-amber-400 font-semibold">Quiz Battle K</span>
+                <span className="text-xs font-['Archivo_Black',sans-serif] font-normal text-black">Quiz Battle K</span>
               </div>
-              <h1 className="text-lg font-black text-white leading-tight">
+              <h1 className="text-lg font-black text-slate-900 leading-tight">
                 {setTitle || '문제 편집기'}
               </h1>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
-            <span className="text-slate-400 text-sm">{questions.length}문제</span>
+            <span className="text-slate-600 text-sm">{questions.length}문제</span>
             {isDirty && (
-              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                 미저장
               </span>
             )}

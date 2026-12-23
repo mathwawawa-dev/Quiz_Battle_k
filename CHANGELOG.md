@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.17_20261223_1122_전체화면화이트배경및타이틀통일 | 전 페이지(`PlayerJoin`, `QuestionSets`, `Editor`, `HostLobby`, `HostGame`, `HostGoldQuest`, `PlayerGame`, `PlayerGoldQuest`, `Result`)의 남색 배경을 `bg-white`로 전환하고 헤더·텍스트 대비 보정, 모든 `Quiz Battle K` 타이틀을 검정 `Archivo Black` 폰트로 통일 |
 | v1.11.16_20261223_1120_게임참여버튼테두리섀도우 | 첫 화면 `게임 참여` 버튼에 `시스템 건의` 버튼과 동일한 검정 테두리·하드 섀도우·호버/클릭 눌림 효과 적용 |
 | v1.11.15_20261223_1119_타이틀ArchivoBlack폰트적용 | Google Fonts `Archivo Black`(OFL 1.1, 상업적 무료) 로드 및 첫 화면 `Quiz Battle K` 타이틀 적용 |
 | v1.11.14_20261223_1116_타이틀검정색상변경 | 첫 화면 `Quiz Battle K` 타이틀 폰트 색상을 검정(`text-black`)으로 변경 |

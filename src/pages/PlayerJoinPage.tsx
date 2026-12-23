@@ -228,12 +228,12 @@ export default function PlayerJoinPage() {
 
   // ── 렌더 ─────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-sm">
         {/* 로고 */}
         <div className="flex items-center justify-center gap-2 mb-10">
           {/* <Trophy className="w-8 h-8 text-amber-400" /> */}
-          <span className="text-2xl font-black text-amber-400">Quiz Battle K</span>
+          <span className="text-3xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
         </div>
 
         {/* ── PIN 입력 단계 ── */}
@@ -241,13 +241,13 @@ export default function PlayerJoinPage() {
           <div className="space-y-5">
             {/* 저장된 세션 바로가기 배너 */}
             {savedSession && (
-              <div className="bg-amber-500/10 border border-amber-400/40 rounded-2xl p-4 text-center space-y-3 mb-2 animate-[fadeIn_0.3s_ease]">
-                <div className="flex items-center justify-center gap-1.5 text-amber-400 text-sm font-bold">
+              <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-center space-y-3 mb-2 animate-[fadeIn_0.3s_ease]">
+                <div className="flex items-center justify-center gap-1.5 text-amber-600 text-sm font-bold">
                   <RotateCcw className="w-4 h-4" />
                   <span>진행 중인 게임 복구 가능</span>
                 </div>
-                <p className="text-white text-sm">
-                  <span className="font-bold text-amber-300">"{savedSession.nickname}"</span> 님으로 참여 중이던 세션이 있습니다.
+                <p className="text-slate-800 text-sm">
+                  <span className="font-bold text-amber-700">"{savedSession.nickname}"</span> 님으로 참여 중이던 세션이 있습니다.
                 </p>
                 <div className="flex flex-col gap-2 pt-1">
                   <Button
@@ -261,7 +261,7 @@ export default function PlayerJoinPage() {
                   <button
                     type="button"
                     onClick={handleDiscardSavedSession}
-                    className="text-xs text-slate-400 hover:text-slate-200 underline cursor-pointer"
+                    className="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer"
                   >
                     새로운 게임 참여하기
                   </button>
@@ -269,7 +269,7 @@ export default function PlayerJoinPage() {
               </div>
             )}
 
-            <h1 className="text-center text-white text-xl font-bold">게임 코드 입력</h1>
+            <h1 className="text-center text-slate-900 text-xl font-bold">게임 코드 입력</h1>
             <div className="space-y-2">
               {/* <label className="text-sm font-semibold text-slate-300">게임 코드 (6자리)</label> */}
               <input
@@ -301,10 +301,10 @@ export default function PlayerJoinPage() {
         {/* ── 닉네임 입력 단계 ── */}
         {step === 'nickname' && (
           <div className="space-y-5">
-            <h1 className="text-center text-white text-xl font-bold">닉네임 입력</h1>
+            <h1 className="text-center text-slate-900 text-xl font-bold">닉네임 입력</h1>
 
             {sessionStatus === 'in_progress' && (
-              <div className="bg-amber-500/10 border border-amber-400/40 rounded-xl p-3 text-xs text-amber-300 leading-relaxed">
+              <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-800 leading-relaxed">
                 ⚡ 게임이 이미 진행 중입니다. 참여했던 본인의 닉네임을 입력하시면 기존 점수를 유지한 채 즉시 게임에 재접속합니다.
               </div>
             )}

@@ -87,8 +87,8 @@ export default function ResultPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <p className="text-slate-400">결과를 불러오는 중...</p>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <p className="text-slate-500">결과를 불러오는 중...</p>
       </div>
     )
   }
@@ -97,12 +97,12 @@ export default function ResultPage() {
   const myRank     = players.findIndex(p => p.nickname === myNickname) + 1
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
       <header className="bg-gradient-to-r from-amber-600 to-amber-400 px-6 py-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
           {/* <Trophy className="w-8 h-8 text-white" /> */}
-          <span className="text-2xl font-black text-white">Quiz Battle K</span>
+          <span className="text-2xl font-['Archivo_Black',sans-serif] font-normal text-black">Quiz Battle K</span>
         </div>
         <h1 className="text-white text-3xl font-black">게임 종료!</h1>
         {questionSet && (
@@ -126,8 +126,8 @@ export default function ResultPage() {
 
       {/* 리더보드 */}
       <main className="flex-1 max-w-xl mx-auto w-full px-4 py-6 space-y-3">
-        <h2 className="text-white font-bold text-lg flex items-center gap-2">
-          <Medal className="w-5 h-5 text-amber-400" />
+        <h2 className="text-slate-900 font-bold text-lg flex items-center gap-2">
+          <Medal className="w-5 h-5 text-amber-500" />
           {gameMode === 'gold_quest' ? '최종 골드 순위' : '최종 순위'}
         </h2>
 
@@ -139,38 +139,38 @@ export default function ResultPage() {
                 key={player.id}
                 className={`flex items-center gap-4 rounded-2xl px-5 py-3 border transition-colors ${
                   i === 0
-                    ? 'bg-amber-500/20 border-amber-500/40'
+                    ? 'bg-amber-50 border-amber-300'
                     : i === 1
-                    ? 'bg-slate-400/10 border-slate-500/40'
+                    ? 'bg-slate-100 border-slate-300'
                     : i === 2
-                    ? 'bg-orange-800/20 border-orange-700/40'
+                    ? 'bg-orange-50 border-orange-300'
                     : isMine
-                    ? 'bg-blue-500/10 border-blue-500/30'
-                    : 'bg-slate-800 border-slate-700'
+                    ? 'bg-blue-50 border-blue-300'
+                    : 'bg-white border-slate-200'
                 }`}
               >
                 {/* 순위 */}
                 <span className="text-2xl w-8 text-center shrink-0">
-                  {i < 3 ? MEDAL_ICONS[i] : <span className="text-slate-400 font-bold text-lg">{i + 1}</span>}
+                  {i < 3 ? MEDAL_ICONS[i] : <span className="text-slate-500 font-bold text-lg">{i + 1}</span>}
                 </span>
 
                 {/* 닉네임 */}
-                <span className={`flex-1 font-bold truncate ${isMine ? 'text-blue-300' : 'text-white'}`}>
+                <span className={`flex-1 font-bold truncate ${isMine ? 'text-blue-700' : 'text-slate-900'}`}>
                   {player.nickname}
-                  {isMine && <span className="ml-1 text-xs text-blue-400">(나)</span>}
+                  {isMine && <span className="ml-1 text-xs text-blue-600">(나)</span>}
                 </span>
 
                 {/* 점수/골드 */}
                 <div className="text-right shrink-0">
                   {gameMode === 'gold_quest' ? (
                     <>
-                      <p className="text-amber-300 font-black text-lg font-mono">{player.gold.toLocaleString()} G</p>
-                      <p className="text-slate-400 text-xs">{player.score.toLocaleString()}점</p>
+                      <p className="text-amber-600 font-black text-lg font-mono">{player.gold.toLocaleString()} G</p>
+                      <p className="text-slate-500 text-xs">{player.score.toLocaleString()}점</p>
                     </>
                   ) : (
                     <>
-                      <p className="text-white font-black">{player.score.toLocaleString()}점</p>
-                      <p className="text-amber-400 text-xs">골드 {player.gold.toLocaleString()}</p>
+                      <p className="text-slate-900 font-black">{player.score.toLocaleString()}점</p>
+                      <p className="text-amber-600 text-xs">골드 {player.gold.toLocaleString()}</p>
                     </>
                   )}
                 </div>

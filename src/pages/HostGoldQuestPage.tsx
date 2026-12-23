@@ -63,36 +63,36 @@ export default function HostGoldQuestPage() {
 
   if (!session) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <p className="text-slate-400">골드 퀘스트 로딩 중...</p>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <p className="text-slate-500">골드 퀘스트 로딩 중...</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col text-white">
+    <div className="min-h-screen bg-white flex flex-col text-slate-900">
       {/* 상단 컨트롤 헤더 */}
-      <header className="border-b border-amber-500/20 bg-slate-900/80 backdrop-blur px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur px-6 py-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
             {/* <Trophy className="w-6 h-6" /> */}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-black text-amber-400 tracking-tight">골드 퀘스트 LIVE</h1>
+              <h1 className="text-xl font-black text-black tracking-tight">골드 퀘스트 LIVE</h1>
               <span className="bg-amber-400 text-slate-950 font-black text-xs px-2 py-0.5 rounded-full">
                 {players.length}명 참여 중
               </span>
             </div>
-            <p className="text-xs text-slate-400">총 누적 골드: <span className="text-amber-300 font-bold">{totalGoldInPlay.toLocaleString()} G</span></p>
+            <p className="text-xs text-slate-500">총 누적 골드: <span className="text-amber-600 font-bold">{totalGoldInPlay.toLocaleString()} G</span></p>
           </div>
         </div>
 
         {/* 타이머 & 종료 버튼 */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl">
-            <Clock className={`w-5 h-5 ${timeLeft <= 30 ? 'text-red-400 animate-spin' : 'text-amber-400'}`} />
-            <span className={`text-2xl font-black font-mono ${timeLeft <= 30 ? 'text-red-400 animate-pulse' : 'text-white'}`}>
+          <div className="flex items-center gap-2 bg-slate-100 border border-slate-300 px-4 py-2 rounded-xl">
+            <Clock className={`w-5 h-5 ${timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
+            <span className={`text-2xl font-black font-mono ${timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
               {formatTime(timeLeft)}
             </span>
           </div>

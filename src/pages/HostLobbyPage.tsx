@@ -92,19 +92,19 @@ export default function HostLobbyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
-      <header className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+      <header className="border-b border-slate-200 bg-white px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             {/* <Trophy className="w-6 h-6 text-amber-400" /> */}
-            <span className="text-lg font-black text-amber-400">Quiz Battle K</span>
+            <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
           </div>
           {session && (
             <span className={`text-xs px-2.5 py-1 rounded-full font-bold flex items-center gap-1 ${
               isGoldQuest
-                ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                : 'bg-slate-700/60 text-slate-300 border border-slate-600/40'
+                ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                : 'bg-slate-100 text-slate-700 border border-slate-300'
             }`}>
               {isGoldQuest ? (
                 <>
@@ -150,8 +150,8 @@ export default function HostLobbyPage() {
         {/* 참가자 목록 */}
         <div className="w-full max-w-2xl">
           <div className="flex items-center gap-2 mb-3">
-            <Users className="w-5 h-5 text-slate-400" />
-            <h2 className="text-white font-bold">참가자 ({players.length}명)</h2>
+            <Users className="w-5 h-5 text-slate-500" />
+            <h2 className="text-slate-900 font-bold">참가자 ({players.length}명)</h2>
             {players.length === 0 ? (
               <span className="text-slate-500 text-sm ml-1">— 학생들이 참여하기를 기다리는 중...</span>
             ) : (
