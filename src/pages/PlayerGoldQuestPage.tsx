@@ -665,7 +665,7 @@ export default function PlayerGoldQuestPage() {
             />
           )}
 
-          <div className="bg-white rounded-xl p-5 border-[1.7px] border-black">
+          <div className="bg-white rounded-xl p-5 border-[2.2px] border-black">
             <p className="text-black text-lg leading-relaxed text-center font-medium">
               <MathText text={currentQuestion.content} />
             </p>
@@ -726,7 +726,7 @@ export default function PlayerGoldQuestPage() {
                       key={choice.id}
                       onClick={() => handleOrderingClick(choice.id)}
                       disabled={submitted}
-                      className={`w-full border-[1.7px] rounded-xl p-4 flex items-center gap-3 transition-all cursor-pointer disabled:cursor-not-allowed shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${itemClass}`}
+                      className={`w-full border-[1.7px] rounded-xl p-4 flex items-center gap-3 transition-all cursor-pointer disabled:cursor-not-allowed shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none ${itemClass}`}
                     >
                       <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${isSelected ? 'bg-amber-400 text-black' : 'bg-slate-200 text-slate-700'}`}>
                         {isSelected ? rank : '?'}
@@ -788,7 +788,7 @@ export default function PlayerGoldQuestPage() {
                     key={choice.id}
                     onClick={handleClick}
                     disabled={submitted}
-                    className={`${colorClass} border-[1.7px] text-black font-semibold py-4 px-5 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none`}
+                    className={`${colorClass} border-[1.7px] text-black font-semibold py-4 px-5 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none`}
                   >
                     {currentQuestion.type === 'ox' ? (
                       <span className="text-3xl w-full text-center font-black">{OX_LABELS[i]}</span>
