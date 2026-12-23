@@ -199,7 +199,7 @@ export default function HostLobbyPage() {
               <label className="block text-sm font-bold text-black">닉네임</label>
               <input
                 type="text"
-                maxLength={12}
+                maxLength={8}
                 value={editNickname}
                 onChange={e => { setEditNickname(e.target.value); setManageError('') }}
                 onKeyDown={e => e.key === 'Enter' && handleRenamePlayer()}

@@ -322,7 +322,7 @@ export default function PlayerJoinPage() {
               {/* <label className="text-sm font-semibold text-slate-300">나의 닉네임</label> */}
               <input
                 type="text"
-                maxLength={12}
+                maxLength={8}
                 value={nickname}
                 onChange={e => { setNickname(e.target.value); setError('') }}
                 onKeyDown={e => e.key === 'Enter' && handleJoin()}
