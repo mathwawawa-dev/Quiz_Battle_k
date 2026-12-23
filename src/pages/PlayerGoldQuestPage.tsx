@@ -524,6 +524,38 @@ export default function PlayerGoldQuestPage() {
     setSelectedChoices(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
   }
 
+  // 숫자 키(상단 숫자 / 넘버패드 1~6)로 선지 응답
+  const numberKeyHandlerRef = useRef<(idx: number) => void>(() => {})
+  numberKeyHandlerRef.current = (idx: number) => {
+    if (phase !== 'question' || submitted || !currentQuestion) return
+    if (currentQuestion.type === 'short_answer') return
+    const choice = currentQuestion.choices[idx]
+    if (!choice) return
+    if (currentQuestion.type === 'multi_select') {
+      toggleChoice(choice.id)
+    } else if (currentQuestion.type === 'ordering') {
+      handleOrderingClick(choice.id)
+    } else {
+      handleSelectAndSubmit(choice.id)
+    }
+  }
+
+  useEffect(() => {
+    if (phase !== 'question' || submitted) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return
+      const target = e.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      const match = /^(?:Digit|Numpad)([1-6])$/.exec(e.code)
+      const digit = match ? Number(match[1]) : (/^[1-6]$/.test(e.key) ? Number(e.key) : 0)
+      if (digit < 1) return
+      e.preventDefault()
+      numberKeyHandlerRef.current(digit - 1)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [phase, submitted])
+
   if (!session || questions.length === 0 || !currentQuestion) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center text-slate-900">
