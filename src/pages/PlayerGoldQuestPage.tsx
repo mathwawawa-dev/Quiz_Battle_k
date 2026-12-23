@@ -23,14 +23,14 @@ import MathText from '../components/ui/MathText'
 import Button from '../components/ui/Button'
 import type { Question } from '../types'
 
-// 선택지 색상
+// 선택지 색상 (눈이 편안한 파스텔 톤)
 const CHOICE_COLORS = [
-  'bg-red-500 hover:bg-red-400',
-  'bg-blue-500 hover:bg-blue-400',
-  'bg-yellow-500 hover:bg-yellow-400',
-  'bg-green-500 hover:bg-green-400',
-  'bg-purple-500 hover:bg-purple-400',
-  'bg-pink-500 hover:bg-pink-400',
+  'bg-red-100 hover:bg-red-200 border-red-300',
+  'bg-blue-100 hover:bg-blue-200 border-blue-300',
+  'bg-amber-100 hover:bg-amber-200 border-amber-300',
+  'bg-green-100 hover:bg-green-200 border-green-300',
+  'bg-purple-100 hover:bg-purple-200 border-purple-300',
+  'bg-pink-100 hover:bg-pink-200 border-pink-300',
 ]
 const OX_LABELS = ['O', 'X']
 
@@ -597,17 +597,17 @@ export default function PlayerGoldQuestPage() {
 
       {/* ── 1. 문제 풀이 단계 ── */}
       {phase === 'question' && (
-        <main className="flex-1 flex flex-col p-4 gap-4 max-w-lg mx-auto w-full justify-center">
+        <main className="flex-1 flex flex-col p-4 pt-6 gap-4 max-w-lg mx-auto w-full justify-start">
           {currentQuestion.imageUrl && (
             <img
               src={currentQuestion.imageUrl}
               alt=""
-              className="w-full max-h-40 object-contain rounded-xl border border-slate-800"
+              className="w-full max-h-40 object-contain rounded-xl border border-slate-300 bg-white"
             />
           )}
 
-          <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-md">
-            <p className="text-white text-lg leading-relaxed text-center font-medium">
+          <div className="bg-white rounded-xl p-5 border-[1.7px] border-black shadow-[2px_2px_0_#000000]">
+            <p className="text-black text-lg leading-relaxed text-center font-medium">
               <MathText text={currentQuestion.content} />
             </p>
           </div>
@@ -622,13 +622,13 @@ export default function PlayerGoldQuestPage() {
                 onKeyDown={e => e.key === 'Enter' && !submitted && handleSubmitAnswer()}
                 disabled={submitted}
                 placeholder="정답 입력"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-center text-lg focus:outline-none focus:border-amber-400"
+                className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-3 text-black text-center text-lg placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
               />
               {!submitted && (
                 <button
                   onClick={handleSubmitAnswer}
                   disabled={!shortAnswer.trim()}
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer disabled:bg-slate-800 disabled:text-slate-500"
+                  className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
                 >
                   제출하기
                 </button>
@@ -637,8 +637,8 @@ export default function PlayerGoldQuestPage() {
           ) : currentQuestion.type === 'ordering' ? (
             /* 순서 배열 문제 */
             <div className="space-y-3">
-              <p className="text-xs text-slate-400 text-center">
-                선택지를 <span className="text-amber-400 font-bold">정답 순서대로</span> 클릭하세요
+              <p className="text-xs text-slate-600 text-center">
+                선택지를 <span className="text-amber-700 font-bold">정답 순서대로</span> 클릭하세요
               </p>
               <div className="space-y-2">
                 {currentQuestion.choices.map((choice) => {
@@ -646,18 +646,18 @@ export default function PlayerGoldQuestPage() {
                   const rank = orderIndex + 1
                   const isSelected = orderIndex !== -1
 
-                  let itemClass = 'border-slate-700 bg-slate-900 hover:border-amber-400'
+                  let itemClass = 'border-slate-300 bg-white hover:border-black'
                   if (submitted && isCorrect !== null) {
                     try {
                       const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
                       const correctPos = correctOrder.indexOf(choice.id)
                       const isCorrectPos = selectedChoices[correctPos] === choice.id
                       itemClass = isCorrectPos
-                        ? 'border-green-500 bg-green-500/10'
-                        : 'border-red-500/50 bg-red-500/10'
+                        ? 'border-green-600 bg-green-100'
+                        : 'border-red-400 bg-red-100'
                     } catch { /* no-op */ }
                   } else if (isSelected) {
-                    itemClass = 'border-amber-400 bg-amber-400/10'
+                    itemClass = 'border-black bg-amber-100'
                   }
 
                   return (
@@ -665,12 +665,12 @@ export default function PlayerGoldQuestPage() {
                       key={choice.id}
                       onClick={() => handleOrderingClick(choice.id)}
                       disabled={submitted}
-                      className={`w-full border-2 rounded-2xl p-4 flex items-center gap-3 transition-all cursor-pointer disabled:cursor-not-allowed ${itemClass}`}
+                      className={`w-full border-[1.7px] rounded-xl p-4 flex items-center gap-3 transition-all cursor-pointer disabled:cursor-not-allowed ${itemClass}`}
                     >
-                      <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shrink-0 ${isSelected ? 'bg-amber-400 text-slate-900' : 'bg-slate-700 text-slate-400'}`}>
+                      <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${isSelected ? 'bg-amber-400 text-black' : 'bg-slate-200 text-slate-700'}`}>
                         {isSelected ? rank : '?'}
                       </span>
-                      <span className="text-white font-medium leading-snug">
+                      <span className="text-black font-medium leading-snug">
                         <MathText text={choice.text} />
                       </span>
                     </button>
@@ -681,7 +681,7 @@ export default function PlayerGoldQuestPage() {
                 <button
                   onClick={handleSubmitAnswer}
                   disabled={selectedChoices.length !== currentQuestion.choices.length}
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer disabled:bg-slate-800 disabled:text-slate-500"
+                  className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
                 >
                   {selectedChoices.length === currentQuestion.choices.length
                     ? '순서 제출하기 ✓'
@@ -693,8 +693,8 @@ export default function PlayerGoldQuestPage() {
                 try {
                   const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
                   return (
-                    <div className="bg-slate-800 rounded-xl p-3 text-xs text-slate-300">
-                      <p className="font-bold text-amber-400 mb-1">정답 순서:</p>
+                    <div className="bg-slate-100 border border-slate-300 rounded-xl p-3 text-xs text-slate-700">
+                      <p className="font-bold text-amber-700 mb-1">정답 순서:</p>
                       <p>{correctOrder.map((id, i) => {
                         const c = currentQuestion.choices.find(ch => ch.id === id)
                         return `${i + 1}. ${c?.text ?? id}`
@@ -712,9 +712,9 @@ export default function PlayerGoldQuestPage() {
                 let colorClass = CHOICE_COLORS[i % CHOICE_COLORS.length]
 
                 if (submitted && isCorrect !== null) {
-                  colorClass = choice.isCorrect ? 'bg-green-500' : 'bg-slate-800 opacity-60'
+                  colorClass = choice.isCorrect ? 'bg-green-200 border-green-600' : 'bg-slate-100 border-slate-300 opacity-60'
                 } else if (isSelected) {
-                  colorClass += ' ring-4 ring-white'
+                  colorClass += ' ring-2 ring-black'
                 }
 
                 // 다지선다: 토글(체크박스 방식) / 나머지: 클릭 즉시 제출
@@ -727,13 +727,13 @@ export default function PlayerGoldQuestPage() {
                     key={choice.id}
                     onClick={handleClick}
                     disabled={submitted}
-                    className={`${colorClass} text-white font-bold py-4 px-5 rounded-2xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 shadow`}
+                    className={`${colorClass} border-[1.7px] text-black font-semibold py-4 px-5 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3`}
                   >
                     {currentQuestion.type === 'ox' ? (
                       <span className="text-3xl w-full text-center font-black">{OX_LABELS[i]}</span>
                     ) : (
                       <>
-                        <span className="bg-black/20 rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm">
+                        <span className="bg-black/10 rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold text-black">
                           {i + 1}
                         </span>
                         <span className="leading-snug"><MathText text={choice.text} /></span>
