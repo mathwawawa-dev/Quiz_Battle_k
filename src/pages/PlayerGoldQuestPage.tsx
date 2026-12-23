@@ -183,12 +183,17 @@ export default function PlayerGoldQuestPage() {
     }
   }, [activePlayerId, sessionId, navigate])
 
-  // 골드 변동 감지 (상대방의 훔치기/맞바꾸기 감지)
+  // 골드 변동 감지 (함정 손실 / 상대방의 훔치기·맞바꾸기 구분)
   useEffect(() => {
     if (prevGoldRef.current !== myGold) {
       const diff = myGold - prevGoldRef.current
       if (diff < 0) {
-        setToastMessage(`⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}G를 훔쳐갔습니다!`)
+        const isTrapLoss = phase === 'reward' && currentReward?.type === 'trap'
+        setToastMessage(
+          isTrapLoss
+            ? `⚠️ 함정으로 골드 ${Math.abs(diff).toLocaleString()}G를 잃었습니다!`
+            : `⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}G를 훔쳐갔습니다!`
+        )
         setTimeout(() => setToastMessage(null), 3500)
       } else if (diff > 0 && phase === 'question') {
         setToastMessage(`✨ 골드가 ${diff.toLocaleString()}G 변동되었습니다!`)
@@ -196,7 +201,7 @@ export default function PlayerGoldQuestPage() {
       }
       prevGoldRef.current = myGold
     }
-  }, [myGold, phase])
+  }, [myGold, phase, currentReward?.type])
 
   // 게임 종료 시 결과 페이지로
   useEffect(() => {
@@ -574,9 +579,9 @@ export default function PlayerGoldQuestPage() {
         />
       )}
 
-      {/* 상단 알림 토스트 (훔치기 알림) */}
+      {/* 상단 알림 토스트 (훔치기/함정 알림) */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-red-600/95 text-white font-bold px-5 py-3 rounded-2xl shadow-2xl border border-red-400 animate-bounce text-sm">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-red-600/95 text-white font-bold px-5 py-3 rounded-2xl shadow-lg border border-red-400 text-sm">
           {toastMessage}
         </div>
       )}
