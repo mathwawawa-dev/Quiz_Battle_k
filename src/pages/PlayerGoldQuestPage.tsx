@@ -777,11 +777,11 @@ export default function PlayerGoldQuestPage() {
       {phase === 'chest' && (
         <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease]">
           <div>
-            <span className="text-amber-400 text-sm font-black uppercase tracking-widest flex items-center justify-center gap-1">
+            <span className="text-amber-700 text-sm font-black uppercase tracking-widest flex items-center justify-center gap-1">
               <Sparkles className="w-4 h-4" /> 정답 보너스
             </span>
-            <h2 className="text-2xl font-black text-white mt-1">상자 하나를 선택하세요!</h2>
-            <p className="text-slate-400 text-xs mt-1">3개 중 최소 1개에는 이득이 숨겨져 있어요!</p>
+            <h2 className="text-2xl font-black text-black mt-1">상자 하나를 선택하세요!</h2>
+            <p className="text-slate-600 text-xs mt-1">3개 중 최소 1개에는 이득이 숨겨져 있어요!</p>
           </div>
 
           <div className="grid grid-cols-3 gap-4 w-full">
@@ -795,24 +795,24 @@ export default function PlayerGoldQuestPage() {
                   onClick={() => handleOpenChest(idx)}
                   disabled={openedChestIndex !== null || openingChestIdx !== null}
                   style={isShaking ? { animation: 'shake 0.35s ease' } : undefined}
-                  className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center gap-2 p-3 transition-all cursor-pointer ${
+                  className={`aspect-square rounded-xl border-[1.7px] flex flex-col items-center justify-center gap-2 p-3 transition-all cursor-pointer ${
                     isChosen
-                      ? 'bg-amber-500/30 border-amber-400 scale-105 shadow-xl shadow-amber-400/20 ring-4 ring-amber-400/40'
+                      ? 'bg-amber-200 border-black scale-105 shadow-[3px_3px_0_#000000] ring-2 ring-amber-400'
                       : openedChestIndex !== null || openingChestIdx !== null
-                      ? 'bg-slate-900 border-slate-800 opacity-40'
-                      : 'bg-gradient-to-b from-amber-500/20 to-slate-900 border-amber-400/60 hover:border-amber-400 hover:scale-105 active:scale-95'
+                      ? 'bg-slate-100 border-slate-300 opacity-45'
+                      : 'bg-amber-50 border-black shadow-[2px_2px_0_#000000] hover:bg-amber-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
                   }`}
                 >
                   <span className={`text-5xl transition-transform ${isChosen ? 'animate-bounce' : isShaking ? '' : 'hover:rotate-12'}`}>
                     {isChosen ? '📦' : '🎁'}
                   </span>
-                  <span className="text-xs font-black text-amber-300">상자 {idx + 1}</span>
+                  <span className="text-sm font-bold text-black">상자 {idx + 1}</span>
                 </button>
               )
             })}
           </div>
 
-          <p className="text-slate-500 text-xs">어떤 행운이 기다리고 있을까요?</p>
+          <p className="text-slate-600 text-xs">어떤 행운이 기다리고 있을까요?</p>
           {/* 흔들림 keyframe (인라인) */}
           <style>{`@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}`}</style>
         </main>
