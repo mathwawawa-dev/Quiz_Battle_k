@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Clock, Coins, Sparkles, Flame, Volume2, VolumeX } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Clock, Sparkles, Flame, Volume2, VolumeX } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { adjustPlayerGold, setPlayerGold } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
@@ -634,12 +634,11 @@ export default function PlayerGoldQuestPage() {
           <span className="font-bold text-sm text-slate-900">{activeNickname}</span>
         </div>
 
-        {/* 내 골드 크게 표시 (상단바 정중앙 고정, AnimatedCounter 적용) */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-amber-300 border-[1.7px] border-black px-3.5 py-1 rounded-lg shadow-[1.5px_1.5px_0_#000000]">
-          <Coins className="w-4 h-4 text-black" />
-          <span className="text-lg font-bold text-black tabular-nums tracking-tight flex items-baseline gap-0.5">
-            <AnimatedCounter value={myGold} />
-            <span className="text-xs font-bold">G</span>
+        {/* 내 골드 표시 (상단바 정중앙 고정, 섀도우 없는 플랫 라벨) */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#fef9c3] border-[1.5px] border-black px-3.5 py-1 rounded-lg whitespace-nowrap">
+          <span className="text-sm font-bold text-black">보유골드</span>
+          <span className="text-lg font-black text-black tabular-nums tracking-tight leading-none">
+            <AnimatedCounter value={myGold} />G
           </span>
         </div>
 

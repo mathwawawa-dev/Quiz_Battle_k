@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.63_20261223_1448_보유골드플랫배지변경 | `PlayerGoldQuestPage` 상단 골드 배지를 섀도우 없는 플랫 라벨(`bg-[#fef9c3] border-[1.5px] border-black`)로 변경, `Coins` 아이콘 제거 및 `보유골드 350G`(동일 크기 `G`) 표기로 수정 |
 | v1.11.62_20261223_1445_대상선택제한시간7초통일 | `PlayerGoldQuestPage` 타겟 선택 제한 시간(약탈 `5초`·맞바꾸기 `5초`·선물 `10초`)을 모두 `7초`로 통일 |
 | v1.11.61_20261223_1443_주관식입력포커스상시유지 | `PlayerGoldQuestPage` 주관식 문제(`short_answer`)에서 `onBlur`·`window focus`·`visibilitychange`·`requestAnimationFrame`으로 정답 입력창 포커스 상시 유지 |
 | v1.11.60_20261223_1428_문제테두리2.2px선지섀도우1.5px | `PlayerGoldQuestPage` 문제 박스 테두리 `1.7px`→`2.2px`, 선지 박스 섀도우 `2px`→`1.5px`(눌림 이동량도 `1.5px` 동기화) |
