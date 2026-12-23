@@ -387,29 +387,26 @@ export default function PlayerGoldQuestPage() {
     }
   }
 
-  // 상자 클릭 처리 (미리 생성된 보상 꺼내기)
+  // 상자 클릭 처리 (미리 생성된 보상 꺼내기 — 흔들림/열림 대기 없이 즉시 결과 화면으로 이동)
   const handleOpenChest = async (chestIdx: number) => {
     if (openedChestIndex !== null || preGenChests.length === 0) return
 
-    // 흔들림 애니메이션 → 350ms 후 오픈
-    setOpeningChestIdx(chestIdx)
     playChestOpenSound()
-
-    await new Promise<void>(resolve => setTimeout(resolve, 350))
-    setOpeningChestIdx(null)
     setOpenedChestIndex(chestIdx)
 
     const reward = preGenChests[chestIdx]
     setCurrentReward(reward)
 
-    // ── steal / swap: 타겟 선택 UI로 분기 ──────────────────────
+    // ── steal / swap: 타겟 선택 UI로 즉시 분기 ──────────────────────
     if (reward.type === 'steal' || reward.type === 'swap') {
       setPendingAction(reward.type)
-      setTimeout(() => { setPhase('target_select') }, 700)
+      setPhase('target_select')
       return
     }
 
-    // ── 나머지는 즉시 자동 처리 ─────────────────────────────────
+    // ── 나머지는 즉시 결과 화면으로 전환 후 골드 반영 ─────────────
+    setPhase('reward')
+
     let finalGold = myGold
 
     if (reward.type === 'small_gold' || reward.type === 'big_gold') {
@@ -446,8 +443,6 @@ export default function PlayerGoldQuestPage() {
       setShowerIntensity('normal')
       setShowShower(true)
     }
-
-    setTimeout(() => { setPhase('reward') }, 700)
   }
 
   // 맞바꾸기 타겟 선택 실행 (swap 전용)
