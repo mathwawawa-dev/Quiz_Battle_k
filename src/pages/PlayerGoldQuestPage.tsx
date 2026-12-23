@@ -802,7 +802,7 @@ export default function PlayerGoldQuestPage() {
 
                 if (submitted && isCorrect !== null) {
                   if (revealAnswer) {
-                    colorClass = choice.isCorrect ? 'bg-green-200 border-green-600' : 'bg-slate-100 border-slate-300 opacity-60'
+                    colorClass = choice.isCorrect ? 'bg-green-200 border-black' : 'bg-slate-100 border-slate-300 opacity-60'
                   } else {
                     colorClass = isSelected ? 'bg-red-100 border-black' : 'bg-slate-100 border-slate-300 opacity-60'
                   }
