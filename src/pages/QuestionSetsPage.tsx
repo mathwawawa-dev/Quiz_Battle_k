@@ -185,7 +185,7 @@ export default function QuestionSetsPage() {
           {sets.map(set => (
             <div
               key={set.id}
-              className="bg-white rounded-[10px] p-5 border-2 border-black shadow-[4px_4px_0_#000000] flex flex-col gap-3.5"
+              className="bg-white rounded-[10px] p-5 border-[1.5px] border-black shadow-[2px_2px_0_#000000] flex flex-col gap-3.5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2.5">
@@ -208,7 +208,7 @@ export default function QuestionSetsPage() {
                 <button
                   type="button"
                   onClick={() => handleOpenModeModal(set.id, set.title)}
-                  className="flex-1 h-[38px] bg-amber-400 hover:bg-amber-300 text-black border-2 border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  className="flex-1 h-[38px] bg-amber-400 hover:bg-amber-300 text-black border-[1.5px] border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   게임 시작
@@ -216,7 +216,7 @@ export default function QuestionSetsPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/editor/${set.id}`)}
-                  className="h-[38px] px-3 bg-white hover:bg-slate-100 text-black border-2 border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  className="h-[38px] px-3 bg-white hover:bg-slate-100 text-black border-[1.5px] border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   편집
@@ -224,7 +224,7 @@ export default function QuestionSetsPage() {
                 <button
                   type="button"
                   onClick={() => handleOpenEditModal(set)}
-                  className="h-[38px] w-[38px] bg-white hover:bg-slate-100 text-black border-2 border-black rounded-lg inline-flex items-center justify-center shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  className="h-[38px] w-[38px] bg-white hover:bg-slate-100 text-black border-[1.5px] border-black rounded-lg inline-flex items-center justify-center shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer"
                   title="세트 제목·설명 수정"
                 >
                   <Settings2 className="w-3.5 h-3.5" />
@@ -233,7 +233,7 @@ export default function QuestionSetsPage() {
                   type="button"
                   onClick={() => handleSaveSetToSheets(set)}
                   disabled={savingSetId === set.id}
-                  className="h-[38px] w-[38px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-2 border-black rounded-lg inline-flex items-center justify-center shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer disabled:opacity-50"
+                  className="h-[38px] w-[38px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-[1.5px] border-black rounded-lg inline-flex items-center justify-center shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer disabled:opacity-50"
                   title={savingSetId === set.id ? '시트 저장 중...' : (savedSetId === set.id ? '시트 저장 완료!' : 'Google Sheets에 백업/저장')}
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export default function QuestionSetsPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteTarget({ id: set.id, title: set.title })}
-                  className="h-[38px] w-[38px] bg-red-500 hover:bg-red-600 text-white border-2 border-black rounded-lg inline-flex items-center justify-center shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  className="h-[38px] w-[38px] bg-red-500 hover:bg-red-600 text-white border-[1.5px] border-black rounded-lg inline-flex items-center justify-center shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer"
                   title="문제 세트 삭제"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
