@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Copy, Check, Users, Zap, Coins, UserX } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Users, Zap, Coins, UserX } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { usePlayers } from '../hooks/usePlayers'
 import { useGameSession } from '../hooks/useGameSession'
 import { renamePlayer, kickPlayer } from '../lib/firebase'
@@ -127,24 +127,26 @@ export default function HostLobbyPage() {
         </Button>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center gap-8 p-6">
+      <main className="flex-1 flex flex-col items-center justify-start pt-10 gap-8 p-6">
         {/* PIN 안내 */}
         <div className="text-center">
-          <p className="text-slate-400 text-sm mb-1">학생들에게 아래 코드를 알려주세요</p>
           <p className="text-slate-500 text-xs mb-4">접속: 이 사이트 주소 → "게임 참여"</p>
-          {/* PIN 크게 표시 */}
-          <div className="flex items-center gap-3 justify-center">
-            <div className="bg-white border-2 border-black shadow-[3px_3px_0_#000000] rounded-xl px-10 py-6">
-              <p className="text-6xl font-black text-black tracking-[0.3em]">{pin}</p>
-            </div>
-            <button
-              onClick={handleCopyPin}
-              className="p-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 hover:text-black transition-colors cursor-pointer"
-              title="복사"
-            >
-              {copied ? <Check className="w-5 h-5 text-green-600" /> : <Copy className="w-5 h-5" />}
-            </button>
-          </div>
+          {/* PIN 크게 표시 — 박스 클릭 시 자동 복사 */}
+          <button
+            type="button"
+            onClick={handleCopyPin}
+            title="클릭하여 참여코드 복사"
+            className="relative bg-white hover:bg-amber-50 border-2 border-black shadow-[4px_4px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000000] rounded-2xl px-12 sm:px-16 py-7 sm:py-8 transition-all cursor-pointer"
+          >
+            <p className="text-7xl sm:text-8xl font-black text-black tracking-[0.28em] pl-[0.28em] tabular-nums">
+              {pin}
+            </p>
+            {copied && (
+              <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-black text-white text-xs font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
+                복사됨!
+              </span>
+            )}
+          </button>
         </div>
 
         {/* 참가자 목록 */}
