@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Zap, BookOpen, Lock, MessageCircle } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { BookOpen, Lock, MessageCircle } from 'lucide-react' // Trophy·Zap 아이콘 임시 숨김
 import { useNavigate } from 'react-router-dom'
 import { verifyTeacherPin } from '../lib/gas'
 import { isTeacherUnlocked, setTeacherUnlocked } from '../utils/teacherAuth'
@@ -94,10 +94,9 @@ export default function HomePage() {
           </button>
         )}
         <button
-          className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg px-8 py-4 rounded-2xl transition-colors cursor-pointer"
+          className="btn-shimmer-amber flex items-center justify-center text-slate-900 font-extrabold text-lg px-10 py-4 rounded-2xl cursor-pointer"
           onClick={() => navigate('/play')}
         >
-          <Zap className="w-5 h-5" />
           게임 참여
         </button>
       </div>
@@ -116,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.11.3_20261223_0440_개발자도구차단추가
+        v1.11.4_20261223_1021_게임참여버튼쉬머적용
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
