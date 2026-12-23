@@ -789,10 +789,16 @@ export default function PlayerGoldQuestPage() {
             <div className={`grid gap-3 ${currentQuestion.type === 'ox' ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {currentQuestion.choices.map((choice, i) => {
                 const isSelected = selectedChoices.includes(choice.id)
+                const isMultiActive = !submitted && isSelected && currentQuestion.type === 'multi_select'
                 let colorClass = CHOICE_COLORS[i % CHOICE_COLORS.length]
+                let shadowClass = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
 
                 if (submitted && isCorrect !== null) {
                   colorClass = choice.isCorrect ? 'bg-green-200 border-green-600' : 'bg-slate-100 border-slate-300 opacity-60'
+                  shadowClass = ''
+                } else if (isMultiActive) {
+                  colorClass = 'bg-amber-300 border-black'
+                  shadowClass = 'shadow-none translate-x-[1.5px] translate-y-[1.5px]'
                 } else if (isSelected) {
                   colorClass += ' ring-2 ring-black'
                 }
@@ -807,16 +813,21 @@ export default function PlayerGoldQuestPage() {
                     key={choice.id}
                     onClick={handleClick}
                     disabled={submitted}
-                    className={`${colorClass} border-[1.7px] text-black font-semibold py-4 px-5 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none`}
+                    className={`${colorClass} ${isMultiActive ? 'border-[2.2px]' : 'border-[1.7px]'} text-black font-semibold py-4 px-5 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 ${shadowClass}`}
                   >
                     {currentQuestion.type === 'ox' ? (
                       <span className="text-3xl w-full text-center font-black">{OX_LABELS[i]}</span>
                     ) : (
                       <>
-                        <span className="bg-black/10 rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold text-black">
-                          {i + 1}
+                        <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${isMultiActive ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
+                          {isMultiActive ? '✓' : i + 1}
                         </span>
                         <span className="leading-snug"><MathText text={choice.text} /></span>
+                        {isMultiActive && (
+                          <span className="ml-auto shrink-0 bg-black text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+                            선택됨
+                          </span>
+                        )}
                       </>
                     )}
                   </button>
