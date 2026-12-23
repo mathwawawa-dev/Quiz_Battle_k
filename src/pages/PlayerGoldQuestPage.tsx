@@ -807,18 +807,20 @@ export default function PlayerGoldQuestPage() {
             </button>
           )}
 
-          {/* 정답/오답 결과 배너 */}
+          {/* 정답/오답 결과 텍스트 (박스 투명) */}
           {submitted && isCorrect === true && (
-            <div className="bg-green-100 border-[1.7px] border-black rounded-xl p-4 text-center">
-              <p className="text-black font-bold text-xl">
-                정답입니다! 보물상자를 엽니다!
+            <div className="p-4 text-center">
+              <p className="text-blue-600 font-black text-2xl">
+                정답!
               </p>
             </div>
           )}
 
           {submitted && isCorrect === false && (
-            <div className="bg-red-500/20 border border-red-500/50 rounded-2xl p-4 text-center">
-              <p className="text-red-400 font-bold text-base">오답입니다! 다음 문제로 넘어갑니다...</p>
+            <div className="p-4 text-center">
+              <p className="text-red-600 font-black text-2xl">
+                오답!
+              </p>
             </div>
           )}
         </main>
