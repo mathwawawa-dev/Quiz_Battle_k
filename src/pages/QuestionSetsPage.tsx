@@ -189,7 +189,7 @@ export default function QuestionSetsPage() {
             >
               <div className="flex items-center justify-between gap-2 mb-1">
                 <h2 className="text-lg font-bold text-black truncate">{set.title}</h2>
-                <span className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                <span className="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-900 text-white">
                   {set.questionCount ?? 0}문항
                 </span>
               </div>
@@ -203,7 +203,7 @@ export default function QuestionSetsPage() {
                 <Button
                   size="sm"
                   onClick={() => handleOpenModeModal(set.id, set.title)}
-                  className="w-full flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400"
+                  className="w-full h-9 flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400"
                 >
                   <Play className="w-3.5 h-3.5" />
                   게임 시작
@@ -213,7 +213,7 @@ export default function QuestionSetsPage() {
                     size="sm"
                     variant="secondary"
                     onClick={() => navigate(`/editor/${set.id}`)}
-                    className="flex-1 flex items-center justify-center gap-1.5"
+                    className="flex-1 h-9 flex items-center justify-center gap-1.5"
                   >
                     <Pencil className="w-3.5 h-3.5" /> 편집
                   </Button>
@@ -221,7 +221,7 @@ export default function QuestionSetsPage() {
                     size="sm"
                     variant="secondary"
                     onClick={() => handleOpenEditModal(set)}
-                    className="px-2.5"
+                    className="h-9 px-2.5 flex items-center justify-center"
                     title="세트 제목·설명 수정"
                   >
                     <Settings2 className="w-3.5 h-3.5" />
@@ -231,7 +231,7 @@ export default function QuestionSetsPage() {
                     variant="secondary"
                     onClick={() => handleSaveSetToSheets(set)}
                     disabled={savingSetId === set.id}
-                    className="px-2.5"
+                    className="h-9 px-2.5 flex items-center justify-center"
                     title="Google Sheets에 백업/저장"
                   >
                     <span className="flex items-center gap-1 text-xs text-emerald-700">
@@ -243,7 +243,7 @@ export default function QuestionSetsPage() {
                     size="sm"
                     variant="danger"
                     onClick={() => setDeleteTarget({ id: set.id, title: set.title })}
-                    className="px-3"
+                    className="h-9 px-3 flex items-center justify-center"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
