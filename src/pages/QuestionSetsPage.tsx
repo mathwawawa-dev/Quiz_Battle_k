@@ -188,15 +188,17 @@ export default function QuestionSetsPage() {
               className="bg-white rounded-[10px] p-5 border-2 border-black shadow-[4px_4px_0_#000000] flex flex-col gap-3.5"
             >
               <div>
-                <div className="flex items-start justify-between gap-2.5">
-                  <h2 className="text-lg font-extrabold text-black leading-snug line-clamp-2">{set.title}</h2>
-                  <span className="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-md bg-black text-white whitespace-nowrap">
+                <div className="flex items-center justify-between gap-2.5">
+                  <h2 className="min-w-0 flex-1 text-lg font-medium text-black truncate">
+                    {set.title}
+                  </h2>
+                  <span className="shrink-0 text-xs font-medium px-2.5 py-1 rounded-md bg-black text-white whitespace-nowrap">
                     {set.questionCount ?? 0}문항
                   </span>
                 </div>
-                {set.description && (
-                  <p className="text-slate-600 text-sm mt-1 line-clamp-2">{set.description}</p>
-                )}
+                <p className="text-slate-600 text-sm mt-1 h-5 truncate">
+                  {set.description || '\u00A0'}
+                </p>
               </div>
               <p className="text-slate-500 text-xs">
                 수정: {new Date(set.updatedAt).toLocaleDateString('ko-KR')}
@@ -206,7 +208,7 @@ export default function QuestionSetsPage() {
                 <button
                   type="button"
                   onClick={() => handleOpenModeModal(set.id, set.title)}
-                  className="flex-1 h-[38px] bg-amber-400 hover:bg-amber-300 text-black border-2 border-black rounded-lg text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  className="flex-1 h-[38px] bg-amber-400 hover:bg-amber-300 text-black border-2 border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   게임 시작
@@ -214,7 +216,7 @@ export default function QuestionSetsPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/editor/${set.id}`)}
-                  className="h-[38px] px-3 bg-white hover:bg-slate-100 text-black border-2 border-black rounded-lg text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+                  className="h-[38px] px-3 bg-white hover:bg-slate-100 text-black border-2 border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   편집
