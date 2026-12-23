@@ -120,7 +120,7 @@ export default function PlayerGoldQuestPage() {
   const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
-  const [targetSelectCountdown, setTargetSelectCountdown] = useState(5)
+  const [targetSelectCountdown, setTargetSelectCountdown] = useState(7)
 
   // 사운드 & 파티클 상태
   const [soundMuted, setSoundMuted] = useState(isSoundMuted())
@@ -272,10 +272,10 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, nextQuestion])
 
-  // target_select 진입 시 카운트다운(선물 10초, 약탈/맞바꾸기 5초) → 시간 초과 시 자동 다음 문제
+  // target_select 진입 시 7초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
   useEffect(() => {
     if (phase !== 'target_select') return
-    const seconds = pendingAction === 'gift' ? 10 : 5
+    const seconds = 7
     setTargetSelectCountdown(seconds)
     const interval = setInterval(() => {
       setTargetSelectCountdown(prev => {
@@ -294,7 +294,7 @@ export default function PlayerGoldQuestPage() {
       clearInterval(interval)
       clearTimeout(timeout)
     }
-  }, [phase, pendingAction, nextQuestion])
+  }, [phase, nextQuestion])
 
   // 순서 배열 문제: 클릭 순서대로 selectedChoices에 추가/제거
   const handleOrderingClick = (id: string) => {
