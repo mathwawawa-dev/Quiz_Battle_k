@@ -16,3 +16,41 @@
 .katex-display {
   @apply my-2 overflow-x-auto;
 }
+
+/* 게임 참여 버튼 부드러운 빛 스윕(Shimmer) */
+@keyframes softShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.btn-shimmer-soft {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer-soft::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: softShimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-shimmer-soft::after {
+    animation: none;
+    display: none;
+  }
+}

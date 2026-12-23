@@ -94,7 +94,7 @@ export default function HomePage() {
           </button>
         )}
         <button
-          className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-10 py-4 rounded-2xl text-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
+          className="btn-shimmer-soft bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-10 py-4 rounded-2xl text-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
           onClick={() => navigate('/play')}
         >
           게임 참여
@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.17_20261223_1122_전체화면화이트배경및타이틀통일
+        v1.11.18_20261223_1124_게임참여버튼부드러운쉬머
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
