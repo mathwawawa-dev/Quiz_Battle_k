@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.19_20261223_1125_게임코드입력창화이트스타일 | `PlayerJoinPage` 게임 코드(PIN) 입력창을 흰색 배경(`bg-white`)·검정 테두리(`border-2 border-black`)·검정 텍스트(`text-black`)로 변경 |
 | v1.11.18_20261223_1124_게임참여버튼부드러운쉬머 | `src/index.css`에 눈이 편안한 은은한 쉬머(`.btn-shimmer-soft`, 3.2초 주기·투명도 35%) 추가 및 `게임 참여` 버튼에 적용 (`prefers-reduced-motion` 대응) |
 | v1.11.17_20261223_1122_전체화면화이트배경및타이틀통일 | 전 페이지(`PlayerJoin`, `QuestionSets`, `Editor`, `HostLobby`, `HostGame`, `HostGoldQuest`, `PlayerGame`, `PlayerGoldQuest`, `Result`)의 남색 배경을 `bg-white`로 전환하고 헤더·텍스트 대비 보정, 모든 `Quiz Battle K` 타이틀을 검정 `Archivo Black` 폰트로 통일 |
 | v1.11.16_20261223_1120_게임참여버튼테두리섀도우 | 첫 화면 `게임 참여` 버튼에 `시스템 건의` 버튼과 동일한 검정 테두리·하드 섀도우·호버/클릭 눌림 효과 적용 |

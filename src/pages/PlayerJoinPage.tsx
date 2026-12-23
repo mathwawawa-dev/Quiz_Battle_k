@@ -281,9 +281,9 @@ export default function PlayerJoinPage() {
                 onKeyDown={e => e.key === 'Enter' && handleCheckPin()}
                 // placeholder="123456"
                 autoFocus
-                className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white text-center
-                  text-3xl font-black tracking-[0.4em] placeholder-slate-600
-                  focus:outline-none focus:border-amber-400"
+                className="w-full bg-white border-2 border-black rounded-xl px-4 py-3 text-black text-center
+                  text-3xl font-black tracking-[0.4em] placeholder-slate-400
+                  focus:outline-none focus:border-amber-500"
               />
             </div>
             {error && <p className="text-red-400 text-sm text-center">{error}</p>}
