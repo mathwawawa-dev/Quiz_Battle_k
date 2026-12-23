@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.22_20261223_1130_폰트깜빡임방지및버튼라운드통일 | `Archivo Black` Google Fonts 옵션을 `display=swap`에서 `display=block`으로 변경해 새로고침 시 폰트 크기·모양 점프 현상 완화, `게임 참여` 버튼 모서리를 `시스템 건의`와 동일한 `rounded-lg`로 통일 |
 | v1.11.21_20261223_1127_게임코드입력창포커스테두리보정 | `PlayerJoinPage` 게임 코드 입력 단계 진입 시 `pinInputRef`로 항상 자동 포커스 적용, 포커스 시 눈부신 노란 테두리(`focus:border-amber-500`)를 검정 테두리+은은한 회색 링(`focus:border-black focus:ring-2 focus:ring-slate-300`)으로 변경 |
 | v1.11.20_20261223_1126_문제세트카드및버튼라이트전환 | `QuestionSetsPage` 문제 세트 카드 및 공용 `Button`(`secondary`/`ghost`)의 남색 배경·흰 글씨를 흰 배경·검정 글씨·검정 테두리 스타일로 전환, `시트저장`/`구글 시트에 저장` 텍스트 대비(`text-emerald-700`) 보정 |
 | v1.11.19_20261223_1125_게임코드입력창화이트스타일 | `PlayerJoinPage` 게임 코드(PIN) 입력창을 흰색 배경(`bg-white`)·검정 테두리(`border-2 border-black`)·검정 텍스트(`text-black`)로 변경 |
