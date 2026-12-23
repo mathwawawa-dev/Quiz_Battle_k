@@ -198,7 +198,7 @@ export default function HostLobbyPage() {
         <Modal title="참가자 관리" onClose={handleClosePlayerModal} size="md">
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-slate-300">닉네임</label>
+              <label className="block text-sm font-bold text-black">닉네임</label>
               <input
                 type="text"
                 maxLength={12}
@@ -206,27 +206,39 @@ export default function HostLobbyPage() {
                 onChange={e => { setEditNickname(e.target.value); setManageError('') }}
                 onKeyDown={e => e.key === 'Enter' && handleRenamePlayer()}
                 autoFocus
-                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
-                  font-semibold focus:outline-none focus:border-amber-400"
+                placeholder="닉네임 입력"
+                className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-2.5 text-black
+                  font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-black/15"
               />
             </div>
-            {manageError && <p className="text-red-400 text-xs">{manageError}</p>}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-700">
+            {manageError && <p className="text-red-600 text-xs font-medium">{manageError}</p>}
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
               <Button
                 variant="danger"
                 size="sm"
                 onClick={handleKickPlayer}
                 disabled={managing}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-1.5 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
               >
                 <UserX className="w-4 h-4" />
                 내쫓기
               </Button>
               <div className="flex gap-2">
-                <Button variant="ghost" size="sm" onClick={handleClosePlayerModal} disabled={managing}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleClosePlayerModal}
+                  disabled={managing}
+                  className="border-[1.5px] border-black text-black hover:bg-slate-100 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
+                >
                   취소
                 </Button>
-                <Button size="sm" onClick={handleRenamePlayer} disabled={managing || !editNickname.trim()}>
+                <Button
+                  size="sm"
+                  onClick={handleRenamePlayer}
+                  disabled={managing || !editNickname.trim()}
+                  className="border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
+                >
                   {managing ? '처리 중...' : '닉네임 저장'}
                 </Button>
               </div>
