@@ -1,7 +1,7 @@
 // Web Audio API 기반 게임 효과음 신시사이저 (외부 에셋 다운로드 없이 0ms 즉시 재생)
 
 let audioCtx: AudioContext | null = null
-let muted = false
+let muted = true
 
 // 브라우저 AudioContext 초기화 및 resume (사용자 인터랙션 대응)
 function getAudioContext(): AudioContext | null {

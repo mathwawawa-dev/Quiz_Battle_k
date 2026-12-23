@@ -153,6 +153,7 @@ export default function PlayerGoldQuestPage() {
   // 상대방이 골드 건드렸을 때 알림 토스트
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const prevGoldRef = useRef(myGold)
+  const shortAnswerInputRef = useRef<HTMLInputElement>(null)
 
   // 문제 목록 로드 시 학생별 랜덤 출제 순서 생성
   useEffect(() => {
@@ -169,6 +170,13 @@ export default function PlayerGoldQuestPage() {
     questionOrder.length === questions.length && questionOrder.length > 0
       ? questions[questionOrder[qIndex]]
       : undefined
+
+  // 주관식 문제 진입 시 정답 입력창에 자동 포커스
+  useEffect(() => {
+    if (phase === 'question' && !submitted && currentQuestion?.type === 'short_answer') {
+      shortAnswerInputRef.current?.focus()
+    }
+  }, [phase, submitted, currentQuestion?.id, currentQuestion?.type])
 
   // 세션 복구 및 없으면 /play로
   useEffect(() => {
@@ -596,14 +604,14 @@ export default function PlayerGoldQuestPage() {
       )}
 
       {/* 상단 골드 및 내 정보 헤더 */}
-      <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+      <header className="relative bg-white border-b border-slate-200 px-4 py-3 min-h-[60px] flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-2">
           {/* <Trophy className="w-5 h-5 text-amber-400" /> */}
           <span className="font-bold text-sm text-slate-900">{activeNickname}</span>
         </div>
 
-        {/* 내 골드 크게 표시 (AnimatedCounter 적용) */}
-        <div className="flex items-center gap-1.5 bg-amber-300 border-[1.7px] border-black px-3.5 py-1 rounded-lg shadow-[1.5px_1.5px_0_#000000]">
+        {/* 내 골드 크게 표시 (상단바 정중앙 고정, AnimatedCounter 적용) */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-amber-300 border-[1.7px] border-black px-3.5 py-1 rounded-lg shadow-[1.5px_1.5px_0_#000000]">
           <Coins className="w-4 h-4 text-black" />
           <span className="text-lg font-bold text-black tabular-nums tracking-tight flex items-baseline gap-0.5">
             <AnimatedCounter value={myGold} />
@@ -611,12 +619,12 @@ export default function PlayerGoldQuestPage() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {/* 음소거 토글 버튼 */}
           <button
             type="button"
             onClick={handleToggleMute}
-            className="p-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:text-black transition-colors cursor-pointer"
+            className="h-8 w-8 flex items-center justify-center rounded-lg bg-slate-100 border border-slate-300 text-slate-600 hover:text-black transition-colors cursor-pointer"
             title={soundMuted ? '음소거 해제' : '음소거'}
           >
             {soundMuted ? (
@@ -627,7 +635,7 @@ export default function PlayerGoldQuestPage() {
           </button>
 
           {/* 남은 시간 타이머 */}
-          <div className="flex items-center gap-1 bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg text-xs">
+          <div className="h-8 flex items-center gap-1 bg-slate-100 border border-slate-300 px-2.5 rounded-lg text-xs">
             <Clock className={`w-3.5 h-3.5 ${timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
             <span className={`font-mono font-bold ${timeLeft <= 30 ? 'text-red-500' : 'text-slate-900'}`}>
               {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
@@ -657,11 +665,13 @@ export default function PlayerGoldQuestPage() {
           {currentQuestion.type === 'short_answer' ? (
             <div className="space-y-3">
               <input
+                ref={shortAnswerInputRef}
                 type="text"
                 value={shortAnswer}
                 onChange={e => setShortAnswer(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && !submitted && handleSubmitAnswer()}
                 disabled={submitted}
+                autoFocus
                 placeholder="정답 입력"
                 className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-3 text-black text-center text-lg placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
               />
