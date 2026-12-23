@@ -63,13 +63,13 @@ export default function HomePage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
-      {/* 시스템 건의 메일 버튼 (대문03 디자인 — 남색 배경 대비 그림자 색상 보정) */}
+    <div className="relative min-h-screen bg-white flex flex-col items-center justify-center p-6">
+      {/* 시스템 건의 메일 버튼 (대문03 디자인 — 검정 하드 섀도우) */}
       <a
         href={SUGGEST_MAIL_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute top-5 right-5 px-2 py-1.5 sm:px-3 sm:py-2 md:px-4 md:py-2 border-2 border-slate-950 bg-white text-gray-900 rounded-lg inline-flex items-center gap-1.5 md:gap-2 text-[9px] min-[380px]:text-[10px] sm:text-xs md:text-sm font-bold shadow-[3px_3px_0_#94a3b8] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#94a3b8] transition-all cursor-pointer font-sans active:translate-x-[3px] active:translate-y-[3px] active:shadow-none whitespace-nowrap"
+        className="absolute top-5 right-5 px-2 py-1.5 sm:px-3 sm:py-2 md:px-4 md:py-2 border-2 border-black bg-white text-gray-900 rounded-lg inline-flex items-center gap-1.5 md:gap-2 text-[9px] min-[380px]:text-[10px] sm:text-xs md:text-sm font-bold shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] transition-all cursor-pointer font-sans active:translate-x-[3px] active:translate-y-[3px] active:shadow-none whitespace-nowrap"
       >
         <MessageCircle className="w-4 h-4 text-gray-900" />
         시스템 건의
@@ -78,7 +78,7 @@ export default function HomePage() {
       {/* 로고 */}
       <div className="flex items-center gap-3 mb-12">
         {/* <Trophy className="w-12 h-12 text-amber-400" /> */}
-        <h1 className="text-5xl font-black text-amber-400 tracking-tight">Quiz Battle K</h1>
+        <h1 className="text-5xl font-black text-amber-500 tracking-tight">Quiz Battle K</h1>
       </div>
       {/* <p className="text-slate-400 text-lg mb-12">수식·이미지 특화 실시간 교육 퀴즈 플랫폼</p> */}
 
@@ -106,7 +106,7 @@ export default function HomePage() {
         <button
           type="button"
           onClick={handleLockTeacherMode}
-          className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+          className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-700 transition-colors cursor-pointer"
         >
           <Lock className="w-3.5 h-3.5" />
           교사 모드 잠그기
@@ -114,8 +114,8 @@ export default function HomePage() {
       )}
 
       {/* 버전 표기 */}
-      <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.11.12_20261223_1044_골드퀘스트문제랜덤출제
+      <p className="absolute bottom-5 text-slate-400 text-xs">
+        v1.11.13_20261223_1114_홈화이트배경검정섀도우
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
