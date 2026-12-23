@@ -237,11 +237,11 @@ export default function PlayerGoldQuestPage() {
     }
   }, [questions.length, qIndex, questionOrder])
 
-  // reward 단계에서 Space / Enter → 다음 문제 풀기
+  // reward 단계에서 Space / Enter / NumpadEnter → 다음 문제 풀기
   useEffect(() => {
     if (phase !== 'reward') return
     const handleKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' || e.code === 'Enter') {
+      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Enter') {
         e.preventDefault()
         nextQuestion()
       }
