@@ -257,7 +257,7 @@ export default function QuestionSetsPage() {
         <Modal title="새 문제 세트 만들기" onClose={() => { setCreating(false); setTitle(''); setDescription('') }}>
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-slate-300">세트 이름 *</label>
+              <label className="text-sm font-semibold text-slate-700">세트 이름 *</label>
               <input
                 type="text"
                 value={title}
@@ -265,19 +265,19 @@ export default function QuestionSetsPage() {
                 onKeyDown={e => e.key === 'Enter' && handleCreate()}
                 placeholder="예: 중3 이차방정식 단원평가"
                 autoFocus
-                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
-                  placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-black
+                  placeholder-slate-400 focus:outline-none focus:border-black"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-slate-300">설명 (선택)</label>
+              <label className="text-sm font-semibold text-slate-700">설명 (선택)</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="세트에 대한 간단한 설명"
                 rows={2}
-                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
-                  placeholder-slate-500 resize-none focus:outline-none focus:border-amber-400 text-sm"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-black
+                  placeholder-slate-400 resize-none focus:outline-none focus:border-black text-sm"
               />
             </div>
             <div className="flex justify-end gap-3 pt-2">
@@ -298,7 +298,7 @@ export default function QuestionSetsPage() {
         >
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-slate-300">세트 이름 *</label>
+              <label className="text-sm font-semibold text-slate-700">세트 이름 *</label>
               <input
                 type="text"
                 value={editTitle}
@@ -306,19 +306,19 @@ export default function QuestionSetsPage() {
                 onKeyDown={e => e.key === 'Enter' && handleUpdateSet()}
                 placeholder="예: 중3 이차방정식 단원평가"
                 autoFocus
-                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
-                  placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-black
+                  placeholder-slate-400 focus:outline-none focus:border-black"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-slate-300">설명 (선택)</label>
+              <label className="text-sm font-semibold text-slate-700">설명 (선택)</label>
               <textarea
                 value={editDescription}
                 onChange={e => setEditDescription(e.target.value)}
                 placeholder="세트에 대한 간단한 설명"
                 rows={2}
-                className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white
-                  placeholder-slate-500 resize-none focus:outline-none focus:border-amber-400 text-sm"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-black
+                  placeholder-slate-400 resize-none focus:outline-none focus:border-black text-sm"
               />
             </div>
             <div className="flex justify-end gap-3 pt-2">
@@ -340,8 +340,8 @@ export default function QuestionSetsPage() {
       {deleteTarget && (
         <Modal title="문제 세트 삭제" onClose={() => setDeleteTarget(null)} size="md">
           <div className="space-y-4">
-            <p className="text-slate-300">
-              <span className="font-bold text-white">"{deleteTarget.title}"</span>을 삭제하면
+            <p className="text-slate-700">
+              <span className="font-bold text-black">"{deleteTarget.title}"</span>을 삭제하면
               모든 문제가 함께 삭제됩니다. 되돌릴 수 없습니다.
             </p>
             <div className="flex justify-end gap-3">

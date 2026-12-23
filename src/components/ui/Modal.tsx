@@ -21,7 +21,7 @@ export default function Modal({ title, onClose, children, size = 'lg' }: ModalPr
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      onClick={e => { if (e.target === e.currentTarget) onClose() }}
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className={`w-full ${sizes[size]} bg-white rounded-xl shadow-[3px_3px_0_#000000] border-[1.7px] border-black flex flex-col max-h-[90vh]`}>
         {/* 헤더 */}
