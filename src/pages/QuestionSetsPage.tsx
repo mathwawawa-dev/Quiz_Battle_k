@@ -28,12 +28,14 @@ export default function QuestionSetsPage() {
   const [modeModalTarget, setModeModalTarget] = useState<{ id: string; title: string } | null>(null)
   const [chosenMode, setChosenMode] = useState<GameMode>('gold_quest')
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(5)
+  const [showCorrectAnswer, setShowCorrectAnswer] = useState(false)
   const [startingGame, setStartingGame] = useState(false)
 
   const handleOpenModeModal = (setId: string, setTitle: string) => {
     setModeModalTarget({ id: setId, title: setTitle })
     setChosenMode('gold_quest')
     setTimeLimitMinutes(5)
+    setShowCorrectAnswer(false)
   }
 
   const handleConfirmStartGame = async () => {
@@ -48,6 +50,7 @@ export default function QuestionSetsPage() {
         questionSetId: modeModalTarget.id,
         gameMode: chosenMode,
         timeLimitSeconds: timeLimitMinutes * 60,
+        showCorrectAnswer,
       })
       sessionStorage.setItem('gq_host_pin', pin)
       setModeModalTarget(null)
@@ -445,6 +448,15 @@ export default function QuestionSetsPage() {
                   ))}
                 </div>
                 <p className="text-xs text-slate-500">지정된 시간이 지나면 게임이 자동으로 종료되고 최종 순위가 공개됩니다.</p>
+                <label className="flex items-center gap-2.5 pt-2 border-t border-slate-200 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showCorrectAnswer}
+                    onChange={e => setShowCorrectAnswer(e.target.checked)}
+                    className="w-4 h-4 accent-amber-500 cursor-pointer"
+                  />
+                  <span className="text-sm font-semibold text-slate-800">틀렸을 때 정답 표시</span>
+                </label>
               </div>
             )}
 

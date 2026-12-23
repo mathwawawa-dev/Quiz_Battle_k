@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.69_20261223_1511_오답정답표시옵션및객관식체크표시 | `GameSession`·`firebase.ts`·`QuestionSetsPage`에 `틀렸을 때 정답 표시` 옵션(기본 해제) 추가, `PlayerGoldQuestPage` 오답 시 옵션이 켜진 경우에만 정답 표시 및 일반 객관식 선택 시에도 `✓` 배지 표시 |
 | v1.11.68_20261223_1507_주관식빈칸제출방지 | `PlayerGoldQuestPage` 주관식(`short_answer`)에서 빈칸(공백 포함)일 때 Enter 키 및 `handleSubmitAnswer` 제출을 차단 |
 | v1.11.67_20261223_1505_다지선다선택표시강화 | `PlayerGoldQuestPage` 다지선다(`multi_select`) 선택 시 선지를 진한 노랑(`bg-amber-300`)·눌림 상태(섀도우 제거·`2.2px` 테두리)·검정 `✓` 번호 배지·우측 `선택됨` 배지로 명확히 구분 |
 | v1.11.66_20261223_1503_한글IME닉네임8자즉시제한 | `PlayerJoinPage`·`HostLobbyPage` 한글 IME 조합 중에도 9번째 글자가 입력되지 않도록 `onChange`·`onCompositionEnd`에서 즉시 8자로 절삭 및 DOM 값 동기화 |

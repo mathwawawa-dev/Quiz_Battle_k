@@ -773,8 +773,8 @@ export default function PlayerGoldQuestPage() {
                     : `${selectedChoices.length} / ${currentQuestion.choices.length}개 선택됨`}
                 </button>
               )}
-              {/* 오답 시 정답 순서 힌트 */}
-              {submitted && isCorrect === false && (() => {
+              {/* 오답 시 정답 순서 힌트 (호스트가 정답 표시 옵션을 켠 경우에만) */}
+              {submitted && isCorrect === false && session?.showCorrectAnswer && (() => {
                 try {
                   const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
                   return (
@@ -795,11 +795,17 @@ export default function PlayerGoldQuestPage() {
               {currentQuestion.choices.map((choice, i) => {
                 const isSelected = selectedChoices.includes(choice.id)
                 const isMultiActive = !submitted && isSelected && currentQuestion.type === 'multi_select'
+                const showCheck = isSelected && currentQuestion.type !== 'ox'
+                const revealAnswer = isCorrect === true || Boolean(session?.showCorrectAnswer)
                 let colorClass = CHOICE_COLORS[i % CHOICE_COLORS.length]
                 let shadowClass = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
 
                 if (submitted && isCorrect !== null) {
-                  colorClass = choice.isCorrect ? 'bg-green-200 border-green-600' : 'bg-slate-100 border-slate-300 opacity-60'
+                  if (revealAnswer) {
+                    colorClass = choice.isCorrect ? 'bg-green-200 border-green-600' : 'bg-slate-100 border-slate-300 opacity-60'
+                  } else {
+                    colorClass = isSelected ? 'bg-red-100 border-black' : 'bg-slate-100 border-slate-300 opacity-60'
+                  }
                   shadowClass = ''
                 } else if (isMultiActive) {
                   colorClass = 'bg-amber-300 border-black'
@@ -824,8 +830,8 @@ export default function PlayerGoldQuestPage() {
                       <span className="text-3xl w-full text-center font-black">{OX_LABELS[i]}</span>
                     ) : (
                       <>
-                        <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${isMultiActive ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
-                          {isMultiActive ? '✓' : i + 1}
+                        <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${showCheck ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
+                          {showCheck ? '✓' : i + 1}
                         </span>
                         <span className="leading-snug"><MathText text={choice.text} /></span>
                         {isMultiActive && (

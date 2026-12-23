@@ -50,6 +50,7 @@ export interface GameSession {
   currentQuestionIndex: number
   gameMode: GameMode
   timeLimitSeconds: number
+  showCorrectAnswer?: boolean
   startedAt?: string
   createdAt: string
 }
