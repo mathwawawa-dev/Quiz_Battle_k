@@ -785,9 +785,9 @@ export default function PlayerGoldQuestPage() {
 
           {/* 정답/오답 결과 배너 */}
           {submitted && isCorrect === true && (
-            <div className="bg-green-500/20 border-2 border-green-500 rounded-2xl p-4 text-center animate-bounce">
-              <p className="text-green-400 font-black text-xl flex items-center justify-center gap-1.5">
-                <Sparkles className="w-5 h-5" /> 정답입니다! 보물상자를 엽니다!
+            <div className="bg-green-100 border-[1.7px] border-black rounded-xl p-4 text-center">
+              <p className="text-black font-bold text-xl">
+                정답입니다! 보물상자를 엽니다!
               </p>
             </div>
           )}
