@@ -258,10 +258,11 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, nextQuestion])
 
-  // target_select 진입 시 5초 카운트다운 → 시간 초과 시 자동 다음 문제
+  // target_select 진입 시 카운트다운(선물 10초, 약탈/맞바꾸기 5초) → 시간 초과 시 자동 다음 문제
   useEffect(() => {
     if (phase !== 'target_select') return
-    setTargetSelectCountdown(5)
+    const seconds = pendingAction === 'gift' ? 10 : 5
+    setTargetSelectCountdown(seconds)
     const interval = setInterval(() => {
       setTargetSelectCountdown(prev => {
         if (prev <= 1) {
@@ -274,12 +275,12 @@ export default function PlayerGoldQuestPage() {
     const timeout = setTimeout(() => {
       setPhase('question')
       nextQuestion()
-    }, 5000)
+    }, seconds * 1000)
     return () => {
       clearInterval(interval)
       clearTimeout(timeout)
     }
-  }, [phase, nextQuestion])
+  }, [phase, pendingAction, nextQuestion])
 
   // 순서 배열 문제: 클릭 순서대로 selectedChoices에 추가/제거
   const handleOrderingClick = (id: string) => {
