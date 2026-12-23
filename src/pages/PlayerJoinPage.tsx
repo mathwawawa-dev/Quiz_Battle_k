@@ -324,7 +324,17 @@ export default function PlayerJoinPage() {
                 type="text"
                 maxLength={8}
                 value={nickname}
-                onChange={e => { setNickname(e.target.value); setError('') }}
+                onChange={e => {
+                  const next = e.target.value.slice(0, 8)
+                  if (e.target.value.length > 8) e.target.value = next
+                  setNickname(next)
+                  setError('')
+                }}
+                onCompositionEnd={e => {
+                  const next = e.currentTarget.value.slice(0, 8)
+                  if (e.currentTarget.value.length > 8) e.currentTarget.value = next
+                  setNickname(next)
+                }}
                 onKeyDown={e => e.key === 'Enter' && handleJoin()}
                 placeholder="1307안중근"
                 autoFocus

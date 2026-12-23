@@ -201,7 +201,17 @@ export default function HostLobbyPage() {
                 type="text"
                 maxLength={8}
                 value={editNickname}
-                onChange={e => { setEditNickname(e.target.value); setManageError('') }}
+                onChange={e => {
+                  const next = e.target.value.slice(0, 8)
+                  if (e.target.value.length > 8) e.target.value = next
+                  setEditNickname(next)
+                  setManageError('')
+                }}
+                onCompositionEnd={e => {
+                  const next = e.currentTarget.value.slice(0, 8)
+                  if (e.currentTarget.value.length > 8) e.currentTarget.value = next
+                  setEditNickname(next)
+                }}
                 onKeyDown={e => e.key === 'Enter' && handleRenamePlayer()}
                 autoFocus
                 placeholder="닉네임 입력"

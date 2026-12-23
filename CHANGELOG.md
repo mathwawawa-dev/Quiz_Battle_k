@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.66_20261223_1503_한글IME닉네임8자즉시제한 | `PlayerJoinPage`·`HostLobbyPage` 한글 IME 조합 중에도 9번째 글자가 입력되지 않도록 `onChange`·`onCompositionEnd`에서 즉시 8자로 절삭 및 DOM 값 동기화 |
 | v1.11.65_20261223_1459_닉네임최대8자제한 | `PlayerJoinPage`·`HostLobbyPage` 게임 아이디(닉네임) 최대 입력 글자수를 `12자`에서 `8자`(`maxLength={8}`)로 변경 |
 | v1.11.64_20261223_1451_보유골드투명배지및G간격조정 | `PlayerGoldQuestPage` 상단 `보유골드` 배지 배경·테두리를 투명하게 변경하고 숫자-`G` 사이 미세 간격(`ml-[0.12em]`) 추가 |
 | v1.11.63_20261223_1448_보유골드플랫배지변경 | `PlayerGoldQuestPage` 상단 골드 배지를 섀도우 없는 플랫 라벨(`bg-[#fef9c3] border-[1.5px] border-black`)로 변경, `Coins` 아이콘 제거 및 `보유골드 350G`(동일 크기 `G`) 표기로 수정 |
