@@ -86,7 +86,7 @@ export default function HomePage() {
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         {teacherMode && (
           <button
-            className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-lg px-8 py-4 rounded-2xl transition-colors cursor-pointer"
+            className="btn-shimmer-soft flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-lg px-8 py-4 rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
             onClick={() => navigate('/sets')}
           >
             <BookOpen className="w-5 h-5" />
@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.23_20261223_1136_타이틀폰트로컬번들프리로드
+        v1.11.24_20261223_1138_문제세트만들기버튼통일
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
