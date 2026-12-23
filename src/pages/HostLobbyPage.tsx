@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Users, Zap, Coins, UserX } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Users, Coins, UserX } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { usePlayers } from '../hooks/usePlayers'
 import { useGameSession } from '../hooks/useGameSession'
 import { renamePlayer, kickPlayer } from '../lib/firebase'
@@ -120,9 +120,8 @@ export default function HostLobbyPage() {
         <Button
           onClick={handleStart}
           disabled={players.length === 0 || starting}
-          className="flex items-center gap-2 border-[1.7px] border-black shadow-[2px_2px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          className="flex items-center gap-2 rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
         >
-          <Zap className="w-4 h-4" />
           {starting ? '시작 중...' : `게임 시작 (${players.length}명)`}
         </Button>
       </header>
