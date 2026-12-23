@@ -120,7 +120,7 @@ export default function PlayerGoldQuestPage() {
   const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
-  const [targetSelectCountdown, setTargetSelectCountdown] = useState(7)
+  const [targetSelectCountdown, setTargetSelectCountdown] = useState(10)
 
   // 사운드 & 파티클 상태
   const [soundMuted, setSoundMuted] = useState(isSoundMuted())
@@ -272,10 +272,10 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, nextQuestion])
 
-  // target_select 진입 시 7초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
+  // target_select 진입 시 10초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
   useEffect(() => {
     if (phase !== 'target_select') return
-    const seconds = 7
+    const seconds = 10
     setTargetSelectCountdown(seconds)
     const interval = setInterval(() => {
       setTargetSelectCountdown(prev => {
@@ -924,7 +924,7 @@ export default function PlayerGoldQuestPage() {
 
       {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 ── */}
       {phase === 'target_select' && (
-        <main className="flex-1 flex flex-col p-4 max-w-lg mx-auto w-full space-y-4 animate-[fadeIn_0.3s_ease]">
+        <main className="flex-1 flex flex-col p-4 max-w-xl mx-auto w-full space-y-4 animate-[fadeIn_0.3s_ease]">
           <div className="text-center">
             <span className="text-3xl">
               {pendingAction === 'steal' ? '🦹' : pendingAction === 'gift' ? '🎁' : '🔄'}
@@ -936,33 +936,29 @@ export default function PlayerGoldQuestPage() {
                 ? '누구에게 골드를 선물할까요?'
                 : '누구와 골드를 맞바꿀까요?'}
             </h2>
-            <p className="text-slate-600 text-xs mt-1">
+            <p className="text-black text-sm mt-1">
               {pendingAction === 'steal'
                 ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
                 : pendingAction === 'gift'
                 ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
                 : '선택한 상대와 골드 전액을 맞바꿉니다.'}
             </p>
-            {/* 카운트다운 */}
-            <div className="flex items-center justify-center gap-2 mt-3">
-              <span
-                className={`w-12 h-12 rounded-full flex items-center justify-center font-black text-2xl transition-colors ${
-                  targetSelectCountdown <= 2
-                    ? 'bg-red-100 border-2 border-red-500 text-red-600'
-                    : targetSelectCountdown <= 3
-                    ? 'bg-orange-100 border-2 border-orange-400 text-orange-600'
-                    : 'bg-amber-100 border-2 border-amber-400 text-amber-700'
-                }`}
-              >
-                {targetSelectCountdown}
-              </span>
-              <span className="text-slate-600 text-xs">
-                {targetSelectCountdown > 0 ? '초 안에 선택하세요' : '시간 초과!'}
-              </span>
-            </div>
+            {/* 카운트다운 (동그라미 제거, 3초 이하 숫자 빨간색) */}
+            <p className="text-black text-base font-bold mt-3 tabular-nums">
+              {targetSelectCountdown > 0 ? (
+                <>
+                  <span className={`font-black text-xl ${targetSelectCountdown <= 3 ? 'text-red-600' : 'text-black'}`}>
+                    {targetSelectCountdown}
+                  </span>
+                  초 안에 선택하세요.
+                </>
+              ) : (
+                <span className="text-red-600 font-black">시간 초과!</span>
+              )}
+            </p>
           </div>
 
-          <div className="grid grid-cols-3 min-[360px]:grid-cols-4 min-[480px]:grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-2 min-[400px]:grid-cols-3 min-[560px]:grid-cols-4 gap-2">
             {players
               .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
               .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
@@ -970,7 +966,7 @@ export default function PlayerGoldQuestPage() {
                 <button
                   key={target.id}
                   onClick={() => handleExecuteTargetAction(target.id)}
-                  className={`bg-white border-[1.7px] border-black shadow-[2px_2px_0_#000000] rounded-lg p-2 flex flex-col gap-0.5 text-left transition-colors cursor-pointer ${
+                  className={`bg-white border-[1.7px] border-black shadow-[2px_2px_0_#000000] rounded-lg px-3 py-2.5 flex flex-col gap-1 text-left transition-colors cursor-pointer ${
                     pendingAction === 'steal'
                       ? 'hover:bg-red-100'
                       : pendingAction === 'gift'
@@ -978,9 +974,9 @@ export default function PlayerGoldQuestPage() {
                       : 'hover:bg-amber-100'
                   }`}
                 >
-                  <p className="font-bold text-black text-xs leading-tight truncate">{target.nickname}</p>
+                  <p className="font-bold text-black text-sm leading-tight truncate">{target.nickname}</p>
                   <p
-                    className={`text-xs font-bold ${
+                    className={`w-full text-right text-sm font-bold tabular-nums ${
                       pendingAction === 'steal'
                         ? 'text-red-600'
                         : pendingAction === 'gift'
@@ -988,7 +984,8 @@ export default function PlayerGoldQuestPage() {
                         : 'text-amber-700'
                     }`}
                   >
-                    {target.gold?.toLocaleString()}G
+                    {target.gold?.toLocaleString()}
+                    <span className="ml-[0.12em]">G</span>
                   </p>
                 </button>
               ))}
