@@ -68,7 +68,7 @@ export default function HostLobbyPage() {
       setSelectedPlayer(null)
       setEditNickname('')
     } catch {
-      setManageError('내쫓기에 실패했습니다.')
+      setManageError('추방에 실패했습니다.')
     } finally {
       setManaging(false)
     }
@@ -157,7 +157,7 @@ export default function HostLobbyPage() {
             {players.length === 0 ? (
               <span className="text-slate-500 text-sm ml-1">— 학생들이 참여하기를 기다리는 중...</span>
             ) : (
-              <span className="text-slate-500 text-xs ml-1">— 닉네임 클릭 시 수정/내쫓기</span>
+              <span className="text-slate-500 text-xs ml-1">— 닉네임 클릭 시 수정/추방</span>
             )}
           </div>
 
@@ -167,7 +167,7 @@ export default function HostLobbyPage() {
                 key={player.id}
                 type="button"
                 onClick={() => handleOpenPlayerModal(player)}
-                title="클릭하여 닉네임 수정 또는 내쫓기"
+                title="클릭하여 닉네임 수정 또는 추방"
                 className="bg-white hover:bg-amber-50 border-[1.5px] border-black hover:border-amber-500 rounded-xl px-4 py-2 text-black text-sm font-semibold
                   transition-colors cursor-pointer animate-[fadeIn_0.3s_ease]"
               >
@@ -221,7 +221,7 @@ export default function HostLobbyPage() {
                 className="flex items-center gap-1.5 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
               >
                 <UserX className="w-4 h-4" />
-                내쫓기
+                추방
               </Button>
               <div className="flex gap-2">
                 <Button
