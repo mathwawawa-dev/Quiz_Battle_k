@@ -529,9 +529,15 @@ export default function PlayerGoldQuestPage() {
     setSelectedChoices(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
   }
 
-  // 숫자 키(상단 숫자 / 넘버패드 1~6)로 선지 응답
+  // 숫자 키(상단 숫자 / 넘버패드)로 선지(1~6) 및 보물상자(1~3) 선택
   const numberKeyHandlerRef = useRef<(idx: number) => void>(() => {})
   numberKeyHandlerRef.current = (idx: number) => {
+    if (phase === 'chest') {
+      if (idx >= 0 && idx < 3 && openedChestIndex === null && openingChestIdx === null) {
+        handleOpenChest(idx)
+      }
+      return
+    }
     if (phase !== 'question' || submitted || !currentQuestion) return
     if (currentQuestion.type === 'short_answer') return
     const choice = currentQuestion.choices[idx]
@@ -546,7 +552,9 @@ export default function PlayerGoldQuestPage() {
   }
 
   useEffect(() => {
-    if (phase !== 'question' || submitted) return
+    const canHandleQuestion = phase === 'question' && !submitted
+    const canHandleChest = phase === 'chest' && openedChestIndex === null && openingChestIdx === null
+    if (!canHandleQuestion && !canHandleChest) return
     const handleKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return
       const target = e.target as HTMLElement | null
@@ -554,12 +562,13 @@ export default function PlayerGoldQuestPage() {
       const match = /^(?:Digit|Numpad)([1-6])$/.exec(e.code)
       const digit = match ? Number(match[1]) : (/^[1-6]$/.test(e.key) ? Number(e.key) : 0)
       if (digit < 1) return
+      if (canHandleChest && digit > 3) return
       e.preventDefault()
       numberKeyHandlerRef.current(digit - 1)
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [phase, submitted])
+  }, [phase, submitted, openedChestIndex, openingChestIdx])
 
   if (!session || questions.length === 0 || !currentQuestion) {
     return (
