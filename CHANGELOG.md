@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.43_20261223_1331_골드배지가독성개선 | `PlayerGoldQuestPage` 상단 헤더 골드 배지를 `bg-amber-300` + `border-[1.7px] border-black` + `text-black` + `tabular-nums`로 변경해 가독성·대비 개선 (사선 0 제거) |
 | v1.11.42_20261223_1329_다음문제엔터넘버패드지원 | `PlayerGoldQuestPage` 보상 단계(`reward`)에서 `다음 문제 풀기` 단축키에 `NumpadEnter` 및 `e.key === 'Enter'` 추가 (메인·넘버패드 엔터 모두 동작) |
 | v1.11.41_20261223_1321_남색박스제거및검정글씨전환 | 전역 남은 `#1D293D`(`slate-800`) 계열 박스 배경(`Editor`, `ExcelImportModal`, `HostLobby`, `HostGame`, `HostGoldQuest`, `PlayerJoin`, `PlayerGame`, `PlayerGoldQuest` 보상/제출) 제거 및 내부 텍스트를 검정(`text-black`)으로 전환 |
 | v1.11.40_20261223_1318_보물아이콘1회바운스 | `PlayerGoldQuestPage` 보물 획득 결과 화면의 아이콘(주머니 등) 무한 바운스(`animate-bounce`)를 1회 바운스 후 정지(`animate-bounce-once`)로 변경 |

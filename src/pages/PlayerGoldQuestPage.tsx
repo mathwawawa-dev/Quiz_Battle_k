@@ -603,11 +603,11 @@ export default function PlayerGoldQuestPage() {
         </div>
 
         {/* 내 골드 크게 표시 (AnimatedCounter 적용) */}
-        <div className="flex items-center gap-1.5 bg-amber-100 border border-amber-400 px-3.5 py-1.5 rounded-xl shadow-inner">
-          <Coins className="w-4 h-4 text-amber-600" />
-          <span className="text-lg font-black text-amber-700 font-mono tracking-tight flex items-baseline gap-1">
+        <div className="flex items-center gap-1.5 bg-amber-300 border-[1.7px] border-black px-3.5 py-1 rounded-lg shadow-[1.5px_1.5px_0_#000000]">
+          <Coins className="w-4 h-4 text-black" />
+          <span className="text-lg font-bold text-black tabular-nums tracking-tight flex items-baseline gap-0.5">
             <AnimatedCounter value={myGold} />
-            <span className="text-xs">G</span>
+            <span className="text-xs font-bold">G</span>
           </span>
         </div>
 
