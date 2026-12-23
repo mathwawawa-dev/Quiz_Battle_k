@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.61_20261223_1443_주관식입력포커스상시유지 | `PlayerGoldQuestPage` 주관식 문제(`short_answer`)에서 `onBlur`·`window focus`·`visibilitychange`·`requestAnimationFrame`으로 정답 입력창 포커스 상시 유지 |
 | v1.11.60_20261223_1428_문제테두리2.2px선지섀도우1.5px | `PlayerGoldQuestPage` 문제 박스 테두리 `1.7px`→`2.2px`, 선지 박스 섀도우 `2px`→`1.5px`(눌림 이동량도 `1.5px` 동기화) |
 | v1.11.59_20261223_1427_선물선택제한시간10초 | `PlayerGoldQuestPage` 선물(`gift`) 타겟 선택 제한 시간을 기존 5초에서 10초로 변경 (약탈/맞바꾸기 5초 유지) |
 | v1.11.58_20261223_1425_선지박스검정테두리적용 | `PlayerGoldQuestPage` `CHOICE_COLORS` 선지 박스 테두리를 검정(`border-black`)으로 통일 |

@@ -171,10 +171,24 @@ export default function PlayerGoldQuestPage() {
       ? questions[questionOrder[qIndex]]
       : undefined
 
-  // 주관식 문제 진입 시 정답 입력창에 자동 포커스
+  // 주관식 문제에선 포커스가 항상 정답 입력창 내부에 있도록 유지
   useEffect(() => {
-    if (phase === 'question' && !submitted && currentQuestion?.type === 'short_answer') {
-      shortAnswerInputRef.current?.focus()
+    if (phase !== 'question' || submitted || currentQuestion?.type !== 'short_answer') return
+    const focusInput = () => {
+      const el = shortAnswerInputRef.current
+      if (el && document.activeElement !== el) el.focus()
+    }
+    focusInput()
+    const rafId = requestAnimationFrame(focusInput)
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') focusInput()
+    }
+    window.addEventListener('focus', focusInput)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('focus', focusInput)
+      document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [phase, submitted, currentQuestion?.id, currentQuestion?.type])
 
@@ -680,6 +694,11 @@ export default function PlayerGoldQuestPage() {
                 value={shortAnswer}
                 onChange={e => setShortAnswer(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && !submitted && handleSubmitAnswer()}
+                onBlur={() => {
+                  if (phase === 'question' && !submitted && currentQuestion?.type === 'short_answer') {
+                    setTimeout(() => shortAnswerInputRef.current?.focus(), 0)
+                  }
+                }}
                 disabled={submitted}
                 autoFocus
                 placeholder="정답 입력"
