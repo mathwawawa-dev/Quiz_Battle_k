@@ -31,6 +31,14 @@ export default function PlayerJoinPage() {
 
   // 세션 정보 (PIN 확인 후 채워짐)
   const sessionRef = useRef<{ id: string; status: string; pin: string; gameMode: string } | null>(null)
+  const pinInputRef = useRef<HTMLInputElement>(null)
+
+  // 게임 코드 입력 단계 진입 시 항상 입력창에 자동 포커스
+  useEffect(() => {
+    if (step === 'pin') {
+      pinInputRef.current?.focus()
+    }
+  }, [step])
 
   // ── 저장된 세션 확인 및 복구 감지 ──────────────────────────────
   useEffect(() => {
@@ -273,6 +281,7 @@ export default function PlayerJoinPage() {
             <div className="space-y-2">
               {/* <label className="text-sm font-semibold text-slate-300">게임 코드 (6자리)</label> */}
               <input
+                ref={pinInputRef}
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
@@ -283,7 +292,7 @@ export default function PlayerJoinPage() {
                 autoFocus
                 className="w-full bg-white border-2 border-black rounded-xl px-4 py-3 text-black text-center
                   text-3xl font-black tracking-[0.4em] placeholder-slate-400
-                  focus:outline-none focus:border-amber-500"
+                  focus:outline-none focus:border-black focus:ring-2 focus:ring-slate-300"
               />
             </div>
             {error && <p className="text-red-400 text-sm text-center">{error}</p>}
