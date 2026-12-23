@@ -134,15 +134,15 @@ export default function HostLobbyPage() {
           <p className="text-slate-500 text-xs mb-4">접속: 이 사이트 주소 → "게임 참여"</p>
           {/* PIN 크게 표시 */}
           <div className="flex items-center gap-3 justify-center">
-            <div className="bg-slate-800 border-2 border-amber-400 rounded-2xl px-10 py-6">
-              <p className="text-6xl font-black text-amber-400 tracking-[0.3em]">{pin}</p>
+            <div className="bg-white border-2 border-black shadow-[3px_3px_0_#000000] rounded-xl px-10 py-6">
+              <p className="text-6xl font-black text-black tracking-[0.3em]">{pin}</p>
             </div>
             <button
               onClick={handleCopyPin}
-              className="p-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="p-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 hover:text-black transition-colors cursor-pointer"
               title="복사"
             >
-              {copied ? <Check className="w-5 h-5 text-green-400" /> : <Copy className="w-5 h-5" />}
+              {copied ? <Check className="w-5 h-5 text-green-600" /> : <Copy className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -166,7 +166,7 @@ export default function HostLobbyPage() {
                 type="button"
                 onClick={() => handleOpenPlayerModal(player)}
                 title="클릭하여 닉네임 수정 또는 내쫓기"
-                className="bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-amber-400 rounded-xl px-4 py-2 text-white text-sm font-semibold
+                className="bg-white hover:bg-amber-50 border-[1.5px] border-black hover:border-amber-500 rounded-xl px-4 py-2 text-black text-sm font-semibold
                   transition-colors cursor-pointer animate-[fadeIn_0.3s_ease]"
               >
                 {player.nickname}

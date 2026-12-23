@@ -231,11 +231,11 @@ export default function EditorPage() {
 
         {!loading && questions.length > 0 && (
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs text-slate-500">문제를 클릭하면 전체 내용이 펼쳐집니다.</span>
+            <span className="text-xs text-slate-600">문제를 클릭하면 전체 내용이 펼쳐집니다.</span>
             <button
               type="button"
               onClick={toggleExpandAll}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-black transition-colors cursor-pointer"
             >
               {allExpanded ? (
                 <>
@@ -257,14 +257,14 @@ export default function EditorPage() {
               <div
                 key={q.id}
                 onClick={() => toggleExpand(q.id)}
-                className={`bg-slate-800 rounded-2xl border transition-colors cursor-pointer ${
-                  isExpanded ? 'border-amber-400/50' : 'border-slate-700 hover:border-slate-600'
+                className={`bg-white rounded-xl border-[1.7px] transition-colors cursor-pointer ${
+                  isExpanded ? 'border-amber-500' : 'border-black hover:border-slate-700'
                 }`}
               >
                 <div className="p-4 flex items-start gap-4">
                   {/* 번호 */}
-                  <div className="shrink-0 w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center
-                    text-slate-300 font-bold text-sm">
+                  <div className="shrink-0 w-8 h-8 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center
+                    text-black font-bold text-sm">
                     {idx + 1}
                   </div>
 
@@ -274,16 +274,16 @@ export default function EditorPage() {
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${TYPE_COLORS[q.type]}`}>
                         {TYPE_LABELS[q.type]}
                       </span>
-                      <span className="flex items-center gap-1 text-xs text-slate-500">
+                      <span className="flex items-center gap-1 text-xs text-slate-600">
                         <Clock className="w-3 h-3" />{q.timeLimit}초
                       </span>
-                      <span className="flex items-center gap-1 text-xs text-slate-500">
+                      <span className="flex items-center gap-1 text-xs text-slate-600">
                         <Star className="w-3 h-3" />{q.points}점
                       </span>
                     </div>
 
                     {/* 문제 내용 */}
-                    <div className={`text-white text-sm leading-relaxed ${isExpanded ? 'whitespace-pre-wrap break-words' : 'line-clamp-2'}`}>
+                    <div className={`text-black text-sm leading-relaxed ${isExpanded ? 'whitespace-pre-wrap break-words' : 'line-clamp-2'}`}>
                       <MathText text={q.content} />
                     </div>
 
@@ -292,15 +292,15 @@ export default function EditorPage() {
                       <img
                         src={q.imageUrl}
                         alt=""
-                        className={`mt-2 rounded-lg border border-slate-600 ${
-                          isExpanded ? 'max-h-80 w-auto object-contain bg-slate-900' : 'h-16 object-cover'
+                        className={`mt-2 rounded-lg border border-slate-300 ${
+                          isExpanded ? 'max-h-80 w-auto object-contain bg-white' : 'h-16 object-cover'
                         }`}
                       />
                     )}
 
                     {/* 주관식 정답 (펼쳤을 때 표시) */}
                     {isExpanded && q.type === 'short_answer' && q.correctAnswer && (
-                      <div className="mt-2 inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-amber-400/50 bg-amber-400/10 text-amber-300">
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-amber-400 bg-amber-50 text-amber-800">
                         <span className="font-semibold">정답:</span>
                         <MathText text={q.correctAnswer} />
                       </div>
@@ -316,8 +316,8 @@ export default function EditorPage() {
                               isExpanded ? 'px-3 py-1.5 rounded-xl flex items-start gap-2' : 'px-2 py-0.5 rounded-full'
                             } ${
                               c.isCorrect
-                                ? 'border-amber-400/50 bg-amber-400/10 text-amber-300'
-                                : 'border-slate-600 text-slate-400'
+                                ? 'border-amber-400 bg-amber-50 text-amber-900 font-medium'
+                                : 'border-slate-300 text-slate-700'
                             }`}
                           >
                             {isExpanded && <span className="font-bold shrink-0">{cIdx + 1}.</span>}
@@ -325,7 +325,7 @@ export default function EditorPage() {
                           </span>
                         ))}
                         {!isExpanded && q.choices.length > 4 && (
-                          <span className="text-xs px-2 py-0.5 text-slate-500">+{q.choices.length - 4}개</span>
+                          <span className="text-xs px-2 py-0.5 text-slate-600">+{q.choices.length - 4}개</span>
                         )}
                       </div>
                     )}
@@ -336,21 +336,21 @@ export default function EditorPage() {
                     <button
                       type="button"
                       onClick={() => toggleExpand(q.id)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+                      className="p-2 rounded-lg text-slate-600 hover:text-black hover:bg-slate-100 transition-colors cursor-pointer"
                       title={isExpanded ? '접기' : '펼치기'}
                     >
                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={() => openEdit(q)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+                      className="p-2 rounded-lg text-slate-600 hover:text-black hover:bg-slate-100 transition-colors cursor-pointer"
                       title="편집"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setDeleteTarget(q)}
-                      className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-colors cursor-pointer"
+                      className="p-2 rounded-lg text-slate-600 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                       title="삭제"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -391,10 +391,10 @@ export default function EditorPage() {
 
       {/* 삭제 확인 모달 */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="bg-slate-800 rounded-2xl p-6 max-w-sm w-full border border-slate-700 space-y-4">
-            <h3 className="text-lg font-bold text-white">문제 삭제</h3>
-            <p className="text-slate-300 text-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white rounded-xl p-6 max-w-sm w-full border-[1.7px] border-black shadow-[3px_3px_0_#000000] space-y-4">
+            <h3 className="text-lg font-bold text-black">문제 삭제</h3>
+            <p className="text-slate-700 text-sm">
               이 문제를 삭제하시겠습니까? 되돌릴 수 없습니다.
             </p>
             <div className="flex justify-end gap-3">

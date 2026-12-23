@@ -267,8 +267,8 @@ export default function PlayerGamePage() {
         )}
 
         {/* 문제 내용 */}
-        <div className="bg-slate-800 rounded-2xl p-5 border border-slate-700">
-          <p className="text-white text-lg leading-relaxed text-center">
+        <div className="bg-white rounded-xl p-5 border-[1.7px] border-black shadow-[2px_2px_0_#000000]">
+          <p className="text-black text-lg leading-relaxed text-center">
             <MathText text={question.content} />
           </p>
         </div>
@@ -283,8 +283,8 @@ export default function PlayerGamePage() {
               onKeyDown={e => e.key === 'Enter' && !submitted && handleSubmit()}
               disabled={submitted}
               placeholder="정답을 입력하세요"
-              className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white
-                text-center text-lg focus:outline-none focus:border-amber-400 disabled:opacity-60"
+              className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-3 text-black
+                text-center text-lg placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-60"
             />
             {!submitted && (
               <button
@@ -362,8 +362,8 @@ export default function PlayerGamePage() {
         )}
 
         {submitted && !feedback && (
-          <div className="rounded-2xl p-5 text-center bg-slate-800 border border-slate-700">
-            <p className="text-slate-400">답변이 제출되었습니다. 기다려주세요...</p>
+          <div className="rounded-xl p-5 text-center bg-slate-100 border border-slate-300">
+            <p className="text-black">답변이 제출되었습니다. 기다려주세요...</p>
           </div>
         )}
       </main>

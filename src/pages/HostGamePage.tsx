@@ -107,17 +107,17 @@ export default function HostGamePage() {
             <img src={question.imageUrl} alt="" className="w-full max-h-48 object-contain rounded-xl border border-slate-700" />
           )}
           {/* 문제 내용 */}
-          <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-            <p className="text-white text-xl leading-relaxed">
+          <div className="bg-white rounded-xl p-6 border-[1.7px] border-black shadow-[2px_2px_0_#000000]">
+            <p className="text-black text-xl leading-relaxed">
               <MathText text={question.content} />
             </p>
           </div>
 
           {/* 정답 공개 */}
           {showAnswer && (
-            <div className="bg-green-500/10 border border-green-500/40 rounded-xl p-4">
-              <p className="text-xs text-green-400 font-semibold mb-1">정답</p>
-              <p className="text-white text-lg font-bold">
+            <div className="bg-green-50 border border-green-400 rounded-xl p-4">
+              <p className="text-xs text-green-700 font-semibold mb-1">정답</p>
+              <p className="text-black text-lg font-bold">
                 <MathText text={getCorrectDisplay(question)} />
               </p>
             </div>

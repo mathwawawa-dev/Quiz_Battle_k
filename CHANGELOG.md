@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.41_20261223_1321_남색박스제거및검정글씨전환 | 전역 남은 `#1D293D`(`slate-800`) 계열 박스 배경(`Editor`, `ExcelImportModal`, `HostLobby`, `HostGame`, `HostGoldQuest`, `PlayerJoin`, `PlayerGame`, `PlayerGoldQuest` 보상/제출) 제거 및 내부 텍스트를 검정(`text-black`)으로 전환 |
 | v1.11.40_20261223_1318_보물아이콘1회바운스 | `PlayerGoldQuestPage` 보물 획득 결과 화면의 아이콘(주머니 등) 무한 바운스(`animate-bounce`)를 1회 바운스 후 정지(`animate-bounce-once`)로 변경 |
 | v1.11.39_20261223_1315_보물상자숫자키선택지원 | `PlayerGoldQuestPage` 보물상자 선택 단계(`phase === 'chest'`)에서 상단 숫자키(`1`~`3`) 및 넘버패드(`Numpad1`~`Numpad3`)로 상자 선택 지원 |
 | v1.11.38_20261223_1313_함정토스트문구및바운스제거 | `PlayerGoldQuestPage` 함정으로 골드를 잃었을 때 "훔쳐갔습니다" 대신 "함정으로 골드 ~G를 잃었습니다!"로 토스트 문구 분기 및 토스트 `animate-bounce` 제거 |

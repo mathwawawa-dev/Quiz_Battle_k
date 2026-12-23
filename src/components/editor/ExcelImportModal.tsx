@@ -156,27 +156,27 @@ export default function ExcelImportModal({ onImport, onClose }: ExcelImportModal
           </div>
 
           {/* 문제 목록 테이블 */}
-          <div className="overflow-x-auto max-h-[400px] overflow-y-auto rounded-xl border border-slate-700">
+          <div className="overflow-x-auto max-h-[400px] overflow-y-auto rounded-xl border border-slate-300 bg-white">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-slate-800 border-b border-slate-700">
+              <thead className="sticky top-0 bg-slate-100 border-b border-slate-300">
                 <tr>
-                  <th className="text-left px-3 py-2 text-slate-400 font-semibold w-10">행</th>
-                  <th className="text-left px-3 py-2 text-slate-400 font-semibold w-20">유형</th>
-                  <th className="text-left px-3 py-2 text-slate-400 font-semibold">문제 내용</th>
-                  <th className="text-left px-3 py-2 text-slate-400 font-semibold w-12">시간</th>
-                  <th className="text-left px-3 py-2 text-slate-400 font-semibold w-12">배점</th>
-                  <th className="text-left px-3 py-2 text-slate-400 font-semibold w-10">상태</th>
+                  <th className="text-left px-3 py-2 text-slate-700 font-semibold w-10">행</th>
+                  <th className="text-left px-3 py-2 text-slate-700 font-semibold w-20">유형</th>
+                  <th className="text-left px-3 py-2 text-slate-700 font-semibold">문제 내용</th>
+                  <th className="text-left px-3 py-2 text-slate-700 font-semibold w-12">시간</th>
+                  <th className="text-left px-3 py-2 text-slate-700 font-semibold w-12">배점</th>
+                  <th className="text-left px-3 py-2 text-slate-700 font-semibold w-10">상태</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map(row => (
                   <tr
                     key={row.rowNum}
-                    className={`border-b border-slate-700/50 ${
-                      row.error ? 'bg-red-900/10' : 'hover:bg-slate-700/30'
+                    className={`border-b border-slate-200 ${
+                      row.error ? 'bg-red-50' : 'hover:bg-slate-50'
                     }`}
                   >
-                    <td className="px-3 py-2 text-slate-500">{row.rowNum}</td>
+                    <td className="px-3 py-2 text-slate-600">{row.rowNum}</td>
                     <td className="px-3 py-2">
                       <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${
                         TYPE_COLORS[row.question.type] ?? ''
@@ -184,21 +184,21 @@ export default function ExcelImportModal({ onImport, onClose }: ExcelImportModal
                         {TYPE_LABELS[row.question.type] ?? '-'}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-white max-w-xs">
+                    <td className="px-3 py-2 text-black max-w-xs">
                       {row.error ? (
-                        <span className="text-red-400 text-xs">{row.error}</span>
+                        <span className="text-red-600 text-xs">{row.error}</span>
                       ) : (
                         <span className="line-clamp-1">
                           <MathText text={row.question.content} />
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-slate-400">{row.question.timeLimit}초</td>
-                    <td className="px-3 py-2 text-slate-400">{row.question.points}점</td>
+                    <td className="px-3 py-2 text-slate-700">{row.question.timeLimit}초</td>
+                    <td className="px-3 py-2 text-slate-700">{row.question.points}점</td>
                     <td className="px-3 py-2">
                       {row.error
-                        ? <XCircle className="w-4 h-4 text-red-400" />
-                        : <CheckCircle className="w-4 h-4 text-green-400" />
+                        ? <XCircle className="w-4 h-4 text-red-600" />
+                        : <CheckCircle className="w-4 h-4 text-green-600" />
                       }
                     </td>
                   </tr>
@@ -208,7 +208,7 @@ export default function ExcelImportModal({ onImport, onClose }: ExcelImportModal
           </div>
 
           {/* 버튼 */}
-          <div className="flex justify-end gap-3 pt-2 border-t border-slate-700">
+          <div className="flex justify-end gap-3 pt-2 border-t border-slate-200">
             <Button variant="ghost" onClick={onClose}>취소</Button>
             <Button
               onClick={handleImport}

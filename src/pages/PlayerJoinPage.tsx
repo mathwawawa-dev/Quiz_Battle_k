@@ -328,8 +328,8 @@ export default function PlayerJoinPage() {
                 onKeyDown={e => e.key === 'Enter' && handleJoin()}
                 placeholder="1307안중근"
                 autoFocus
-                className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white text-center
-                  text-lg font-bold placeholder-slate-600 focus:outline-none focus:border-amber-400"
+                className="w-full bg-white border-2 border-black rounded-xl px-4 py-3 text-black text-center
+                  text-lg font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
               />
             </div>
             {error && <p className="text-red-400 text-sm text-center">{error}</p>}
@@ -351,12 +351,12 @@ export default function PlayerJoinPage() {
         {/* ── 대기실 단계 ── */}
         {step === 'waiting' && (
           <div className="text-center space-y-6">
-            <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8">
-              <p className="text-slate-400 text-sm mb-2">참여 완료!</p>
-              <p className="text-3xl font-black text-white mb-1">
+            <div className="bg-white border-[1.7px] border-black shadow-[3px_3px_0_#000000] rounded-xl p-8">
+              <p className="text-slate-600 text-sm mb-2">참여 완료!</p>
+              <p className="text-3xl font-black text-black mb-1">
                 {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}
               </p>
-              <p className="text-slate-500 text-xs">선생님이 게임을 시작할 때까지 기다려주세요.</p>
+              <p className="text-slate-600 text-xs">선생님이 게임을 시작할 때까지 기다려주세요.</p>
             </div>
 
             {/* 대기 애니메이션 */}

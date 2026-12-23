@@ -791,7 +791,7 @@ export default function PlayerGoldQuestPage() {
             <button
               onClick={handleSubmitAnswer}
               disabled={selectedChoices.length === 0}
-              className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer disabled:bg-slate-800 disabled:text-slate-500"
+              className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
             >
               선택 완료 ({selectedChoices.length}개)
             </button>
@@ -918,14 +918,14 @@ export default function PlayerGoldQuestPage() {
       {/* ── 4. 보상 공개 연출 단계 ── */}
       {phase === 'reward' && currentReward && (
         <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center space-y-6 animate-[fadeIn_0.3s_ease]">
-          <div className="bg-gradient-to-b from-amber-500/20 to-slate-900 border-2 border-amber-400 rounded-3xl p-8 w-full shadow-2xl space-y-4">
+          <div className="bg-amber-50 border-2 border-black shadow-[3px_3px_0_#000000] rounded-2xl p-8 w-full space-y-4">
             <span className="text-6xl inline-block animate-bounce-once">{currentReward.icon}</span>
-            <h2 className="text-2xl font-black text-amber-300">{currentReward.label}</h2>
-            <p className="text-slate-300 text-sm">{currentReward.desc}</p>
+            <h2 className="text-2xl font-black text-black">{currentReward.label}</h2>
+            <p className="text-slate-700 text-sm">{currentReward.desc}</p>
 
-            <div className="pt-2 border-t border-slate-800">
-              <p className="text-xs text-slate-400">내 현재 골드</p>
-              <p className="text-3xl font-black text-amber-400 font-mono mt-0.5 flex items-center justify-center gap-1">
+            <div className="pt-2 border-t border-amber-200">
+              <p className="text-xs text-slate-600">내 현재 골드</p>
+              <p className="text-3xl font-black text-amber-700 font-mono mt-0.5 flex items-center justify-center gap-1">
                 <AnimatedCounter value={myGold} />
                 <span>G</span>
               </p>
