@@ -20,22 +20,22 @@ export default function Modal({ title, onClose, children, size = 'lg' }: ModalPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className={`w-full ${sizes[size]} bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 flex flex-col max-h-[90vh]`}>
+      <div className={`w-full ${sizes[size]} bg-white rounded-xl shadow-[3px_3px_0_#000000] border-[1.7px] border-black flex flex-col max-h-[90vh]`}>
         {/* 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 shrink-0">
-          <h2 className="text-lg font-bold text-white">{title}</h2>
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 shrink-0">
+          <h2 className="text-lg font-bold text-black truncate">{title}</h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+            className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-black hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
         {/* 내용 */}
-        <div className="overflow-y-auto flex-1 px-6 py-5">
+        <div className="overflow-y-auto flex-1 px-6 py-5 text-slate-900">
           {children}
         </div>
       </div>

@@ -356,34 +356,34 @@ export default function QuestionSetsPage() {
       {modeModalTarget && (
         <Modal title={`게임 시작 — ${modeModalTarget.title}`} onClose={() => setModeModalTarget(null)} size="lg">
           <div className="space-y-6">
-            <p className="text-slate-400 text-sm">진행할 게임 모드를 선택해주세요.</p>
+            <p className="text-slate-600 text-sm">진행할 게임 모드를 선택해주세요.</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* 골드 퀘스트 모드 카드 */}
               <button
                 type="button"
                 onClick={() => setChosenMode('gold_quest')}
-                className={`text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                className={`text-left p-5 rounded-xl border-[1.7px] transition-all cursor-pointer flex flex-col justify-between ${
                   chosenMode === 'gold_quest'
-                    ? 'border-amber-400 bg-amber-500/10 ring-2 ring-amber-400/20'
-                    : 'border-slate-700 bg-slate-800 hover:border-slate-600'
+                    ? 'border-black bg-amber-50 shadow-[2px_2px_0_#000000]'
+                    : 'border-slate-300 bg-white hover:border-slate-500'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
                       <Coins className="w-6 h-6" />
                     </div>
-                    <span className="bg-amber-400 text-slate-900 text-xs font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="bg-amber-400 text-black text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border border-black/20">
                       <Sparkles className="w-3 h-3" /> 인기 모드
                     </span>
                   </div>
-                  <h3 className="text-lg font-black text-white mb-1">골드 퀘스트</h3>
-                  <p className="text-slate-400 text-xs leading-relaxed">
+                  <h3 className="text-lg font-bold text-black mb-1">골드 퀘스트</h3>
+                  <p className="text-slate-600 text-xs leading-relaxed">
                     학생이 각자의 속도로 문제를 풀고, 정답 시 3개의 상자 중 하나를 열어 골드를 획득·차감하거나 상대의 골드를 훔쳐옵니다!
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-700/60 text-xs text-amber-300 font-semibold">
+                <div className="mt-4 pt-3 border-t border-amber-200 text-xs text-amber-800 font-semibold">
                   ✓ 개별 페이스 풀이 + 상자 뽑기 + 골드 훔치기/맞바꾸기
                 </div>
               </button>
@@ -392,27 +392,27 @@ export default function QuestionSetsPage() {
               <button
                 type="button"
                 onClick={() => setChosenMode('classic')}
-                className={`text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                className={`text-left p-5 rounded-xl border-[1.7px] transition-all cursor-pointer flex flex-col justify-between ${
                   chosenMode === 'classic'
-                    ? 'border-slate-400 bg-slate-500/10 ring-2 ring-slate-400/20'
-                    : 'border-slate-700 bg-slate-800 hover:border-slate-600'
+                    ? 'border-black bg-slate-100 shadow-[2px_2px_0_#000000]'
+                    : 'border-slate-300 bg-white hover:border-slate-500'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-400/20 text-slate-400 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center">
                       {/* <Trophy className="w-6 h-6" /> */}
                     </div>
-                    <span className="bg-slate-700 text-slate-300 text-xs font-semibold px-2 py-0.5 rounded-full">
+                    <span className="bg-slate-200 text-slate-700 text-xs font-semibold px-2 py-0.5 rounded-full">
                       기본형
                     </span>
                   </div>
-                  <h3 className="text-lg font-black text-white mb-1">클래식 퀴즈</h3>
-                  <p className="text-slate-400 text-xs leading-relaxed">
+                  <h3 className="text-lg font-bold text-black mb-1">클래식 퀴즈</h3>
+                  <p className="text-slate-600 text-xs leading-relaxed">
                     선생님이 한 문제씩 넘기며 모든 학생이 같은 문제를 동시에 풀고 실시간 정답 통계와 순위를 확인합니다.
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-700/60 text-xs text-slate-400 font-semibold">
+                <div className="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-600 font-semibold">
                   ✓ 교사 제어 + 전원 동시 풀이 + 정통 퀴즈 쇼
                 </div>
               </button>
@@ -420,10 +420,9 @@ export default function QuestionSetsPage() {
 
             {/* 골드 퀘스트 선택 시 시간 제한 설정 */}
             {chosenMode === 'gold_quest' && (
-
-              <div className="bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-200">
-                  <Clock className="w-4 h-4 text-amber-400" />
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <Clock className="w-4 h-4 text-amber-600" />
                   <span>게임 제한 시간 설정</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
@@ -432,10 +431,10 @@ export default function QuestionSetsPage() {
                       key={mins}
                       type="button"
                       onClick={() => setTimeLimitMinutes(mins)}
-                      className={`py-2 px-3 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
+                      className={`py-2 px-3 rounded-lg text-sm font-bold transition-colors cursor-pointer border ${
                         timeLimitMinutes === mins
-                          ? 'bg-amber-400 text-slate-900'
-                          : 'bg-slate-800 text-slate-400 hover:text-white'
+                          ? 'bg-amber-400 text-black border-black'
+                          : 'bg-white text-slate-600 border-slate-300 hover:text-black hover:border-slate-500'
                       }`}
                     >
                       {mins}분
@@ -446,12 +445,12 @@ export default function QuestionSetsPage() {
               </div>
             )}
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-slate-800">
+            <div className="flex justify-end gap-3 pt-2 border-t border-slate-200">
               <Button variant="ghost" onClick={() => setModeModalTarget(null)}>취소</Button>
               <Button
                 onClick={handleConfirmStartGame}
                 disabled={startingGame}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000000]"
               >
                 <Play className="w-4 h-4" />
                 {startingGame ? '방 생성 중...' : '대기실 생성하기 →'}
