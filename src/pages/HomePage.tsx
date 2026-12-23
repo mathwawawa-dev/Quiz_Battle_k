@@ -64,14 +64,14 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-slate-900 flex flex-col items-center justify-center p-6">
-      {/* 시스템 건의 메일 버튼 (대문03 참고) */}
+      {/* 시스템 건의 메일 버튼 (대문03 디자인 적용) */}
       <a
         href={SUGGEST_MAIL_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-200 text-slate-900 text-xs sm:text-sm font-bold shadow-lg shadow-amber-400/20 transition-colors cursor-pointer"
+        className="absolute top-5 right-5 px-2 py-1.5 sm:px-3 sm:py-2 md:px-4 md:py-2 border-2 border-[#1b2433] bg-white text-gray-900 rounded-lg inline-flex items-center gap-1.5 md:gap-2 text-[9px] min-[380px]:text-[10px] sm:text-xs md:text-sm font-bold shadow-[3px_3px_0_#1b2433] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#1b2433] transition-all cursor-pointer font-sans active:translate-x-[3px] active:translate-y-[3px] active:shadow-none whitespace-nowrap"
       >
-        <MessageCircle className="w-4 h-4 text-slate-900" />
+        <MessageCircle className="w-4 h-4 text-gray-900" />
         시스템 건의
       </a>
 
@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-600 text-xs">
-        v1.11.6_20261223_1032_게임참여버튼웜허니색상
+        v1.11.7_20261223_1033_시스템건의대문03디자인
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
