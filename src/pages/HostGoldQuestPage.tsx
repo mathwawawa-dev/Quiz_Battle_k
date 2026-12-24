@@ -99,9 +99,9 @@ export default function HostGoldQuestPage() {
 
         {/* 타이머 & 종료 버튼 */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 bg-slate-100 border border-slate-300 px-4 py-2 rounded-xl">
+          <div className="h-12 flex items-center gap-2 bg-slate-100 border border-slate-300 px-4 rounded-xl">
             <Clock className={`w-5 h-5 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
-            <span className={`text-2xl font-black font-mono ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
+            <span className={`text-2xl font-black font-mono leading-none ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
               {isUnlimited ? '∞' : formatTime(timeLeft)}
             </span>
           </div>
@@ -110,7 +110,7 @@ export default function HostGoldQuestPage() {
             variant="danger"
             onClick={handleEndGame}
             disabled={ending}
-            className="flex items-center gap-1.5"
+            className="h-12 flex items-center gap-1.5 border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all"
           >
             <Square className="w-4 h-4 fill-current" />
             <span>{ending ? '종료 중...' : '게임 종료'}</span>
