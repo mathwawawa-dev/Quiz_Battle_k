@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Home, Download, Medal } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Home, Download, Medal, ChevronDown } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { getGameSession, getPlayers } from '../lib/firebase'
 import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
 import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
@@ -290,14 +290,15 @@ export default function ResultPage() {
           {extraMyEntry && renderPlayerRow(extraMyEntry.player, extraMyEntry.rank)}
         </div>
 
-        {/* 호스트 나머지 순위 보기 토글 */}
+        {/* 호스트 나머지 순위 보기 토글 (추천 1: 텍스트 링크 + 꺾쇠) */}
         {isHost && remainingCount > 0 && (
           <button
             type="button"
             onClick={() => setShowAllRanks(prev => !prev)}
-            className="w-full py-2.5 rounded-xl border-[1.5px] border-slate-400 bg-white hover:bg-slate-50 text-sm font-bold text-slate-900 transition-colors cursor-pointer"
+            className="mt-1 w-full py-2 flex items-center justify-center gap-1.5 bg-transparent text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
           >
-            {showAllRanks ? '상위 3등만 보기' : `나머지 순위 보기 (${remainingCount}명)`}
+            <span>{showAllRanks ? '상위 순위만 보기' : `나머지 순위 보기 (${remainingCount}명)`}</span>
+            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showAllRanks ? 'rotate-180' : ''}`} />
           </button>
         )}
 
