@@ -229,11 +229,11 @@ export default function PlayerGamePage() {
     )
   }
 
-  const timePct = Math.round((timeLeft / (question.timeLimit || 30)) * 100)
+  const timePct = Math.min(100, Math.max(0, Math.round((timeLeft / (question.timeLimit || 30)) * 100)))
   const timerColor = timeLeft > 10 ? 'bg-green-500' : timeLeft > 5 ? 'bg-yellow-500' : 'bg-red-500'
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col overflow-x-hidden">
       {/* 상단 바 */}
       <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -268,7 +268,7 @@ export default function PlayerGamePage() {
       </header>
 
       {/* 타이머 바 */}
-      <div className="h-1.5 bg-slate-200">
+      <div className="h-1.5 bg-slate-200 overflow-hidden">
         <div
           className={`h-full transition-all duration-1000 ${timerColor}`}
           style={{ width: `${timePct}%` }}
