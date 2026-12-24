@@ -20,7 +20,7 @@ function getOrdinal(n: number): { num: number; suf: string } {
 function OrdinalBadge({ rank, isMine: _isMine }: { rank: number; isMine: boolean }) {
   const { num, suf } = getOrdinal(rank)
   return (
-    <span className="min-w-[2.8em] text-center text-lg font-black shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900">
+    <span className="min-w-[2.8em] text-center text-lg font-normal shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900">
       {num}
       {suf}
     </span>
