@@ -4,6 +4,7 @@ import { Clock, Volume2, VolumeX } from 'lucide-react' // Trophy 아이콘 임�
 import { getPlayer, submitPlayerAnswer } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
+import { usePreventGameExit } from '../hooks/usePreventGameExit'
 import { checkAnswer, SS, getSavedPlayerSession } from '../utils/gameUtils'
 import { playCorrectSound, playWrongSound, isSoundMuted, toggleSoundMute } from '../utils/soundEffects'
 import MathText from '../components/ui/MathText'
@@ -43,6 +44,7 @@ export default function PlayerGamePage() {
   })
 
   const { session } = useGameSession(sessionId ?? null)
+  usePreventGameExit(session?.status === 'in_progress')
   const questionSetId = session?.questionSetId ?? ''
   const { questions } = useQuestions(questionSetId)
 

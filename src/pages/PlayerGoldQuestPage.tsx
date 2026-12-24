@@ -5,6 +5,7 @@ import { adjustPlayerGold, setPlayerGold } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePlayers } from '../hooks/usePlayers'
+import { usePreventGameExit } from '../hooks/usePreventGameExit'
 import { checkAnswer, SS, getSavedPlayerSession } from '../utils/gameUtils'
 import {
   playCorrectSound,
@@ -97,6 +98,7 @@ export default function PlayerGoldQuestPage() {
   })
 
   const { session } = useGameSession(sessionId ?? null)
+  usePreventGameExit(session?.status === 'in_progress')
   const questionSetId = session?.questionSetId ?? ''
   const { questions } = useQuestions(questionSetId)
   const { players } = usePlayers(sessionId ?? null)
