@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.126_20261225_0315_호스트3위접기자동저장및GASNo열추가
+        v1.11.127_20261225_0327_게임중및호스트골드폰트결과화면통일
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

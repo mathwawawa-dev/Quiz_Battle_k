@@ -87,7 +87,13 @@ export default function HostGoldQuestPage() {
                 {players.length}명 참여 중
               </span>
             </div>
-            <p className="text-xs text-slate-500">총 누적 골드: <span className="text-amber-600 font-bold">{totalGoldInPlay.toLocaleString()} G</span></p>
+            <p className="text-xs text-slate-500">
+              총 누적 골드:{' '}
+              <span className="font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
+                {totalGoldInPlay.toLocaleString()}
+                <span className="ml-[0.12em]">G</span>
+              </span>
+            </p>
           </div>
         </div>
 
@@ -122,8 +128,9 @@ export default function HostGoldQuestPage() {
               <span className="text-3xl mb-1">🥈</span>
               <p className="text-xs text-slate-600 font-semibold">2위</p>
               <p className="text-lg font-bold text-black truncate max-w-[180px]">{rankedPlayers[1]?.nickname ?? '-'}</p>
-              <p className="text-2xl font-black text-slate-800 mt-1">
-                {(rankedPlayers[1]?.gold ?? 0).toLocaleString()} <span className="text-xs text-amber-600">G</span>
+              <p className="text-2xl font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline mt-1">
+                {(rankedPlayers[1]?.gold ?? 0).toLocaleString()}
+                <span className="ml-[0.12em]">G</span>
               </p>
             </div>
 
@@ -137,8 +144,9 @@ export default function HostGoldQuestPage() {
                 <Sparkles className="w-3.5 h-3.5" /> 현재 1위
               </p>
               <p className="text-2xl font-black text-black truncate max-w-[220px]">{rankedPlayers[0]?.nickname ?? '-'}</p>
-              <p className="text-4xl font-black text-amber-700 mt-1">
-                {(rankedPlayers[0]?.gold ?? 0).toLocaleString()} <span className="text-sm">G</span>
+              <p className="text-4xl font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline mt-1">
+                {(rankedPlayers[0]?.gold ?? 0).toLocaleString()}
+                <span className="ml-[0.12em]">G</span>
               </p>
             </div>
 
@@ -147,8 +155,9 @@ export default function HostGoldQuestPage() {
               <span className="text-3xl mb-1">🥉</span>
               <p className="text-xs text-slate-600 font-semibold">3위</p>
               <p className="text-lg font-bold text-black truncate max-w-[180px]">{rankedPlayers[2]?.nickname ?? '-'}</p>
-              <p className="text-2xl font-black text-amber-700 mt-1">
-                {(rankedPlayers[2]?.gold ?? 0).toLocaleString()} <span className="text-xs text-amber-600">G</span>
+              <p className="text-2xl font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline mt-1">
+                {(rankedPlayers[2]?.gold ?? 0).toLocaleString()}
+                <span className="ml-[0.12em]">G</span>
               </p>
             </div>
           </div>
@@ -175,8 +184,9 @@ export default function HostGoldQuestPage() {
                       </span>
                       <span className="text-black text-base truncate max-w-[200px]">{player.nickname}</span>
                     </span>
-                    <span className="font-mono font-black text-amber-700 text-base">
-                      {gold.toLocaleString()} G
+                    <span className="font-bold text-black text-base tabular-nums tracking-tight leading-none inline-flex items-baseline">
+                      {gold.toLocaleString()}
+                      <span className="ml-[0.12em]">G</span>
                     </span>
                   </div>
 

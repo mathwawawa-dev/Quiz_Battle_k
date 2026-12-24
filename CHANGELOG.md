@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.127_20261225_0327_게임중및호스트골드폰트결과화면통일 | `PlayerGoldQuestPage`(상단 보유골드·보상 패널) 및 `HostGoldQuestPage`(헤더 총 누적·1~3위 포디움·실시간 랭킹)의 골드 수치 폰트를 결과 화면(`font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline` + `ml-[0.12em]` `G`)과 통일 |
 | v1.11.126_20261225_0315_호스트3위접기자동저장및GASNo열추가 | `ResultPage` 호스트 화면 기본 3등까지 표시 + `나머지 순위 보기` 토글 버튼, 종료 진입 시 Google Sheets 자동 저장(세션당 1회), `gas/Code.gs` `게임결과` 시트 A열 `No` 추가(기존 열 우측 1칸 이동, 첫 참가자 행에만 경기 번호 기록) |
 | v1.11.125_20261225_0301_결과화면호스트세트명숨김및랜덤문구 | `ResultPage` 호스트 화면 문제 세트명 숨김(주석 처리), 순위별 랜덤 축하/격려 문구(`RANK1_MESSAGES` 9종 / `TOP3_MESSAGES` 11종 / `OTHER_MESSAGES` 3종) 적용 |
 | v1.11.124_20261225_0246_내순위스카이블루및정답전체라벨변경 | `ResultPage` 내 순위 행 색상을 추천 4(스카이 블루 `bg-sky-100`)로 변경, 요약 박스 좌측 라벨 `정답` → `정답 / 전체`로 변경 |
