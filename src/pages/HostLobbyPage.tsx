@@ -109,7 +109,7 @@ export default function HostLobbyPage() {
               {isGoldQuest ? (
                 <>
                   <Coins className="w-3.5 h-3.5" />
-                  골드 퀘스트 ({Math.round((session.timeLimitSeconds || 300) / 60)}분)
+                  골드 퀘스트 ({session.timeLimitSeconds === 0 ? '무제한 ∞' : `${Math.round((session.timeLimitSeconds || 300) / 60)}분`})
                 </>
               ) : (
                 <>클래식 퀴즈</>
@@ -216,7 +216,7 @@ export default function HostLobbyPage() {
                 autoFocus
                 placeholder="닉네임 입력"
                 className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-2.5 text-black
-                  font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-black/15"
+                  font-semibold placeholder:text-slate-400 focus:outline-none focus:border-black"
               />
             </div>
             {manageError && <p className="text-red-600 text-xs font-medium">{manageError}</p>}

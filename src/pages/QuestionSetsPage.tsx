@@ -466,23 +466,27 @@ export default function QuestionSetsPage() {
                   <Clock className="w-4 h-4 text-amber-600" />
                   <span>게임 제한 시간 설정</span>
                 </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[3, 5, 7, 10].map(mins => (
+                <div className="grid grid-cols-5 gap-2">
+                  {[3, 5, 7, 10, 0].map(mins => (
                     <button
                       key={mins}
                       type="button"
                       onClick={() => setTimeLimitMinutes(mins)}
-                      className={`py-2 px-3 rounded-lg text-sm font-bold transition-colors cursor-pointer border ${
+                      className={`py-2 px-2 rounded-lg text-sm font-bold transition-colors cursor-pointer border whitespace-nowrap ${
                         timeLimitMinutes === mins
                           ? 'bg-amber-400 text-black border-black'
                           : 'bg-white text-slate-600 border-slate-300 hover:text-black hover:border-slate-500'
                       }`}
                     >
-                      {mins}분
+                      {mins === 0 ? '∞ 무제한' : `${mins}분`}
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-slate-500">지정된 시간이 지나면 게임이 자동으로 종료되고 최종 순위가 공개됩니다.</p>
+                <p className="text-xs text-slate-500">
+                  {timeLimitMinutes === 0
+                    ? '제한 시간 없이 진행되며, 선생님이 직접 게임을 종료할 수 있습니다.'
+                    : '지정된 시간이 지나면 게임이 자동으로 종료되고 최종 순위가 공개됩니다.'}
+                </p>
                 <label className="flex items-center gap-2.5 pt-2 border-t border-slate-200 cursor-pointer select-none">
                   <input
                     type="checkbox"

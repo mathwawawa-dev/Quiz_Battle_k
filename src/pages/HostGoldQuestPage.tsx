@@ -19,9 +19,12 @@ export default function HostGoldQuestPage() {
   const maxGold = Math.max(...rankedPlayers.map(p => p.gold ?? 0), 100)
   const totalGoldInPlay = rankedPlayers.reduce((sum, p) => sum + (p.gold ?? 0), 0)
 
-  // 타이머 계산 (startedAt 기준)
+  const isUnlimited = session?.timeLimitSeconds === 0
+
+  // 타이머 계산 (startedAt 기준, 0초 = 무제한)
   useEffect(() => {
     if (!session || session.status !== 'in_progress') return
+    if (session.timeLimitSeconds === 0) return
 
     const totalSeconds = session.timeLimitSeconds || 300
     const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : Date.now()
@@ -91,9 +94,9 @@ export default function HostGoldQuestPage() {
         {/* 타이머 & 종료 버튼 */}
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 bg-slate-100 border border-slate-300 px-4 py-2 rounded-xl">
-            <Clock className={`w-5 h-5 ${timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
-            <span className={`text-2xl font-black font-mono ${timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
-              {formatTime(timeLeft)}
+            <Clock className={`w-5 h-5 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
+            <span className={`text-2xl font-black font-mono ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
+              {isUnlimited ? '∞' : formatTime(timeLeft)}
             </span>
           </div>
 

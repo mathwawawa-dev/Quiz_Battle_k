@@ -165,7 +165,7 @@ export default function ResultPage() {
                   {gameMode === 'gold_quest' ? (
                     <>
                       <p className="text-amber-600 font-black text-lg font-mono">{player.gold.toLocaleString()} G</p>
-                      <p className="text-slate-500 text-xs">{player.score.toLocaleString()}점</p>
+                      {/* <p className="text-slate-500 text-xs">{player.score.toLocaleString()}점</p> */}
                     </>
                   ) : (
                     <>

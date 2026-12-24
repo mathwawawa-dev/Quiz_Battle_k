@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.82_20261224_2210_결과중복점수숨김및무제한옵션추가 | `ResultPage` 골드 퀘스트 순위에서 중복 `점` 표기 주석 처리, `HostLobbyPage` 참가자 관리 닉네임 입력창 포커스 회색 링 제거, `QuestionSetsPage`·`HostLobbyPage`·`HostGoldQuestPage`·`PlayerGoldQuestPage`에 `∞ 무제한`(`timeLimitSeconds: 0`) 옵션 추가 |
 | v1.11.81_20261224_1458_게임코드입력창회색링제거 | `PlayerJoinPage` 게임 코드 입력창의 포커스 외곽 연한 회색 테두리(`focus:ring-2 focus:ring-slate-300`) 제거 |
 | v1.11.80_20261224_1450_불러오는중하단선정렬 | `QuestionSetsPage` `내 문제 세트`와 `불러오는 중` 정렬을 `items-center`에서 `items-baseline`으로 변경해 글자 하단선(베이스라인) 일치 |
 | v1.11.79_20261224_1445_문제세트새로고침UI및아이콘변경 | `QuestionSetsPage` 새로고침 시 기존 목록이 밀리지 않도록 `내 문제 세트` 우측에 `불러오는 중`(`.loading-dots`) 표시, 새로고침 아이콘을 `crossword` SVG로 교체 |

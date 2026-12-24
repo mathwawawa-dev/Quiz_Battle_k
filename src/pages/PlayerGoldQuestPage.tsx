@@ -131,11 +131,13 @@ export default function PlayerGoldQuestPage() {
     setSoundMuted(toggleSoundMute())
   }
 
-  // 남은 세션 시간
+  // 남은 세션 시간 (0초 = 무제한)
   const [timeLeft, setTimeLeft] = useState(300)
+  const isUnlimited = session?.timeLimitSeconds === 0
 
   useEffect(() => {
     if (!session || session.status !== 'in_progress') return
+    if (session.timeLimitSeconds === 0) return
     const totalSecs = session.timeLimitSeconds || 300
     const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : Date.now()
 
@@ -661,9 +663,9 @@ export default function PlayerGoldQuestPage() {
 
           {/* 남은 시간 타이머 */}
           <div className="h-8 flex items-center gap-1 bg-slate-100 border border-slate-300 px-2.5 rounded-lg text-xs">
-            <Clock className={`w-3.5 h-3.5 ${timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
-            <span className={`font-mono font-bold ${timeLeft <= 30 ? 'text-red-500' : 'text-slate-900'}`}>
-              {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
+            <Clock className={`w-3.5 h-3.5 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
+            <span className={`font-mono font-bold ${!isUnlimited && timeLeft <= 30 ? 'text-red-500' : 'text-slate-900'}`}>
+              {isUnlimited ? '∞' : `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
             </span>
           </div>
         </div>
