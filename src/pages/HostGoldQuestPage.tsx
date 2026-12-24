@@ -4,6 +4,7 @@ import { Clock, Square, AlertCircle } from 'lucide-react' // Trophy 아이콘 �
 import { useGameSession } from '../hooks/useGameSession'
 import { usePlayers } from '../hooks/usePlayers'
 import Button from '../components/ui/Button'
+import Modal from '../components/ui/Modal'
 
 function getOrdinal(n: number): { num: number; suf: string } {
   const m100 = n % 100
@@ -22,6 +23,7 @@ export default function HostGoldQuestPage() {
   const { players } = usePlayers(sessionId ?? null)
 
   const [ending, setEnding] = useState(false)
+  const [confirmEndOpen, setConfirmEndOpen] = useState(false)
   const [timeLeft, setTimeLeft] = useState<number>(300)
 
   // 골드 기준 내림차순 정렬
@@ -161,13 +163,48 @@ export default function HostGoldQuestPage() {
       {/* 우측 하단 고정 게임 종료 버튼 */}
       <Button
         variant="danger"
-        onClick={handleEndGame}
+        onClick={() => setConfirmEndOpen(true)}
         disabled={ending}
         className="fixed bottom-6 right-6 z-20 h-12 flex items-center gap-1.5 border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all"
       >
         <Square className="w-4 h-4 fill-current" />
         <span>{ending ? '종료 중...' : '게임 종료'}</span>
       </Button>
+
+      {/* 게임 종료 확인 모달 */}
+      {confirmEndOpen && (
+        <Modal title="게임 종료" onClose={() => !ending && setConfirmEndOpen(false)} size="md">
+          <div className="space-y-4">
+            <p className="text-sm text-slate-700 leading-relaxed">
+              정말로 게임을 종료하시겠습니까?<br />
+              현재까지의 골드로 최종 순위가 집계되고 모든 참가자가 결과 화면으로 이동합니다.
+            </p>
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConfirmEndOpen(false)}
+                disabled={ending}
+                className="border-[1.5px] border-black text-black hover:bg-slate-100 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
+              >
+                취소
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={async () => {
+                  setConfirmEndOpen(false)
+                  await handleEndGame()
+                }}
+                disabled={ending}
+                className="border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
+              >
+                {ending ? '종료 중...' : '게임 종료'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }
