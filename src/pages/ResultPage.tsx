@@ -145,7 +145,7 @@ export default function ResultPage() {
       <div
         key={player.id}
         className={`flex items-center gap-3 rounded-xl px-4 py-[14px] bg-white text-lg leading-none ${
-          isMine ? 'border-2 border-black' : 'border-[1.5px] border-slate-200'
+          isMine ? 'border-2 border-black' : 'border-[1.5px] border-slate-400'
         }`}
       >
         <OrdinalBadge rank={rank} isMine={isMine} />
