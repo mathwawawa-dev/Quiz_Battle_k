@@ -159,11 +159,10 @@ export default function HostLobbyPage() {
           <div className="flex items-center gap-2 mb-3">
             <Users className="w-5 h-5 text-slate-500" />
             <h2 className="text-slate-900 font-bold">참가자 ({players.length}명)</h2>
-            {players.length === 0 ? (
+            {players.length === 0 && (
               <span className="text-slate-500 text-sm ml-1">— 학생들이 참여하기를 기다리는 중...</span>
-            ) : (
-              <span className="text-slate-500 text-xs ml-1">— 닉네임 클릭 시 수정/추방</span>
             )}
+            {/* <span className="text-slate-500 text-xs ml-1">— 닉네임 클릭 시 수정/추방</span> */}
           </div>
 
           <div className="flex flex-wrap gap-2">
