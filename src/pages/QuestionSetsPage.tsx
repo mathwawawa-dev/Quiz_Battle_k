@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Pencil, Trash2, Play, Coins, Clock, Sparkles, FileSpreadsheet, Settings2, RefreshCw } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Plus, Pencil, Trash2, Play, Coins, Clock, Sparkles, FileSpreadsheet, Settings2 } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { nanoid } from 'nanoid'
 import { useQuestionSets } from '../hooks/useQuestionSets'
 import { createGameSession } from '../lib/firebase'
@@ -168,21 +168,44 @@ export default function QuestionSetsPage() {
 
       <main className="max-w-4xl mx-auto px-6 py-8">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-black text-slate-900">내 문제 세트</h1>
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="text-2xl font-black text-slate-900 whitespace-nowrap">내 문제 세트</h1>
+            {loading && (
+              <span className="text-sm font-medium text-slate-500 whitespace-nowrap">
+                불러오는 중<span className="loading-dots" />
+              </span>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => refetch()}
             disabled={loading}
             title="Google Drive에서 문제 세트 목록 새로고침"
-            className="h-[36px] px-3 bg-white hover:bg-slate-100 disabled:opacity-60 text-black border-[1.5px] border-black rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer disabled:cursor-not-allowed"
+            className="h-[36px] px-3 bg-white hover:bg-slate-100 disabled:opacity-60 text-black border-[1.5px] border-black rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer disabled:cursor-not-allowed shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              className={loading ? 'animate-spin' : ''}
+            >
+              <path
+                fill="currentColor"
+                fillRule="evenodd"
+                d="M13.197 5H11.5a.5.5 0 0 0 0 1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-1 0v1.893A7 7 0 1 0 14.694 10.047a.5.5 0 0 0-.956-.293A6 6 0 1 1 13.197 5Z"
+              />
+            </svg>
             새로고침
           </button>
         </div>
 
-        {loading && (
-          <div className="text-slate-500 text-center py-16">불러오는 중...</div>
+        {loading && sets.length === 0 && (
+          <div className="text-slate-500 text-center py-16">
+            불러오는 중<span className="loading-dots" />
+          </div>
         )}
         {error && (
           <div className="text-red-600 text-center py-8 bg-red-50 rounded-xl border border-red-200">
