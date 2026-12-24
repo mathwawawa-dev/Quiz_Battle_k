@@ -176,14 +176,32 @@ export default function ResultPage() {
     )
   }
 
-  const myNickname = sessionStorage.getItem(SS.NICKNAME) ?? getSavedPlayerSession()?.nickname
-  const myRank = players.findIndex(p => p.nickname === myNickname) + 1
-  const myPlayer = myRank > 0 ? players[myRank - 1] : null
+  // 동점자 공동 순위 계산 (예: 100, 100, 0 → 1, 1, 3)
+  const rankedEntries = players.reduce<Array<{ player: Player; rank: number; value: number }>>(
+    (acc, player, idx) => {
+      const value = gameMode === 'gold_quest' ? player.gold : player.score
+      const prev = acc[idx - 1]
+      const rank = prev && prev.value === value ? prev.rank : idx + 1
+      acc.push({ player, rank, value })
+      return acc
+    },
+    []
+  )
 
-  // 호스트 기본 상위 3등(버튼으로 전체 펼치기), 학생 상위 3등 + (4위 초과 시 세로 ⋮) + 내 등수
-  const topPlayers = isHost ? (showAllRanks ? players : players.slice(0, 3)) : players.slice(0, 3)
-  const showEllipsis = !isHost && myRank > 4
-  const extraMyPlayer = !isHost && myRank > 3 ? myPlayer : null
+  const myNickname = sessionStorage.getItem(SS.NICKNAME) ?? getSavedPlayerSession()?.nickname
+  const myEntryIdx = rankedEntries.findIndex(e => e.player.nickname === myNickname)
+  const myEntry = myEntryIdx >= 0 ? rankedEntries[myEntryIdx] : null
+  const myRank = myEntry?.rank ?? 0
+  const myPlayer = myEntry?.player ?? null
+
+  // 기본 노출: 3등 이내 전원 (공동 1등이 3명 초과면 모두 포함)
+  const defaultTopEntries = rankedEntries.filter(e => e.rank <= 3)
+  const remainingCount = rankedEntries.length - defaultTopEntries.length
+  const visibleEntries = isHost
+    ? (showAllRanks ? rankedEntries : defaultTopEntries)
+    : defaultTopEntries
+  const showEllipsis = !isHost && myEntry !== null && myEntry.rank > 3 && myEntryIdx > defaultTopEntries.length
+  const extraMyEntry = !isHost && myEntry !== null && myEntry.rank > 3 ? myEntry : null
 
   // 학생 정답률 계산
   let correctCount = 0
@@ -259,7 +277,7 @@ export default function ResultPage() {
         </h2>
 
         <div className="space-y-2">
-          {topPlayers.map((player, i) => renderPlayerRow(player, i + 1))}
+          {visibleEntries.map(entry => renderPlayerRow(entry.player, entry.rank))}
 
           {showEllipsis && (
             <div className="flex flex-col items-center gap-1 py-1.5" aria-hidden="true">
@@ -269,17 +287,17 @@ export default function ResultPage() {
             </div>
           )}
 
-          {extraMyPlayer && renderPlayerRow(extraMyPlayer, myRank)}
+          {extraMyEntry && renderPlayerRow(extraMyEntry.player, extraMyEntry.rank)}
         </div>
 
         {/* 호스트 나머지 순위 보기 토글 */}
-        {isHost && players.length > 3 && (
+        {isHost && remainingCount > 0 && (
           <button
             type="button"
             onClick={() => setShowAllRanks(prev => !prev)}
             className="w-full py-2.5 rounded-xl border-[1.5px] border-slate-400 bg-white hover:bg-slate-50 text-sm font-bold text-slate-900 transition-colors cursor-pointer"
           >
-            {showAllRanks ? '상위 3등만 보기' : `나머지 순위 보기 (${players.length - 3}명)`}
+            {showAllRanks ? '상위 3등만 보기' : `나머지 순위 보기 (${remainingCount}명)`}
           </button>
         )}
 
