@@ -175,7 +175,7 @@ export default function ResultPage() {
             {isHost || myRank <= 0
               ? '게임 종료!'
               : myRank === 1
-              ? '우승! (1등)'
+              ? '우승! 1등!'
               : myRank <= 3
               ? `${myRank}등! 축하해요`
               : `${myRank}등! 수고했어요`}
@@ -209,7 +209,7 @@ export default function ResultPage() {
 
         {/* 학생 정답률 요약 (C-5) */}
         {!isHost && answeredTotal > 0 && (
-          <div className="mt-8 border-[1.5px] border-slate-400 rounded-xl grid grid-cols-[1fr_1px_1fr] items-center py-3 px-2 text-center bg-white">
+          <div className="mt-14 border-[1.5px] border-slate-400 rounded-xl grid grid-cols-[1fr_1px_1fr] items-center py-3 px-2 text-center bg-white">
             <div>
               <p className="text-xs font-bold text-black mb-1">정답 개수</p>
               <p className="text-[22px] font-black text-slate-900 tabular-nums leading-tight">
