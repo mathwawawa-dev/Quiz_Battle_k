@@ -292,7 +292,7 @@ export default function PlayerJoinPage() {
                 autoFocus
                 className="w-full bg-white border-2 border-black rounded-xl px-4 py-3 text-black text-center
                   text-3xl font-black tracking-[0.4em] placeholder-slate-400
-                  focus:outline-none focus:border-black focus:ring-2 focus:ring-slate-300"
+                  focus:outline-none focus:border-black"
               />
             </div>
             {error && <p className="text-red-400 text-sm text-center">{error}</p>}
