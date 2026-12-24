@@ -247,39 +247,37 @@ export default function ResultPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      {/* 헤더 */}
-      <header className="bg-white border-b border-transparent px-6 pt-4 pb-4">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          {/* <Trophy className="w-8 h-8 text-white" /> */}
-          <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
-          <button
-            type="button"
-            onClick={handleGoHome}
-            title="홈으로"
-            aria-label="홈으로"
-            className="btn-shimmer-soft w-10 h-10 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center cursor-pointer shrink-0"
-          >
-            <Home className="w-5 h-5" />
-          </button>
-        </div>
-        <div className="text-center">
-          <h1 className="text-slate-900 text-3xl font-black">
-            {isHost || myRank <= 0
-              ? '게임 종료!'
-              : myRank === 1
-              ? `1등! ${RANK1_MESSAGES[Math.floor(msgSeed * RANK1_MESSAGES.length)]}`
-              : myRank <= 3
-              ? `${myRank}등! ${TOP3_MESSAGES[Math.floor(msgSeed * TOP3_MESSAGES.length)]}`
-              : `${myRank}등! ${OTHER_MESSAGES[Math.floor(msgSeed * OTHER_MESSAGES.length)]}`}
-          </h1>
-          {/* {isHost && questionSet && (
-            <p className="text-slate-500 mt-1 text-sm">{questionSet.title}</p>
-          )} */}
-        </div>
+      {/* 헤더 (추천 1: 1줄 고정 + 불투명 흰색 + 하단 검정 선 2px) */}
+      <header className="sticky top-0 z-20 bg-white border-b-2 border-black px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
+        {/* <Trophy className="w-8 h-8 text-white" /> */}
+        <span className="text-sm sm:text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight whitespace-nowrap shrink-0">
+          Quiz Battle K
+        </span>
+        <h1 className="text-slate-900 text-sm sm:text-xl font-black text-center truncate">
+          {isHost || myRank <= 0
+            ? '게임 종료!'
+            : myRank === 1
+            ? `1등! ${RANK1_MESSAGES[Math.floor(msgSeed * RANK1_MESSAGES.length)]}`
+            : myRank <= 3
+            ? `${myRank}등! ${TOP3_MESSAGES[Math.floor(msgSeed * TOP3_MESSAGES.length)]}`
+            : `${myRank}등! ${OTHER_MESSAGES[Math.floor(msgSeed * OTHER_MESSAGES.length)]}`}
+        </h1>
+        {/* {isHost && questionSet && (
+          <p className="text-slate-500 mt-1 text-sm">{questionSet.title}</p>
+        )} */}
+        <button
+          type="button"
+          onClick={handleGoHome}
+          title="홈으로"
+          aria-label="홈으로"
+          className="btn-shimmer-soft w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center cursor-pointer shrink-0"
+        >
+          <Home className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
       </header>
 
       {/* 리더보드 */}
-      <main className="flex-1 max-w-xl mx-auto w-full px-4 pt-2 pb-6 space-y-3">
+      <main className="flex-1 max-w-xl mx-auto w-full px-4 pt-5 pb-6 space-y-3">
         <div className="space-y-2">
           {visibleEntries.map(entry => renderPlayerRow(entry.player, entry.rank))}
 
