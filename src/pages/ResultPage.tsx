@@ -116,7 +116,7 @@ export default function ResultPage() {
               <p className="text-slate-900 text-4xl font-black">
                 {myRank <= 3 ? MEDAL_ICONS[myRank - 1] : `${myRank}위`}
               </p>
-              <p className="text-amber-600 font-black">
+              <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
                 {(gameMode === 'gold_quest'
                   ? players[myRank - 1]?.gold
                   : players[myRank - 1]?.score
@@ -168,7 +168,7 @@ export default function ResultPage() {
                 <div className="text-right shrink-0">
                   {gameMode === 'gold_quest' ? (
                     <>
-                      <p className="text-amber-600 font-black text-lg font-mono">
+                      <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
                         {player.gold.toLocaleString()}
                         <span className="ml-[0.12em]">G</span>
                       </p>
@@ -176,7 +176,7 @@ export default function ResultPage() {
                     </>
                   ) : (
                     <>
-                      <p className="text-amber-600 font-black text-lg font-mono">
+                      <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
                         {player.score.toLocaleString()}
                         <span className="ml-[0.12em]">G</span>
                       </p>
