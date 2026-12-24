@@ -12,6 +12,7 @@ import {
   subscribePlayer,
 } from '../lib/firebase'
 import { getSavedPlayerSession, savePlayerSession, clearPlayerSession, SS, type SavedPlayerSession } from '../utils/gameUtils'
+import { preloadQuestionSet } from '../hooks/useQuestions'
 import Button from '../components/ui/Button'
 
 type Step = 'pin' | 'nickname' | 'waiting'
@@ -30,7 +31,7 @@ export default function PlayerJoinPage() {
   const [savedSession, setSavedSession] = useState<SavedPlayerSession | null>(null)
 
   // 세션 정보 (PIN 확인 후 채워짐)
-  const sessionRef = useRef<{ id: string; status: string; pin: string; gameMode: string } | null>(null)
+  const sessionRef = useRef<{ id: string; status: string; pin: string; gameMode: string; questionSetId?: string } | null>(null)
   const pinInputRef = useRef<HTMLInputElement>(null)
 
   // 게임 코드 입력 단계 진입 시 항상 입력창에 자동 포커스
@@ -96,6 +97,7 @@ export default function PlayerJoinPage() {
         status: session.status,
         pin: savedSession.pin ?? '',
         gameMode: session.gameMode ?? 'classic',
+        questionSetId: session.questionSetId,
       }
       setStep('waiting')
     }
@@ -125,6 +127,7 @@ export default function PlayerJoinPage() {
       status: data.status,
       pin: data.pin,
       gameMode: data.gameMode ?? 'classic',
+      questionSetId: data.questionSetId,
     }
     setSessionStatus(data.status)
     setStep('nickname')
@@ -196,7 +199,15 @@ export default function PlayerJoinPage() {
     const sid = sessionRef.current?.id ?? getSavedPlayerSession()?.sessionId
     if (!sid) return
 
+    // 대기실에서 문제 세트 미리 불러오기 (게임 시작 시 로딩 0초)
+    if (sessionRef.current?.questionSetId) {
+      void preloadQuestionSet(sessionRef.current.questionSetId)
+    }
+
     const unsubscribe = subscribeGameSession(sid, updated => {
+      if (updated?.questionSetId) {
+        void preloadQuestionSet(updated.questionSetId)
+      }
       if (updated && updated.status === 'in_progress') {
         const mode = updated.gameMode ?? sessionRef.current?.gameMode ?? 'classic'
         const path = mode === 'gold_quest'

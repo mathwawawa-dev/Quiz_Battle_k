@@ -4,7 +4,43 @@ import { getSetFromDrive, saveSetToDrive, type DriveSetData } from '../lib/gas'
 import { patchCachedQuestionSetMeta } from './useQuestionSets'
 import type { Question, NewQuestion } from '../types'
 
-export function useQuestions(questionSetId: string) {
+const QUESTIONS_CACHE_PREFIX = 'qbk_questions_cache_v1_'
+
+function readQuestionSetCache(questionSetId: string): DriveSetData | null {
+  if (!questionSetId) return null
+  try {
+    const raw = sessionStorage.getItem(QUESTIONS_CACHE_PREFIX + questionSetId)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as DriveSetData
+    return Array.isArray(parsed?.questions) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function writeQuestionSetCache(questionSetId: string, data: DriveSetData) {
+  if (!questionSetId) return
+  try {
+    sessionStorage.setItem(QUESTIONS_CACHE_PREFIX + questionSetId, JSON.stringify(data))
+  } catch {
+    // sessionStorage 용량 초과/차단 시 무시
+  }
+}
+
+/** 대기실에서 게임 시작 전에 문제 세트를 미리 내려받아 sessionStorage에 캐시 */
+export async function preloadQuestionSet(questionSetId: string): Promise<void> {
+  if (!questionSetId) return
+  if (readQuestionSetCache(questionSetId)) return
+  try {
+    const data = await getSetFromDrive(questionSetId)
+    writeQuestionSetCache(questionSetId, data)
+  } catch {
+    // 사전 로딩 실패 시 게임 진입 시점에 정상 재시도
+  }
+}
+
+export function useQuestions(questionSetId: string, options?: { useCache?: boolean }) {
+  const useCache = Boolean(options?.useCache)
   const [setMeta, setSetMeta] = useState<Omit<DriveSetData, 'questions'> | null>(null)
   const [questions, setQuestions] = useState<Question[]>([])
   const [loading, setLoading] = useState(true)
@@ -12,34 +48,48 @@ export function useQuestions(questionSetId: string) {
   const [isDirty, setIsDirty] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const applyDriveData = useCallback((data: DriveSetData) => {
+    setSetMeta({
+      id: data.id,
+      title: data.title,
+      description: data.description,
+      createdAt: data.createdAt,
+      updatedAt: data.updatedAt,
+    })
+    const sorted = [...(data.questions || [])].sort(
+      (a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)
+    )
+    setQuestions(sorted)
+    setIsDirty(false)
+  }, [])
+
   const fetchQuestions = useCallback(async () => {
     if (!questionSetId) {
       setLoading(false)
       return
     }
+    if (useCache) {
+      const cached = readQuestionSetCache(questionSetId)
+      if (cached) {
+        applyDriveData(cached)
+        setError(null)
+        setLoading(false)
+        return
+      }
+    }
     setLoading(true)
     setError(null)
     try {
       const data = await getSetFromDrive(questionSetId)
-      setSetMeta({
-        id: data.id,
-        title: data.title,
-        description: data.description,
-        createdAt: data.createdAt,
-        updatedAt: data.updatedAt,
-      })
-      const sorted = [...(data.questions || [])].sort(
-        (a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)
-      )
-      setQuestions(sorted)
-      setIsDirty(false)
+      writeQuestionSetCache(questionSetId, data)
+      applyDriveData(data)
     } catch (err) {
       setError(err instanceof Error ? err.message : '문제를 불러오지 못했습니다.')
       setQuestions([])
     } finally {
       setLoading(false)
     }
-  }, [questionSetId])
+  }, [questionSetId, useCache, applyDriveData])
 
   useEffect(() => { fetchQuestions() }, [fetchQuestions])
 
@@ -60,6 +110,12 @@ export function useQuestions(questionSetId: string) {
         ...base,
         questions: normalized,
       })
+      const savedData: DriveSetData = {
+        ...base,
+        updatedAt: saved.updatedAt,
+        questions: normalized,
+      }
+      writeQuestionSetCache(questionSetId, savedData)
       setSetMeta({ ...base, updatedAt: saved.updatedAt })
       setQuestions(normalized)
       patchCachedQuestionSetMeta(questionSetId, {

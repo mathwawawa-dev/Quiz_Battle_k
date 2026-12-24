@@ -24,7 +24,7 @@ export default function HostGamePage() {
   const [advancing, setAdvancing] = useState(false)
 
   const questionSetId = session?.questionSetId ?? ''
-  const { questions } = useQuestions(questionSetId)
+  const { questions } = useQuestions(questionSetId, { useCache: true })
 
   const qIdx      = session?.currentQuestionIndex ?? 0
   const question  = questions[qIdx]

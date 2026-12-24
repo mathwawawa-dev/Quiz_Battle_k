@@ -100,7 +100,7 @@ export default function PlayerGoldQuestPage() {
   const { session } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
   const questionSetId = session?.questionSetId ?? ''
-  const { questions } = useQuestions(questionSetId)
+  const { questions } = useQuestions(questionSetId, { useCache: true })
   const { players } = usePlayers(sessionId ?? null)
 
   // 현재 나의 플레이어 정보

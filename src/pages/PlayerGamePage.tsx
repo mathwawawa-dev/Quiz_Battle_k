@@ -46,7 +46,7 @@ export default function PlayerGamePage() {
   const { session } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
   const questionSetId = session?.questionSetId ?? ''
-  const { questions } = useQuestions(questionSetId)
+  const { questions } = useQuestions(questionSetId, { useCache: true })
 
   // 현재 문제
   const qIdx     = session?.currentQuestionIndex ?? 0
