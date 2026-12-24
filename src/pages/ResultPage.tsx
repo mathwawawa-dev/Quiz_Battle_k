@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Home, Download, Medal, ChevronDown } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Home, Download, ChevronDown } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { getGameSession, getPlayers } from '../lib/firebase'
 import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
 import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
@@ -248,7 +248,7 @@ export default function ResultPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
-      <header className="bg-white border-b border-transparent px-6 pt-4 pb-8">
+      <header className="bg-white border-b border-transparent px-6 pt-4 pb-4">
         <div className="flex items-center justify-start gap-2 mb-4">
           {/* <Trophy className="w-8 h-8 text-white" /> */}
           <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
@@ -270,12 +270,7 @@ export default function ResultPage() {
       </header>
 
       {/* 리더보드 */}
-      <main className="flex-1 max-w-xl mx-auto w-full px-4 py-6 space-y-3">
-        <h2 className="text-slate-900 font-bold text-lg flex items-center gap-2">
-          <Medal className="w-5 h-5 text-amber-500" />
-          {gameMode === 'gold_quest' ? '최종 골드 순위' : '최종 순위'}
-        </h2>
-
+      <main className="flex-1 max-w-xl mx-auto w-full px-4 pt-2 pb-6 space-y-3">
         <div className="space-y-2">
           {visibleEntries.map(entry => renderPlayerRow(entry.player, entry.rank))}
 

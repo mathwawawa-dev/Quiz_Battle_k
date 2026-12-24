@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.137_20261225_0445_나머지순위보기텍스트링크꺾쇠적용
+        v1.11.138_20261225_0500_최종순위제목삭제및홈버튼샘플제작
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}
