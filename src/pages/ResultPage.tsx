@@ -21,12 +21,12 @@ function OrdinalBadge({ rank, isMine }: { rank: number; isMine: boolean }) {
   const { num, suf } = getOrdinal(rank)
   return (
     <span
-      className={`min-w-[44px] text-center py-1 px-1.5 rounded-lg text-[15px] font-black shrink-0 inline-flex items-start justify-center leading-none tabular-nums ${
-        isMine ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+      className={`min-w-[44px] text-center py-1 px-1.5 rounded-lg text-[15px] font-black shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900 border ${
+        isMine ? 'border-slate-900' : 'border-slate-400'
       }`}
     >
       {num}
-      <sup className="text-[0.58em] font-extrabold ml-[1px] top-[0.05em] relative">{suf}</sup>
+      {suf}
     </span>
   )
 }
@@ -207,14 +207,14 @@ export default function ResultPage() {
         {!isHost && answeredTotal > 0 && (
           <div className="mt-4 border-[1.5px] border-slate-200 rounded-xl grid grid-cols-[1fr_1px_1fr] items-center py-3 px-2 text-center bg-white">
             <div>
-              <p className="text-xs font-bold text-slate-500 mb-1">정답 개수</p>
+              <p className="text-xs font-bold text-black mb-1">정답 개수</p>
               <p className="text-[22px] font-black text-slate-900 tabular-nums leading-tight">
                 {correctCount} / {answeredTotal}
               </p>
             </div>
             <div className="h-10 bg-slate-200" />
             <div>
-              <p className="text-xs font-bold text-slate-500 mb-1">정답률</p>
+              <p className="text-xs font-bold text-black mb-1">정답률</p>
               <p className={`text-[30px] font-black tabular-nums leading-none ${accuracyColor}`}>
                 {accuracyPct}%
               </p>
