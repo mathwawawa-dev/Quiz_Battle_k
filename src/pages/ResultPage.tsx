@@ -3,11 +3,33 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Home, Download, Medal } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { getGameSession, getPlayers } from '../lib/firebase'
 import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
-import { SS, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
+import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
-import type { Player, QuestionSet } from '../types'
+import type { Player, Question, QuestionSet } from '../types'
 
-const MEDAL_ICONS = ['🥇', '🥈', '🥉']
+function getOrdinal(n: number): { num: number; suf: string } {
+  const m100 = n % 100
+  if (m100 >= 11 && m100 <= 13) return { num: n, suf: 'th' }
+  const m10 = n % 10
+  if (m10 === 1) return { num: n, suf: 'st' }
+  if (m10 === 2) return { num: n, suf: 'nd' }
+  if (m10 === 3) return { num: n, suf: 'rd' }
+  return { num: n, suf: 'th' }
+}
+
+function OrdinalBadge({ rank, isMine }: { rank: number; isMine: boolean }) {
+  const { num, suf } = getOrdinal(rank)
+  return (
+    <span
+      className={`min-w-[44px] text-center py-1 px-1.5 rounded-lg text-[15px] font-black shrink-0 inline-flex items-start justify-center leading-none tabular-nums ${
+        isMine ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+      }`}
+    >
+      {num}
+      <sup className="text-[0.58em] font-extrabold ml-[1px] top-[0.05em] relative">{suf}</sup>
+    </span>
+  )
+}
 
 export default function ResultPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
@@ -15,6 +37,7 @@ export default function ResultPage() {
 
   const [players, setPlayers]     = useState<Player[]>([])
   const [questionSet, setQuestionSet] = useState<QuestionSet | null>(null)
+  const [questions, setQuestions] = useState<Question[]>([])
   const [gameMode, setGameMode]   = useState<string>('classic')
   const [loading, setLoading]     = useState(true)
   const [saving, setSaving]       = useState(false)
@@ -42,6 +65,7 @@ export default function ResultPage() {
               createdAt: qs.createdAt,
               updatedAt: qs.updatedAt,
             })
+            setQuestions(qs.questions ?? [])
           }
         } catch {
           // 문제 세트를 찾지 못해도 결과 화면은 표시
@@ -94,7 +118,53 @@ export default function ResultPage() {
   }
 
   const myNickname = sessionStorage.getItem(SS.NICKNAME) ?? getSavedPlayerSession()?.nickname
-  // const myRank  = players.findIndex(p => p.nickname === myNickname) + 1
+  const myRank = players.findIndex(p => p.nickname === myNickname) + 1
+  const myPlayer = myRank > 0 ? players[myRank - 1] : null
+
+  // 학생 화면: 상위 3등 + (4위 초과 시 세로 ⋮) + 내 등수
+  const topPlayers = isHost ? players : players.slice(0, 3)
+  const showEllipsis = !isHost && myRank > 4
+  const extraMyPlayer = !isHost && myRank > 3 ? myPlayer : null
+
+  // 학생 정답률 계산
+  let correctCount = 0
+  let answeredTotal = 0
+  if (!isHost && myPlayer && questions.length > 0) {
+    const qMap = new Map(questions.map(q => [q.id, q]))
+    Object.entries(myPlayer.answers ?? {}).forEach(([qId, ans]) => {
+      const q = qMap.get(qId)
+      if (!q) return
+      answeredTotal += 1
+      if (checkAnswer(q, ans)) correctCount += 1
+    })
+  }
+  const accuracyPct = answeredTotal > 0 ? Math.round((correctCount / answeredTotal) * 100) : 0
+  const accuracyColor =
+    accuracyPct >= 80 ? 'text-green-500' : accuracyPct >= 50 ? 'text-amber-500' : 'text-red-500'
+
+  const renderPlayerRow = (player: Player, rank: number) => {
+    const isMine = !isHost && player.nickname === myNickname
+    const value = gameMode === 'gold_quest' ? player.gold : player.score
+    return (
+      <div
+        key={player.id}
+        className={`flex items-center gap-[10px] rounded-xl px-[14px] py-[10px] bg-white ${
+          isMine ? 'border-2 border-black' : 'border-[1.5px] border-slate-200'
+        }`}
+      >
+        <OrdinalBadge rank={rank} isMine={isMine} />
+        <span className={`flex-1 text-sm text-slate-900 truncate ${isMine ? 'font-black' : 'font-bold'}`}>
+          {player.nickname}
+        </span>
+        <div className="text-right shrink-0">
+          <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
+            {value.toLocaleString()}
+            <span className="ml-[0.12em]">G</span>
+          </p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
@@ -109,23 +179,6 @@ export default function ResultPage() {
           {isHost && questionSet && (
             <p className="text-slate-500 mt-1 text-sm">{questionSet.title}</p>
           )}
-          {/* 내 순위 (플레이어 뷰) - 임시 주석 처리
-          {!isHost && myRank > 0 && (
-            <div className="mt-4 inline-block bg-amber-50 border-[1.7px] border-black rounded-2xl px-6 py-3">
-              <p className="text-slate-600 text-sm font-bold">내 최종 순위</p>
-              <p className="text-slate-900 text-4xl font-black">
-                {myRank <= 3 ? MEDAL_ICONS[myRank - 1] : `${myRank}위`}
-              </p>
-              <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
-                {(gameMode === 'gold_quest'
-                  ? players[myRank - 1]?.gold
-                  : players[myRank - 1]?.score
-                )?.toLocaleString()}
-                <span className="ml-[0.12em]">G</span>
-              </p>
-            </div>
-          )}
-          */}
         </div>
       </header>
 
@@ -137,58 +190,37 @@ export default function ResultPage() {
         </h2>
 
         <div className="space-y-2">
-          {players.map((player, i) => {
-            const isMine = player.nickname === myNickname
-            return (
-              <div
-                key={player.id}
-                className={`flex items-center gap-4 rounded-2xl px-5 py-3 border transition-colors ${
-                  i === 0
-                    ? 'bg-amber-50 border-amber-300'
-                    : i === 1
-                    ? 'bg-slate-100 border-slate-300'
-                    : i === 2
-                    ? 'bg-orange-50 border-orange-300'
-                    : isMine
-                    ? 'bg-blue-50 border-blue-300'
-                    : 'bg-white border-slate-200'
-                }`}
-              >
-                {/* 순위 */}
-                <span className="text-2xl w-8 text-center shrink-0">
-                  {i < 3 ? MEDAL_ICONS[i] : <span className="text-slate-500 font-bold text-lg">{i + 1}</span>}
-                </span>
+          {topPlayers.map((player, i) => renderPlayerRow(player, i + 1))}
 
-                {/* 닉네임 */}
-                <span className={`flex-1 font-bold truncate ${isMine ? 'text-blue-700' : 'text-slate-900'}`}>
-                  {player.nickname}
-                  {isMine && <span className="ml-1 text-xs text-blue-600">(나)</span>}
-                </span>
+          {showEllipsis && (
+            <div className="flex flex-col items-center gap-1 py-1.5" aria-hidden="true">
+              <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
+              <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
+              <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
+            </div>
+          )}
 
-                {/* 점수/골드 */}
-                <div className="text-right shrink-0">
-                  {gameMode === 'gold_quest' ? (
-                    <>
-                      <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
-                        {player.gold.toLocaleString()}
-                        <span className="ml-[0.12em]">G</span>
-                      </p>
-                      {/* <p className="text-slate-500 text-xs">{player.score.toLocaleString()}점</p> */}
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
-                        {player.score.toLocaleString()}
-                        <span className="ml-[0.12em]">G</span>
-                      </p>
-                      {/* <p className="text-amber-600 text-xs">골드 {player.gold.toLocaleString()}</p> */}
-                    </>
-                  )}
-                </div>
-              </div>
-            )
-          })}
+          {extraMyPlayer && renderPlayerRow(extraMyPlayer, myRank)}
         </div>
+
+        {/* 학생 정답률 요약 (C-5) */}
+        {!isHost && answeredTotal > 0 && (
+          <div className="mt-4 border-[1.5px] border-slate-200 rounded-xl grid grid-cols-[1fr_1px_1fr] items-center py-3 px-2 text-center bg-white">
+            <div>
+              <p className="text-xs font-bold text-slate-500 mb-1">정답 개수</p>
+              <p className="text-[22px] font-black text-slate-900 tabular-nums leading-tight">
+                {correctCount} / {answeredTotal}
+              </p>
+            </div>
+            <div className="h-10 bg-slate-200" />
+            <div>
+              <p className="text-xs font-bold text-slate-500 mb-1">정답률</p>
+              <p className={`text-[30px] font-black tabular-nums leading-none ${accuracyColor}`}>
+                {accuracyPct}%
+              </p>
+            </div>
+          </div>
+        )}
       </main>
 
       {/* 하단 버튼 */}
