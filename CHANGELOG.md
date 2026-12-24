@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.115_20261225_0204_서수위첨자공식표현디버그샘플제작 | 서수 위첨자(`st/nd/rd/th`) 공식 표준 3종(`<sup>`, `items-start`, `font-variant-position: super`) 및 실시간 디버그 슬라이더 샘플 HTML(`서수위첨자_디버그샘플.html`) 제작 |
 | v1.11.114_20261225_0201_결과화면헤더등수표시및서수높이보정 | `ResultPage` 학생 화면 상단 제목을 `게임 종료!` 대신 `{myRank}등!`으로 표시, 순위 서수(`st/nd/rd/th`)의 과도한 위첨자 높이를 `inline-flex items-baseline` + `-translate-y-[0.28em]`으로 보정 |
 | v1.11.113_20261225_0156_결과화면정답률테두리선투명및서수좌측정렬 | `ResultPage` 정답 개수/정답률 박스 테두리·구분선 `border-slate-400`/`bg-slate-400` 통일, 헤더 하단 선 투명화(`border-transparent`), 순위 서수(`1st`/`2nd` 등) 좌측 정렬 + 작은 위첨자(`sup`) 복원 |
 | v1.11.112_20261225_0154_결과화면순위행테두리선명화 | `ResultPage` 일반 순위 행 테두리 색상을 `border-slate-200`에서 `border-slate-400`으로 선명하게 변경 (`OrdinalBadge` 투명 유지) |
