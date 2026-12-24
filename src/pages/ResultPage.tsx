@@ -7,6 +7,38 @@ import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../u
 import Button from '../components/ui/Button'
 import type { Player, Question, QuestionSet } from '../types'
 
+const RANK1_MESSAGES = [
+  '대단합니다!',
+  '완벽한 승리!',
+  '최고의 실력!',
+  '압도적인 승리!',
+  '놀라운 실력!',
+  '최고의 플레이!',
+  '전설의 탄생!',
+  '오늘의 챔피언!',
+  '멋진 우승입니다!',
+]
+
+const TOP3_MESSAGES = [
+  '축하합니다!',
+  '멋진 실력!',
+  '훌륭합니다!',
+  '정말 잘했어요!',
+  '대단한 활약!',
+  '멋진 승부!',
+  '실력 발휘 성공!',
+  'TOP 3 달성!',
+  '눈부신 활약!',
+  '빛나는 성과!',
+  '실력자 인정!',
+]
+
+const OTHER_MESSAGES = [
+  '좋은 도전이었어요!',
+  '멋진 승부였어요!',
+  '다시 도전하세요!',
+]
+
 function getOrdinal(n: number): { num: number; suf: string } {
   const m100 = n % 100
   if (m100 >= 11 && m100 <= 13) return { num: n, suf: 'th' }
@@ -38,6 +70,7 @@ export default function ResultPage() {
   const [loading, setLoading]     = useState(true)
   const [saving, setSaving]       = useState(false)
   const [saved, setSaved]         = useState(false)
+  const [msgSeed]                 = useState(() => Math.random())
 
   const isHost = !!sessionStorage.getItem('gq_host_pin')
 
@@ -177,14 +210,14 @@ export default function ResultPage() {
             {isHost || myRank <= 0
               ? '게임 종료!'
               : myRank === 1
-              ? '1등! 대단해요!'
+              ? `1등! ${RANK1_MESSAGES[Math.floor(msgSeed * RANK1_MESSAGES.length)]}`
               : myRank <= 3
-              ? `${myRank}등! 축하해요`
-              : `${myRank}등! 수고했어요`}
+              ? `${myRank}등! ${TOP3_MESSAGES[Math.floor(msgSeed * TOP3_MESSAGES.length)]}`
+              : `${myRank}등! ${OTHER_MESSAGES[Math.floor(msgSeed * OTHER_MESSAGES.length)]}`}
           </h1>
-          {isHost && questionSet && (
+          {/* {isHost && questionSet && (
             <p className="text-slate-500 mt-1 text-sm">{questionSet.title}</p>
-          )}
+          )} */}
         </div>
       </header>
 
