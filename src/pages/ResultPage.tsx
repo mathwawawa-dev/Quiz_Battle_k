@@ -94,7 +94,7 @@ export default function ResultPage() {
   }
 
   const myNickname = sessionStorage.getItem(SS.NICKNAME) ?? getSavedPlayerSession()?.nickname
-  const myRank     = players.findIndex(p => p.nickname === myNickname) + 1
+  // const myRank  = players.findIndex(p => p.nickname === myNickname) + 1
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
@@ -109,7 +109,7 @@ export default function ResultPage() {
           {isHost && questionSet && (
             <p className="text-slate-500 mt-1 text-sm">{questionSet.title}</p>
           )}
-          {/* 내 순위 (플레이어 뷰) */}
+          {/* 내 순위 (플레이어 뷰) - 임시 주석 처리
           {!isHost && myRank > 0 && (
             <div className="mt-4 inline-block bg-amber-50 border-[1.7px] border-black rounded-2xl px-6 py-3">
               <p className="text-slate-600 text-sm font-bold">내 최종 순위</p>
@@ -125,6 +125,7 @@ export default function ResultPage() {
               </p>
             </div>
           )}
+          */}
         </div>
       </header>
 
