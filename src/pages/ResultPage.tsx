@@ -99,23 +99,23 @@ export default function ResultPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
-      <header className="bg-gradient-to-r from-amber-600 to-amber-400 px-6 py-8 text-center">
+      <header className="bg-white border-b border-slate-200 px-6 py-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
           {/* <Trophy className="w-8 h-8 text-white" /> */}
           <span className="text-2xl font-['Archivo_Black',sans-serif] font-normal text-black">Quiz Battle K</span>
         </div>
-        <h1 className="text-white text-3xl font-black">게임 종료!</h1>
+        <h1 className="text-slate-900 text-3xl font-black">게임 종료!</h1>
         {questionSet && (
-          <p className="text-amber-100 mt-1 text-sm">{questionSet.title}</p>
+          <p className="text-slate-500 mt-1 text-sm">{questionSet.title}</p>
         )}
         {/* 내 순위 (플레이어 뷰) */}
         {!isHost && myRank > 0 && (
-          <div className="mt-4 inline-block bg-white/20 rounded-2xl px-6 py-3">
-            <p className="text-white/80 text-sm">내 최종 순위</p>
-            <p className="text-white text-4xl font-black">
+          <div className="mt-4 inline-block bg-amber-50 border-[1.7px] border-black shadow-[3px_3px_0_#000000] rounded-2xl px-6 py-3">
+            <p className="text-slate-600 text-sm font-bold">내 최종 순위</p>
+            <p className="text-slate-900 text-4xl font-black">
               {myRank <= 3 ? MEDAL_ICONS[myRank - 1] : `${myRank}위`}
             </p>
-            <p className="text-white font-bold">
+            <p className="text-amber-600 font-black">
               {gameMode === 'gold_quest'
                 ? `${players[myRank - 1]?.gold.toLocaleString()} G`
                 : `${players[myRank - 1]?.score.toLocaleString()}점`}
