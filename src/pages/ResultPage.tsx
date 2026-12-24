@@ -279,7 +279,7 @@ export default function ResultPage() {
       </header>
 
       {/* 리더보드 */}
-      <main className="flex-1 max-w-md mx-auto w-full px-4 pt-3 pb-6 space-y-3">
+      <main className="flex-1 max-w-xl mx-auto w-full px-4 pt-3 pb-6 space-y-3">
         <div className="space-y-2">
           {visibleEntries.map(entry => renderPlayerRow(entry.player, entry.rank))}
 
@@ -328,7 +328,7 @@ export default function ResultPage() {
 
       {/* 하단 버튼 (호스트 시트 저장용) */}
       {(isHost || saved) && (
-        <footer className="px-4 py-6 flex flex-col gap-3 max-w-md mx-auto w-full">
+        <footer className="px-4 py-6 flex flex-col gap-3 max-w-xl mx-auto w-full">
           {isHost && !saved && (
             <Button
               className="w-full flex items-center justify-center gap-2"
