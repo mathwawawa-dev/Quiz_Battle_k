@@ -20,9 +20,9 @@ function getOrdinal(n: number): { num: number; suf: string } {
 function OrdinalBadge({ rank, isMine: _isMine }: { rank: number; isMine: boolean }) {
   const { num, suf } = getOrdinal(rank)
   return (
-    <span className="min-w-[2.4em] text-left text-lg font-bold shrink-0 inline-flex items-start justify-start leading-none tabular-nums bg-transparent text-slate-900">
+    <span className="min-w-[2.4em] text-left text-lg font-bold shrink-0 inline-flex items-baseline justify-start leading-none tabular-nums bg-transparent text-slate-900">
       {num}
-      <sup className="text-[0.58em] font-bold ml-[1px] top-[0.05em] relative">{suf}</sup>
+      <span className="text-[0.62em] font-bold ml-[1px] leading-none -translate-y-[0.28em]">{suf}</span>
     </span>
   )
 }
@@ -171,7 +171,9 @@ export default function ResultPage() {
           <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
         </div>
         <div className="text-center">
-          <h1 className="text-slate-900 text-3xl font-black">게임 종료!</h1>
+          <h1 className="text-slate-900 text-3xl font-black">
+            {!isHost && myRank > 0 ? `${myRank}등!` : '게임 종료!'}
+          </h1>
           {isHost && questionSet && (
             <p className="text-slate-500 mt-1 text-sm">{questionSet.title}</p>
           )}
