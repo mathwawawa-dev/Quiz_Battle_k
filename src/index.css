@@ -71,10 +71,38 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-shimmer-soft::after {
+  .btn-shimmer-soft::after,
+  .rank-shimmer-soft::after {
     animation: none;
     display: none;
   }
+}
+
+/* 결과 화면 내 순위 행 부드러운 빛 스윕(S1) */
+.rank-shimmer-soft {
+  position: relative;
+  overflow: hidden;
+}
+
+.rank-shimmer-soft > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rank-shimmer-soft::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.58) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: softShimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* 보물 보상 아이콘 4회 감쇠 바운스 후 자연스럽게 정지 */
