@@ -175,7 +175,7 @@ export default function ResultPage() {
             {isHost || myRank <= 0
               ? '게임 종료!'
               : myRank === 1
-              ? '우승! 1등!'
+              ? '1등! 대단해요!'
               : myRank <= 3
               ? `${myRank}등! 축하해요`
               : `${myRank}등! 수고했어요`}
