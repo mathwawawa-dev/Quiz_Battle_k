@@ -209,7 +209,7 @@ export default function ResultPage() {
         key={player.id}
         className={`flex items-center gap-3 rounded-xl px-4 py-[14px] text-lg leading-none ${
           isMine
-            ? 'bg-sky-100 border-2 border-black rank-shimmer-soft'
+            ? 'bg-sky-100 border-[1.5px] border-slate-400 rank-shimmer-soft'
             : 'bg-white border-[1.5px] border-slate-400'
         }`}
       >
