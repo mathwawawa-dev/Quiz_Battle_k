@@ -586,6 +586,15 @@ export default function PlayerGoldQuestPage() {
     }
   }
 
+  // 다지선다 제출 단축키 (Space / Enter / NumpadEnter)
+  const multiSubmitHandlerRef = useRef<() => boolean>(() => false)
+  multiSubmitHandlerRef.current = () => {
+    if (phase !== 'question' || submitted || !currentQuestion) return false
+    if (currentQuestion.type !== 'multi_select' || selectedChoices.length === 0) return false
+    handleSubmitAnswer()
+    return true
+  }
+
   useEffect(() => {
     const canHandleQuestion = phase === 'question' && !submitted
     const canHandleChest = phase === 'chest' && openedChestIndex === null && openingChestIdx === null
@@ -594,6 +603,15 @@ export default function PlayerGoldQuestPage() {
       if (e.ctrlKey || e.altKey || e.metaKey) return
       const target = e.target as HTMLElement | null
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if (
+        canHandleQuestion &&
+        (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Enter')
+      ) {
+        if (multiSubmitHandlerRef.current()) {
+          e.preventDefault()
+          return
+        }
+      }
       const match = /^(?:Digit|Numpad)([1-6])$/.exec(e.code)
       const digit = match ? Number(match[1]) : (/^[1-6]$/.test(e.key) ? Number(e.key) : 0)
       if (digit < 1) return
