@@ -146,7 +146,7 @@ export default function ResultPage() {
         key={player.id}
         className={`flex items-center gap-3 rounded-xl px-4 py-[14px] text-lg leading-none ${
           isMine
-            ? 'bg-blue-100 border-2 border-black rank-shimmer-soft'
+            ? 'bg-sky-100 border-2 border-black rank-shimmer-soft'
             : 'bg-white border-[1.5px] border-slate-400'
         }`}
       >
@@ -213,7 +213,7 @@ export default function ResultPage() {
         {!isHost && answeredTotal > 0 && (
           <div className="mt-14 border-[1.5px] border-slate-400 rounded-xl grid grid-cols-[1fr_1px_1fr] items-center py-3 px-2 text-center bg-white">
             <div>
-              <p className="text-xs font-bold text-black mb-1">정답</p>
+              <p className="text-xs font-bold text-black mb-1">정답 / 전체</p>
               <p className="text-[22px] font-black text-slate-900 tabular-nums leading-tight">
                 {correctCount} / {answeredTotal}
               </p>
