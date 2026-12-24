@@ -9,18 +9,16 @@ import { playCorrectSound, playWrongSound, isSoundMuted, toggleSoundMute } from 
 import MathText from '../components/ui/MathText'
 import type { Question } from '../types'
 
-// 버튼 색상 (선택지 순서별)
+// 선택지 색상 (눈이 편안한 파스텔 톤 + 검정 테두리)
 const CHOICE_COLORS = [
-  'bg-red-500 hover:bg-red-400',
-  'bg-blue-500 hover:bg-blue-400',
-  'bg-yellow-500 hover:bg-yellow-400',
-  'bg-green-500 hover:bg-green-400',
-  'bg-purple-500 hover:bg-purple-400',
-  'bg-pink-500 hover:bg-pink-400',
+  'bg-red-100 hover:bg-red-200 border-black',
+  'bg-blue-100 hover:bg-blue-200 border-black',
+  'bg-amber-100 hover:bg-amber-200 border-black',
+  'bg-green-100 hover:bg-green-200 border-black',
+  'bg-purple-100 hover:bg-purple-200 border-black',
+  'bg-pink-100 hover:bg-pink-200 border-black',
 ]
-const CORRECT_COLOR  = 'bg-green-500'
-const WRONG_COLOR    = 'bg-slate-700'
-const OX_LABELS      = ['O', 'X']
+const OX_LABELS = ['O', 'X']
 
 type FeedbackState = 'correct' | 'wrong' | null
 
@@ -183,14 +181,33 @@ export default function PlayerGamePage() {
     }
   }, [submitted, question, activePlayerId, sessionId, selected, textAnswer])
 
-  // 선택지 선택 토글 (다지선다)
+  // 단일 선택(객관식/OX): 클릭 즉시 자동 제출
+  const handleSelectAndSubmit = async (id: string) => {
+    if (submitted || !question || !activePlayerId) return
+    if (timerRef.current) clearInterval(timerRef.current)
+    setSelected([id])
+    setSubmitted(true)
+
+    const isCorrect = checkAnswer(question, id)
+    const earnedPoints = isCorrect ? question.points : 0
+
+    if (isCorrect) {
+      playCorrectSound()
+    } else {
+      playWrongSound()
+    }
+
+    setFeedback(isCorrect ? 'correct' : 'wrong')
+
+    if (sessionId) {
+      await submitPlayerAnswer(sessionId, activePlayerId, question.id, id, earnedPoints)
+    }
+  }
+
+  // 선택지 선택 토글 (다지선다 전용)
   const toggleChoice = (id: string) => {
     if (submitted) return
-    if (question?.type === 'multi_select') {
-      setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
-    } else {
-      setSelected([id])
-    }
+    setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
   }
 
   // 로딩 중
@@ -256,19 +273,19 @@ export default function PlayerGamePage() {
         />
       </div>
 
-      <main className="flex-1 flex flex-col p-4 gap-4 max-w-lg mx-auto w-full">
+      <main className="flex-1 flex flex-col p-4 pt-6 gap-4 max-w-lg mx-auto w-full justify-start">
         {/* 문제 이미지 */}
         {question.imageUrl && (
           <img
             src={question.imageUrl}
             alt=""
-            className="w-full max-h-40 object-contain rounded-xl border border-slate-700"
+            className="w-full max-h-40 object-contain rounded-xl border border-slate-300 bg-white"
           />
         )}
 
         {/* 문제 내용 */}
-        <div className="bg-white rounded-xl p-5 border-[1.7px] border-black shadow-[2px_2px_0_#000000]">
-          <p className="text-black text-lg leading-relaxed text-center">
+        <div className="bg-white rounded-xl p-5 border-[2.2px] border-black">
+          <p className="text-black text-lg leading-relaxed text-center font-medium">
             <MathText text={question.content} />
           </p>
         </div>
@@ -280,18 +297,23 @@ export default function PlayerGamePage() {
               type="text"
               value={textAnswer}
               onChange={e => setTextAnswer(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && !submitted && handleSubmit()}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !submitted && textAnswer.trim()) {
+                  handleSubmit()
+                }
+              }}
               disabled={submitted}
+              autoFocus
               placeholder="정답을 입력하세요"
               className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-3 text-black
-                text-center text-lg placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-60"
+                text-center text-lg placeholder-slate-400 focus:outline-none focus:border-black disabled:opacity-60"
             />
             {!submitted && (
               <button
                 onClick={() => handleSubmit()}
                 disabled={!textAnswer.trim()}
-                className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-500
-                  text-slate-900 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer"
+                className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300
+                  text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer"
               >
                 제출
               </button>
@@ -301,29 +323,44 @@ export default function PlayerGamePage() {
           <div className={`grid gap-3 ${question.type === 'ox' ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {question.choices.map((choice, i) => {
               const isSelected = selected.includes(choice.id)
+              const isMultiActive = !submitted && isSelected && question.type === 'multi_select'
+              const showCheck = isSelected && question.type !== 'ox'
+              const revealAnswer = feedback === 'correct' || Boolean(session?.showCorrectAnswer)
               let colorClass = CHOICE_COLORS[i % CHOICE_COLORS.length]
+              let shadowClass = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
 
               if (submitted && feedback !== null) {
-                colorClass = choice.isCorrect ? CORRECT_COLOR : (isSelected ? WRONG_COLOR : WRONG_COLOR)
+                if (revealAnswer) {
+                  colorClass = choice.isCorrect ? 'bg-green-200 border-black' : 'bg-slate-100 border-slate-300 opacity-60'
+                } else {
+                  colorClass = isSelected ? 'bg-red-100 border-black' : 'bg-slate-100 border-slate-300 opacity-60'
+                }
+                shadowClass = ''
+              } else if (isMultiActive) {
+                shadowClass = 'shadow-none translate-x-[1.5px] translate-y-[1.5px]'
               } else if (isSelected) {
-                colorClass = CHOICE_COLORS[i % CHOICE_COLORS.length] + ' ring-4 ring-white/40'
+                colorClass += ' ring-2 ring-black'
               }
+
+              const handleClick = question.type === 'multi_select'
+                ? () => toggleChoice(choice.id)
+                : () => handleSelectAndSubmit(choice.id)
 
               return (
                 <button
                   key={choice.id}
-                  onClick={() => toggleChoice(choice.id)}
+                  onClick={handleClick}
                   disabled={submitted}
-                  className={`${colorClass} text-white font-bold py-4 px-5 rounded-2xl text-left
-                    transition-all duration-150 disabled:cursor-not-allowed cursor-pointer
-                    flex items-center gap-3`}
+                  className={`${colorClass} border-[1.7px] text-black font-semibold py-4 px-5 rounded-xl text-left
+                    transition-all disabled:cursor-not-allowed cursor-pointer
+                    flex items-center gap-3 ${shadowClass}`}
                 >
                   {question.type === 'ox' ? (
                     <span className="text-3xl w-full text-center font-black">{OX_LABELS[i]}</span>
                   ) : (
                     <>
-                      <span className="bg-black/20 rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm">
-                        {i + 1}
+                      <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${showCheck ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
+                        {showCheck ? '✓' : i + 1}
                       </span>
                       <span className="leading-snug"><MathText text={choice.text} /></span>
                     </>
@@ -339,25 +376,20 @@ export default function PlayerGamePage() {
           <button
             onClick={() => handleSubmit()}
             disabled={selected.length === 0}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-500
-              text-slate-900 font-black py-4 rounded-2xl text-lg transition-colors cursor-pointer"
+            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300
+              text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer"
           >
             선택 완료 ({selected.length}개 선택)
           </button>
         )}
 
-        {/* 피드백 오버레이 */}
+        {/* 피드백 텍스트 */}
         {feedback && (
-          <div className={`rounded-2xl p-5 text-center border-2 ${
-            feedback === 'correct'
-              ? 'bg-green-500/10 border-green-500/50 text-green-400'
-              : 'bg-red-500/10 border-red-500/50 text-red-400'
-          }`}>
-            <p className="text-4xl mb-1">{feedback === 'correct' ? '🎉' : '😢'}</p>
-            <p className="text-xl font-black">
-              {feedback === 'correct' ? `정답! +${question.points}점` : '오답'}
+          <div className="p-4 text-center space-y-1">
+            <p className={`font-black text-2xl ${feedback === 'correct' ? 'text-blue-600' : 'text-red-600'}`}>
+              {feedback === 'correct' ? `정답! +${question.points}점` : '오답!'}
             </p>
-            <p className="text-sm mt-1 opacity-75">선생님이 다음 문제로 넘어갈 때까지 기다려주세요.</p>
+            <p className="text-sm text-slate-600">선생님이 다음 문제로 넘어갈 때까지 기다려주세요.</p>
           </div>
         )}
 
