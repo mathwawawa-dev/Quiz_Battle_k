@@ -20,9 +20,9 @@ function getOrdinal(n: number): { num: number; suf: string } {
 function OrdinalBadge({ rank, isMine: _isMine }: { rank: number; isMine: boolean }) {
   const { num, suf } = getOrdinal(rank)
   return (
-    <span className="min-w-[2.8em] text-center text-lg font-bold shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900">
+    <span className="min-w-[2.4em] text-left text-lg font-bold shrink-0 inline-flex items-start justify-start leading-none tabular-nums bg-transparent text-slate-900">
       {num}
-      {suf}
+      <sup className="text-[0.58em] font-bold ml-[1px] top-[0.05em] relative">{suf}</sup>
     </span>
   )
 }
@@ -165,7 +165,7 @@ export default function ResultPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
-      <header className="bg-white border-b border-slate-200 px-6 pt-4 pb-8">
+      <header className="bg-white border-b border-transparent px-6 pt-4 pb-8">
         <div className="flex items-center justify-start gap-2 mb-4">
           {/* <Trophy className="w-8 h-8 text-white" /> */}
           <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
@@ -201,14 +201,14 @@ export default function ResultPage() {
 
         {/* 학생 정답률 요약 (C-5) */}
         {!isHost && answeredTotal > 0 && (
-          <div className="mt-4 border-[1.5px] border-slate-200 rounded-xl grid grid-cols-[1fr_1px_1fr] items-center py-3 px-2 text-center bg-white">
+          <div className="mt-4 border-[1.5px] border-slate-400 rounded-xl grid grid-cols-[1fr_1px_1fr] items-center py-3 px-2 text-center bg-white">
             <div>
               <p className="text-xs font-bold text-black mb-1">정답 개수</p>
               <p className="text-[22px] font-black text-slate-900 tabular-nums leading-tight">
                 {correctCount} / {answeredTotal}
               </p>
             </div>
-            <div className="h-10 bg-slate-200" />
+            <div className="h-10 bg-slate-400" />
             <div>
               <p className="text-xs font-bold text-black mb-1">정답률</p>
               <p className={`text-[30px] font-black tabular-nums leading-none ${accuracyColor}`}>
