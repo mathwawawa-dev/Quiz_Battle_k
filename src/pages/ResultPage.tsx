@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Home, Download, ChevronDown } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Download, ChevronDown } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { getGameSession, getPlayers } from '../lib/firebase'
 import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
 import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
@@ -248,12 +248,12 @@ export default function ResultPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 (추천 1: 1줄 고정 + 불투명 흰색 + 하단 검정 선 2px) */}
-      <header className="sticky top-0 z-20 bg-white border-b-2 border-black px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
+      <header className="sticky top-0 z-20 relative bg-white border-b-2 border-black px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
         {/* <Trophy className="w-8 h-8 text-white" /> */}
-        <span className="text-sm sm:text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight whitespace-nowrap shrink-0">
+        <span className="text-[11px] sm:text-[11.5px] font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight whitespace-nowrap shrink-0">
           Quiz Battle K
         </span>
-        <h1 className="text-slate-900 text-sm sm:text-xl font-black text-center truncate">
+        <h1 className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-210px)] sm:max-w-[calc(100%-240px)] text-slate-900 text-sm sm:text-xl font-black text-center truncate pointer-events-none">
           {isHost || myRank <= 0
             ? '게임 종료!'
             : myRank === 1
@@ -268,11 +268,9 @@ export default function ResultPage() {
         <button
           type="button"
           onClick={handleGoHome}
-          title="홈으로"
-          aria-label="홈으로"
-          className="btn-shimmer-soft w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center cursor-pointer shrink-0"
+          className="btn-shimmer-soft h-9 px-2.5 sm:px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold border-2 border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center whitespace-nowrap cursor-pointer shrink-0"
         >
-          <Home className="w-4 h-4 sm:w-5 sm:h-5" />
+          첫 화면으로
         </button>
       </header>
 
