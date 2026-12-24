@@ -17,14 +17,10 @@ function getOrdinal(n: number): { num: number; suf: string } {
   return { num: n, suf: 'th' }
 }
 
-function OrdinalBadge({ rank, isMine }: { rank: number; isMine: boolean }) {
+function OrdinalBadge({ rank, isMine: _isMine }: { rank: number; isMine: boolean }) {
   const { num, suf } = getOrdinal(rank)
   return (
-    <span
-      className={`min-w-[44px] text-center py-1 px-1.5 rounded-lg text-[15px] font-black shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900 border ${
-        isMine ? 'border-slate-900' : 'border-slate-400'
-      }`}
-    >
+    <span className="min-w-[44px] text-center py-1 px-1.5 rounded-lg text-[15px] font-black shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900 border border-transparent">
       {num}
       {suf}
     </span>
