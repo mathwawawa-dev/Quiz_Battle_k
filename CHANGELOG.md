@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.98_20261225_0048_프리텐다드웹폰트적용 | `index.html`에 Pretendard Variable CDN 로드 및 `index.css` `@theme` `--font-sans`에 적용 (`Quiz Battle K` 타이틀 `Archivo Black` 유지, 숫자·한글 가독성 개선) |
 | v1.11.97_20261225_0043_결과화면G폰트스타일상단헤더통일 | `ResultPage`의 `내 최종 순위` 및 최종 순위 목록 `G` 표기 폰트/색상을 게임 중 상단 헤더(`text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline`)와 동일하게 통일 |
 | v1.11.96_20261225_0041_결과화면레이아웃및G표기통일 | `ResultPage`에서 학생 화면 문제 세트명 숨김, `Quiz Battle K` 제목 좌측 상단 배치, `내 최종 순위` 카드 그림자 제거, 클래식 모드 하단 `골드` 중복 줄 숨김 및 점수/골드 표기를 `G`(`ml-[0.12em]` 간격)로 통일 |
 | v1.11.95_20261225_0037_결과화면주황배경제거가독성개선 | `ResultPage` 상단 헤더의 주황 그라데이션 배경을 흰 배경(`bg-white border-b border-slate-200`)으로 변경하고, 텍스트·`내 최종 순위` 카드를 라이트 테마(검정 테두리·하드 섀도우·고대비 텍스트)로 개선 |
