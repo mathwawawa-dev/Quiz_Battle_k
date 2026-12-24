@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.84_20261224_2216_주관식회색링제거및순서배열정답유추방지 | `PlayerGoldQuestPage` 주관식 입력창 포커스 회색 링(`focus:ring-2 focus:ring-slate-300`) 제거, 순서 배열 오답 시 `showCorrectAnswer` 꺼짐 상태면 모든 선지를 동일 회색(`bg-slate-100`)으로 처리해 정답 유추 방지 |
 | v1.11.83_20261224_2212_다지선다엔터스페이스제출지원 | `PlayerGoldQuestPage` 다지선다(`multi_select`)에서 1개 이상 선택 후 `Enter`/`NumpadEnter`/`Space` 입력 시 `선택 완료` 제출되도록 추가 |
 | v1.11.82_20261224_2210_결과중복점수숨김및무제한옵션추가 | `ResultPage` 골드 퀘스트 순위에서 중복 `점` 표기 주석 처리, `HostLobbyPage` 참가자 관리 닉네임 입력창 포커스 회색 링 제거, `QuestionSetsPage`·`HostLobbyPage`·`HostGoldQuestPage`·`PlayerGoldQuestPage`에 `∞ 무제한`(`timeLimitSeconds: 0`) 옵션 추가 |
 | v1.11.81_20261224_1458_게임코드입력창회색링제거 | `PlayerJoinPage` 게임 코드 입력창의 포커스 외곽 연한 회색 테두리(`focus:ring-2 focus:ring-slate-300`) 제거 |

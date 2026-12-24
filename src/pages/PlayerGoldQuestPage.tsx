@@ -727,7 +727,7 @@ export default function PlayerGoldQuestPage() {
                 disabled={submitted}
                 autoFocus
                 placeholder="정답 입력"
-                className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-3 text-black text-center text-lg placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                className="w-full bg-white border-[1.7px] border-black rounded-xl px-4 py-3 text-black text-center text-lg placeholder-slate-400 focus:outline-none focus:border-black"
               />
               {!submitted && (
                 <button
@@ -753,14 +753,18 @@ export default function PlayerGoldQuestPage() {
 
                   let itemClass = 'border-slate-300 bg-white hover:border-black'
                   if (submitted && isCorrect !== null) {
-                    try {
-                      const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
-                      const correctPos = correctOrder.indexOf(choice.id)
-                      const isCorrectPos = selectedChoices[correctPos] === choice.id
-                      itemClass = isCorrectPos
-                        ? 'border-green-600 bg-green-100'
-                        : 'border-red-400 bg-red-100'
-                    } catch { /* no-op */ }
+                    if (isCorrect === true || Boolean(session?.showCorrectAnswer)) {
+                      try {
+                        const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
+                        const correctPos = correctOrder.indexOf(choice.id)
+                        const isCorrectPos = selectedChoices[correctPos] === choice.id
+                        itemClass = isCorrectPos
+                          ? 'border-green-600 bg-green-100'
+                          : 'border-red-400 bg-red-100'
+                      } catch { /* no-op */ }
+                    } else {
+                      itemClass = 'border-slate-300 bg-slate-100 opacity-70'
+                    }
                   } else if (isSelected) {
                     itemClass = 'border-black bg-amber-100'
                   }
