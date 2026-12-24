@@ -33,13 +33,31 @@ export default function PlayerJoinPage() {
   // 세션 정보 (PIN 확인 후 채워짐)
   const sessionRef = useRef<{ id: string; status: string; pin: string; gameMode: string; questionSetId?: string } | null>(null)
   const pinInputRef = useRef<HTMLInputElement>(null)
+  const nicknameInputRef = useRef<HTMLInputElement>(null)
 
-  // 게임 코드 입력 단계 진입 시 항상 입력창에 자동 포커스
+  // 게임 코드/닉네임 입력 단계 진입 시 항상 입력창에 자동 포커스 및 탭 복귀 시 유지
   useEffect(() => {
-    if (step === 'pin') {
-      pinInputRef.current?.focus()
+    if (step !== 'pin' && step !== 'nickname') return
+    const focusActiveInput = () => {
+      const target = step === 'pin' ? pinInputRef.current : nicknameInputRef.current
+      if (target && document.activeElement !== target) {
+        target.focus()
+      }
     }
+    focusActiveInput()
+    window.addEventListener('focus', focusActiveInput)
+    return () => window.removeEventListener('focus', focusActiveInput)
   }, [step])
+
+  // 입력창 바깥(흰 배경) 클릭 시에도 포커스가 풀리지 않도록 유지 (버튼 클릭은 허용)
+  const handleKeepInputFocus = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (step !== 'pin' && step !== 'nickname') return
+    const target = e.target as HTMLElement
+    if (target.closest('button, a, input, textarea, select')) return
+    e.preventDefault()
+    const input = step === 'pin' ? pinInputRef.current : nicknameInputRef.current
+    input?.focus()
+  }
 
   // ── 저장된 세션 확인 및 복구 감지 ──────────────────────────────
   useEffect(() => {
@@ -247,7 +265,10 @@ export default function PlayerJoinPage() {
 
   // ── 렌더 ─────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
+    <div
+      className="min-h-screen bg-white flex flex-col items-center justify-center p-6"
+      onMouseDown={handleKeepInputFocus}
+    >
       <div className="w-full max-w-sm">
         {/* 로고 */}
         <div className="flex items-center justify-center gap-2 mb-10">
@@ -332,6 +353,7 @@ export default function PlayerJoinPage() {
             <div className="space-y-2">
               {/* <label className="text-sm font-semibold text-slate-300">나의 닉네임</label> */}
               <input
+                ref={nicknameInputRef}
                 type="text"
                 maxLength={8}
                 value={nickname}
