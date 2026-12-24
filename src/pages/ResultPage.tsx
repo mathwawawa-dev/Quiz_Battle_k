@@ -249,9 +249,18 @@ export default function ResultPage() {
     <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
       <header className="bg-white border-b border-transparent px-6 pt-4 pb-4">
-        <div className="flex items-center justify-start gap-2 mb-4">
+        <div className="flex items-center justify-between gap-2 mb-4">
           {/* <Trophy className="w-8 h-8 text-white" /> */}
           <span className="text-xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
+          <button
+            type="button"
+            onClick={handleGoHome}
+            title="홈으로"
+            aria-label="홈으로"
+            className="w-10 h-10 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all flex items-center justify-center cursor-pointer shrink-0"
+          >
+            <Home className="w-5 h-5" />
+          </button>
         </div>
         <div className="text-center">
           <h1 className="text-slate-900 text-3xl font-black">
@@ -317,30 +326,25 @@ export default function ResultPage() {
         )}
       </main>
 
-      {/* 하단 버튼 */}
-      <footer className="px-4 py-6 flex flex-col gap-3 max-w-xl mx-auto w-full">
-        {isHost && !saved && (
-          <Button
-            className="w-full flex items-center justify-center gap-2"
-            onClick={handleSaveToSheets}
-            disabled={saving}
-            variant="secondary"
-          >
-            <Download className="w-4 h-4" />
-            {saving ? '저장 중...' : 'Google Sheets에 저장'}
-          </Button>
-        )}
-        {saved && (
-          <p className="text-center text-green-400 text-sm font-semibold">✓ Google Sheets에 저장되었습니다!</p>
-        )}
-        <Button
-          className="w-full flex items-center justify-center gap-2"
-          onClick={handleGoHome}
-        >
-          <Home className="w-4 h-4" />
-          홈으로
-        </Button>
-      </footer>
+      {/* 하단 버튼 (호스트 시트 저장용) */}
+      {(isHost || saved) && (
+        <footer className="px-4 py-6 flex flex-col gap-3 max-w-xl mx-auto w-full">
+          {isHost && !saved && (
+            <Button
+              className="w-full flex items-center justify-center gap-2"
+              onClick={handleSaveToSheets}
+              disabled={saving}
+              variant="secondary"
+            >
+              <Download className="w-4 h-4" />
+              {saving ? '저장 중...' : 'Google Sheets에 저장'}
+            </Button>
+          )}
+          {saved && (
+            <p className="text-center text-green-600 text-sm font-semibold">✓ Google Sheets에 저장되었습니다!</p>
+          )}
+        </footer>
+      )}
     </div>
   )
 }
