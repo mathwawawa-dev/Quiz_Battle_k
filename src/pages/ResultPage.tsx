@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Home, Download, Medal } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { getGameSession, getPlayers } from '../lib/firebase'
@@ -70,7 +70,9 @@ export default function ResultPage() {
   const [loading, setLoading]     = useState(true)
   const [saving, setSaving]       = useState(false)
   const [saved, setSaved]         = useState(false)
+  const [showAllRanks, setShowAllRanks] = useState(false)
   const [msgSeed]                 = useState(() => Math.random())
+  const autoSavedRef              = useRef(false)
 
   const isHost = !!sessionStorage.getItem('gq_host_pin')
 
@@ -114,23 +116,51 @@ export default function ResultPage() {
     })()
   }, [sessionId])
 
-  const handleSaveToSheets = async () => {
+  const handleSaveToSheets = useCallback(async () => {
     if (!sessionId || !questionSet) return
+    const savedKey = `qbk_result_saved_${sessionId}`
     setSaving(true)
-    await saveResultToSheets({
-      sessionId,
-      questionSetTitle: questionSet.title,
-      gameMode,
-      players: players.map(p => ({
-        nickname: p.nickname,
-        score: p.score,
-        gold: p.gold,
-        answers: Object.values(p.answers).map(a => (Array.isArray(a) ? a.join(', ') : String(a))),
-      })),
-    })
-    setSaving(false)
-    setSaved(true)
-  }
+    try {
+      await saveResultToSheets({
+        sessionId,
+        questionSetTitle: questionSet.title,
+        gameMode,
+        players: players.map(p => ({
+          nickname: p.nickname,
+          score: p.score,
+          gold: p.gold,
+          answers: Object.values(p.answers).map(a => (Array.isArray(a) ? a.join(', ') : String(a))),
+        })),
+      })
+      try {
+        sessionStorage.setItem(savedKey, '1')
+      } catch {
+        // sessionStorage 차단 시 무시
+      }
+      setSaved(true)
+    } catch {
+      autoSavedRef.current = false
+    } finally {
+      setSaving(false)
+    }
+  }, [sessionId, questionSet, gameMode, players])
+
+  // 호스트 결과 화면 진입 시 자동 저장 (세션당 1회)
+  useEffect(() => {
+    if (loading || !isHost || !sessionId || !questionSet || players.length === 0) return
+    const savedKey = `qbk_result_saved_${sessionId}`
+    try {
+      if (sessionStorage.getItem(savedKey) === '1') {
+        setSaved(true)
+        return
+      }
+    } catch {
+      // sessionStorage 차단 시 ref로만 중복 방지
+    }
+    if (autoSavedRef.current) return
+    autoSavedRef.current = true
+    void handleSaveToSheets()
+  }, [loading, isHost, sessionId, questionSet, players.length, handleSaveToSheets])
 
   const handleGoHome = () => {
     clearPlayerSession()
@@ -150,8 +180,8 @@ export default function ResultPage() {
   const myRank = players.findIndex(p => p.nickname === myNickname) + 1
   const myPlayer = myRank > 0 ? players[myRank - 1] : null
 
-  // 학생 화면: 상위 3등 + (4위 초과 시 세로 ⋮) + 내 등수
-  const topPlayers = isHost ? players : players.slice(0, 3)
+  // 호스트 기본 상위 3등(버튼으로 전체 펼치기), 학생 상위 3등 + (4위 초과 시 세로 ⋮) + 내 등수
+  const topPlayers = isHost ? (showAllRanks ? players : players.slice(0, 3)) : players.slice(0, 3)
   const showEllipsis = !isHost && myRank > 4
   const extraMyPlayer = !isHost && myRank > 3 ? myPlayer : null
 
@@ -241,6 +271,17 @@ export default function ResultPage() {
 
           {extraMyPlayer && renderPlayerRow(extraMyPlayer, myRank)}
         </div>
+
+        {/* 호스트 나머지 순위 보기 토글 */}
+        {isHost && players.length > 3 && (
+          <button
+            type="button"
+            onClick={() => setShowAllRanks(prev => !prev)}
+            className="w-full py-2.5 rounded-xl border-[1.5px] border-slate-400 bg-white hover:bg-slate-50 text-sm font-bold text-slate-900 transition-colors cursor-pointer"
+          >
+            {showAllRanks ? '상위 3등만 보기' : `나머지 순위 보기 (${players.length - 3}명)`}
+          </button>
+        )}
 
         {/* 학생 정답률 요약 (C-5) */}
         {!isHost && answeredTotal > 0 && (

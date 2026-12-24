@@ -377,10 +377,25 @@ function uploadImage_(body) {
 
 function saveResultToSheet_(body) {
   var sheet = getOrCreateSheet_('게임결과', [
-    '저장시각', '세션ID', '문제세트', '게임모드', '순위', '닉네임', '점수', '골드', '응답JSON',
+    'No', '저장시각', '세션ID', '문제세트', '게임모드', '순위', '닉네임', '점수', '골드', '응답JSON',
   ]);
   if (!sheet) {
     return { ok: false, error: '연결된 Google Sheets가 없습니다.' };
+  }
+
+  // 기존 A열(No) 최댓값 + 1 계산 (첫 경기면 1)
+  var lastRow = sheet.getLastRow();
+  var nextNo = 1;
+  if (lastRow > 1) {
+    var noValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    var maxNo = 0;
+    for (var i = 0; i < noValues.length; i++) {
+      var n = Number(noValues[i][0]);
+      if (isFinite(n) && n > maxNo) {
+        maxNo = n;
+      }
+    }
+    nextNo = maxNo + 1;
   }
 
   var players = Array.isArray(body.players) ? body.players : [];
@@ -388,6 +403,7 @@ function saveResultToSheet_(body) {
 
   players.forEach(function (p, idx) {
     sheet.appendRow([
+      idx === 0 ? nextNo : '',
       savedAt,
       body.sessionId || '',
       body.questionSetTitle || '',
@@ -400,7 +416,7 @@ function saveResultToSheet_(body) {
     ]);
   });
 
-  return { ok: true, rows: players.length };
+  return { ok: true, no: nextNo, rows: players.length };
 }
 
 function saveQuestionSetToSheet_(body) {
