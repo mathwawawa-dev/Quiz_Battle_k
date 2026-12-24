@@ -168,7 +168,7 @@ export default function QuestionSetsPage() {
 
       <main className="max-w-4xl mx-auto px-6 py-8">
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-baseline gap-3 min-w-0">
             <h1 className="text-2xl font-black text-slate-900 whitespace-nowrap">내 문제 세트</h1>
             {loading && (
               <span className="text-sm font-medium text-slate-500 whitespace-nowrap">
