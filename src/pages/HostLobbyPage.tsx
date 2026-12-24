@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Users, Coins, UserX } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { usePlayers } from '../hooks/usePlayers'
 import { useGameSession } from '../hooks/useGameSession'
+import { preloadQuestionSet } from '../hooks/useQuestions'
 import { renamePlayer, kickPlayer } from '../lib/firebase'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
@@ -24,6 +25,12 @@ export default function HostLobbyPage() {
   const [managing, setManaging] = useState(false)
 
   const isGoldQuest = session?.gameMode === 'gold_quest'
+
+  // 호스트 대기실에서 문제 세트를 미리 내려받아 게임 시작 시 즉시 표시
+  useEffect(() => {
+    if (!session?.questionSetId) return
+    void preloadQuestionSet(session.questionSetId)
+  }, [session?.questionSetId])
 
   const handleOpenPlayerModal = (player: Player) => {
     setSelectedPlayer(player)
