@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.88_20261224_2320_클래식퀴즈강제종료버튼추가 | `HostGamePage`(클래식 퀴즈) 헤더에 `강제 종료` 버튼 및 확인 경고 모달 추가 |
 | v1.11.87_20261224_2244_대기실문제세트미리불러오기 | `useQuestions`에 `preloadQuestionSet` 및 `sessionStorage` 캐시 옵션(`useCache`) 추가, `PlayerJoinPage` 대기실 진입 시 문제 세트 사전 로딩하여 게임 시작 시 즉시 표시 |
 | v1.11.86_20261224_2240_게임중새로고침뒤로가기방지 | `usePreventGameExit` 훅 추가 및 `PlayerGoldQuestPage`·`PlayerGamePage` 적용: 게임 중 `F5`/`Ctrl+R`/뒤로가기 차단 및 닫기 확인창 표시 (`Ctrl+Shift+R` 테스트용 예외 허용) |
 | v1.11.85_20261224_2226_클래식퀴즈즉시제출및라이트테마통일 | `PlayerGamePage`(클래식 퀴즈) 객관식·OX 클릭 시 즉시 제출(`handleSelectAndSubmit`) 버그 수정, 골드 퀘스트와 동일한 라이트/파스텔 테마(검정 테두리·하드 섀도우·`✓` 배지·투명 정답/오답 문구·회색 포커스 링 제거) 통일 |

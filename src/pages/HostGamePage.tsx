@@ -6,6 +6,7 @@ import { usePlayers } from '../hooks/usePlayers'
 import { useQuestions } from '../hooks/useQuestions'
 import { getCorrectDisplay } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
+import Modal from '../components/ui/Modal'
 import MathText from '../components/ui/MathText'
 
 const TYPE_LABELS: Record<string, string> = {
@@ -22,6 +23,8 @@ export default function HostGamePage() {
   const { players } = usePlayers(sessionId!)
   const [showAnswer, setShowAnswer] = useState(false)
   const [advancing, setAdvancing] = useState(false)
+  const [confirmEndOpen, setConfirmEndOpen] = useState(false)
+  const [ending, setEnding] = useState(false)
 
   const questionSetId = session?.questionSetId ?? ''
   const { questions } = useQuestions(questionSetId, { useCache: true })
@@ -63,6 +66,18 @@ export default function HostGamePage() {
     setAdvancing(false)
   }
 
+  const handleForceEnd = async () => {
+    if (ending) return
+    setEnding(true)
+    try {
+      await endGame()
+      navigate(`/result/${sessionId}`)
+    } finally {
+      setEnding(false)
+      setConfirmEndOpen(false)
+    }
+  }
+
   if (!session || questions.length === 0 || !question) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
@@ -91,11 +106,23 @@ export default function HostGamePage() {
           <Button size="sm" variant="secondary" onClick={() => setShowAnswer(v => !v)}>
             {showAnswer ? '정답 숨기기' : '정답 공개'}
           </Button>
-          <Button size="sm" onClick={handleNext} disabled={advancing} className="flex items-center gap-1.5">
+          <Button size="sm" onClick={handleNext} disabled={advancing || ending} className="flex items-center gap-1.5">
             {isLast
               ? <><Square className="w-3.5 h-3.5" /> 게임 종료</>
               : <><ChevronRight className="w-4 h-4" /> 다음 문제</>}
           </Button>
+          {!isLast && (
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => setConfirmEndOpen(true)}
+              disabled={advancing || ending}
+              className="flex items-center gap-1.5"
+            >
+              <Square className="w-3.5 h-3.5" />
+              강제 종료
+            </Button>
+          )}
         </div>
       </header>
 
@@ -172,6 +199,38 @@ export default function HostGamePage() {
           </div>
         </div>
       </main>
+
+      {/* 강제 종료 확인 모달 */}
+      {confirmEndOpen && (
+        <Modal title="게임 강제 종료" onClose={() => !ending && setConfirmEndOpen(false)} size="md">
+          <div className="space-y-4">
+            <p className="text-sm text-slate-700 leading-relaxed">
+              정말로 게임을 강제 종료하시겠습니까?<br />
+              현재까지의 점수로 최종 순위가 집계되고 모든 참가자가 결과 화면으로 이동합니다.
+            </p>
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConfirmEndOpen(false)}
+                disabled={ending}
+                className="border-[1.5px] border-black text-black hover:bg-slate-100 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
+              >
+                취소
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={handleForceEnd}
+                disabled={ending}
+                className="border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none"
+              >
+                {ending ? '종료 중...' : '강제 종료'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }
