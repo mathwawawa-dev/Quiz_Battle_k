@@ -372,7 +372,7 @@ export default function PlayerJoinPage() {
                 placeholder="1307안중근"
                 autoFocus
                 className="w-full bg-white border-2 border-black rounded-xl px-4 py-3 text-black text-center
-                  text-lg font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                  text-lg font-bold placeholder-slate-400 focus:outline-none focus:border-black"
               />
             </div>
             {error && <p className="text-red-400 text-sm text-center">{error}</p>}
