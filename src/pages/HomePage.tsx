@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.108_20261225_0142_결과화면순위배지볼드제거
+        v1.11.109_20261225_0145_결과화면순위행굵기미디엄통일
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

@@ -20,7 +20,7 @@ function getOrdinal(n: number): { num: number; suf: string } {
 function OrdinalBadge({ rank, isMine: _isMine }: { rank: number; isMine: boolean }) {
   const { num, suf } = getOrdinal(rank)
   return (
-    <span className="min-w-[2.8em] text-center text-lg font-normal shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900">
+    <span className="min-w-[2.8em] text-center text-lg font-medium shrink-0 inline-flex items-baseline justify-center leading-none tabular-nums bg-transparent text-slate-900">
       {num}
       {suf}
     </span>
@@ -149,11 +149,11 @@ export default function ResultPage() {
         }`}
       >
         <OrdinalBadge rank={rank} isMine={isMine} />
-        <span className={`flex-1 text-lg leading-none text-slate-900 truncate ${isMine ? 'font-black' : 'font-bold'}`}>
+        <span className="flex-1 text-lg leading-none text-slate-900 truncate font-medium">
           {player.nickname}
         </span>
         <div className="text-right shrink-0">
-          <p className="text-lg font-black text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
+          <p className="text-lg font-medium text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
             {value.toLocaleString()}
             <span className="ml-[0.12em]">G</span>
           </p>
