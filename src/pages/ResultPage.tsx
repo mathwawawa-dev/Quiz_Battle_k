@@ -257,7 +257,7 @@ export default function ResultPage() {
             onClick={handleGoHome}
             title="홈으로"
             aria-label="홈으로"
-            className="w-10 h-10 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all flex items-center justify-center cursor-pointer shrink-0"
+            className="btn-shimmer-soft w-10 h-10 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center cursor-pointer shrink-0"
           >
             <Home className="w-5 h-5" />
           </button>
