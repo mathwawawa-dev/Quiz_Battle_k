@@ -117,26 +117,26 @@
   animation: bounceFour 1.45s both;
 }
 
-/* 로딩 점 애니메이션: 로딩중. → .. → ... → .... */
+/* 로딩 점 애니메이션: (없음) → . → .. → ... (웹 표준 0~3개, 단계당 0.4s = 총 1.6s) */
 @keyframes loadingDots {
   0% {
-    content: '.';
+    content: '';
   }
   25% {
-    content: '..';
+    content: '.';
   }
   50% {
-    content: '...';
+    content: '..';
   }
   75% {
-    content: '....';
+    content: '...';
   }
 }
 
 .loading-dots::after {
-  content: '.';
+  content: '';
   display: inline-block;
-  width: 1.5em;
+  width: 1.2em;
   text-align: left;
-  animation: loadingDots 1.2s steps(1, end) infinite;
+  animation: loadingDots 1.6s steps(1, end) infinite;
 }
