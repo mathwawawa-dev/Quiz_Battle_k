@@ -22,7 +22,7 @@ function OrdinalBadge({ rank, isMine: _isMine }: { rank: number; isMine: boolean
   return (
     <span className="min-w-[2.4em] text-left text-lg font-bold shrink-0 inline-flex items-baseline justify-start leading-none tabular-nums bg-transparent text-slate-900">
       {num}
-      <span className="text-[0.62em] font-bold ml-[1px] leading-none -translate-y-[0.28em]">{suf}</span>
+      <span style={{ fontVariantPosition: 'super' }}>{suf}</span>
     </span>
   )
 }
