@@ -748,12 +748,12 @@ export default function PlayerGoldQuestPage() {
                 선택지를 <span className="text-amber-700 font-bold">정답 순서대로</span> 클릭하세요
               </p>
               <div className="grid gap-3 grid-cols-1">
-                {currentQuestion.choices.map((choice, i) => {
+                {currentQuestion.choices.map((choice) => {
                   const orderIndex = selectedChoices.indexOf(choice.id)
                   const rank = orderIndex + 1
                   const isSelected = orderIndex !== -1
 
-                  let itemClass = CHOICE_COLORS[i % CHOICE_COLORS.length]
+                  let itemClass = 'bg-white border-black hover:bg-slate-50'
                   let shadowClass = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
                   if (submitted && isCorrect !== null) {
                     if (isCorrect === true || Boolean(session?.showCorrectAnswer)) {
@@ -770,6 +770,7 @@ export default function PlayerGoldQuestPage() {
                     }
                     shadowClass = ''
                   } else if (isSelected) {
+                    itemClass = 'bg-amber-50 border-black'
                     shadowClass = 'shadow-none translate-x-[1.5px] translate-y-[1.5px]'
                   }
 
