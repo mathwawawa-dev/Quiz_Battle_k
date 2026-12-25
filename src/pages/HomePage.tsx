@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.156_20261225_2023_G단위복원및헤더E6흡수이펙트적용
+        v1.11.157_20261225_2031_토스트헤더중앙이동및재접속골드초기화
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

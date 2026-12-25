@@ -101,7 +101,7 @@ export default function PlayerGoldQuestPage() {
   usePreventGameExit(session?.status === 'in_progress')
   const questionSetId = session?.questionSetId ?? ''
   const { questions } = useQuestions(questionSetId, { useCache: true })
-  const { players } = usePlayers(sessionId ?? null)
+  const { players, loading: playersLoading } = usePlayers(sessionId ?? null)
 
   // 현재 나의 플레이어 정보
   const me = players.find(p => p.id === activePlayerId)
@@ -161,8 +161,11 @@ export default function PlayerGoldQuestPage() {
     return () => clearInterval(timer)
   }, [session?.startedAt, session?.timeLimitSeconds, session?.status])
 
-  // 상대방이 골드 건드렸을 때 알림 토스트
+  // 상대방이 골드 건드렸을 때 알림 토스트 (헤더 중앙, 잔여시간 대체)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [toastTone, setToastTone] = useState<'loss' | 'gain'>('loss')
+  const toastTimerRef = useRef<number | null>(null)
+  const goldInitializedRef = useRef(false)
   const prevGoldRef = useRef(myGold)
   const shortAnswerInputRef = useRef<HTMLInputElement>(null)
 
@@ -216,23 +219,38 @@ export default function PlayerGoldQuestPage() {
     }
   }, [activePlayerId, sessionId, navigate])
 
-  // 골드 변동 감지 (토스트 + E6 흡수 이펙트)
+  // 골드 변동 감지 (초기 로드 시 즉시 반영·토스트/이펙트 생략, 이후 E6 흡수 이펙트 + 헤더 중앙 토스트)
   useEffect(() => {
+    if (playersLoading) return
+    if (!goldInitializedRef.current) {
+      goldInitializedRef.current = true
+      prevGoldRef.current = myGold
+      setHeaderGold(myGold)
+      return
+    }
     if (prevGoldRef.current !== myGold) {
       const from = prevGoldRef.current
       const to = myGold
       const diff = to - from
+      const showToast = (msg: string, tone: 'loss' | 'gain') => {
+        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+        setToastTone(tone)
+        setToastMessage(msg)
+        toastTimerRef.current = window.setTimeout(() => {
+          setToastMessage(null)
+          toastTimerRef.current = null
+        }, 3500)
+      }
       if (diff < 0) {
         const isTrapLoss = phase === 'reward' && currentReward?.type === 'trap'
-        setToastMessage(
+        showToast(
           isTrapLoss
             ? `⚠️ 함정으로 골드 ${Math.abs(diff).toLocaleString()}G를 잃었습니다!`
-            : `⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}G를 훔쳐갔습니다!`
+            : `⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}G를 훔쳐갔습니다!`,
+          'loss'
         )
-        setTimeout(() => setToastMessage(null), 3500)
       } else if (diff > 0 && phase === 'question') {
-        setToastMessage(`✨ 골드가 ${diff.toLocaleString()}G 변동되었습니다!`)
-        setTimeout(() => setToastMessage(null), 3500)
+        showToast(`✨ 골드가 ${diff.toLocaleString()}G 변동되었습니다!`, 'gain')
       }
       prevGoldRef.current = myGold
 
@@ -287,13 +305,14 @@ export default function PlayerGoldQuestPage() {
         goldAnimRafRef.current = requestAnimationFrame(tick)
       }, goldDelay))
     }
-  }, [myGold, phase, currentReward?.type])
+  }, [myGold, playersLoading, phase, currentReward?.type])
 
-  // 언마운트 시 골드 이펙트 타이머/RAF 정리
+  // 언마운트 시 골드 이펙트·토스트 타이머/RAF 정리
   useEffect(() => {
     return () => {
       goldFxTimersRef.current.forEach(id => window.clearTimeout(id))
       if (goldAnimRafRef.current !== null) cancelAnimationFrame(goldAnimRafRef.current)
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
     }
   }, [])
 
@@ -693,7 +712,7 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, submitted, openedChestIndex, openingChestIdx])
 
-  if (!session || questions.length === 0 || !currentQuestion) {
+  if (!session || playersLoading || questions.length === 0 || !currentQuestion) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center text-slate-900">
         <p className="text-slate-600 font-medium loading-dots">로딩중</p>
@@ -711,24 +730,27 @@ export default function PlayerGoldQuestPage() {
         />
       )}
 
-      {/* 상단 알림 토스트 (훔치기/함정 알림) */}
-      {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-red-600/95 text-white font-bold px-5 py-3 rounded-2xl shadow-lg border border-red-400 text-sm">
-          {toastMessage}
-        </div>
-      )}
-
-      {/* 상단 헤더 (좌 아이디 · 중 잔여시간 · 우 보유골드 + E6 흡수 이펙트) */}
+      {/* 상단 헤더 (좌 아이디 · 중 잔여시간/토스트 · 우 보유골드 + E6 흡수 이펙트) */}
       <header className="bg-white border-b-[1.5px] border-black px-5 py-3 min-h-[58px] grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sticky top-0 z-10">
         <span className="font-bold text-sm text-black truncate min-w-0">{activeNickname}</span>
 
-        {/* 남은 시간 타이머 (가로 중앙) */}
-        <div className="flex items-center gap-1 bg-transparent text-sm">
-          <Clock className={`w-3.5 h-3.5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-slate-500'}`} />
-          <span className={`font-bold tabular-nums leading-none whitespace-nowrap ${!isUnlimited && timeLeft <= 30 ? 'text-red-600' : 'text-slate-700'} ${isUnlimited ? 'text-xl' : ''}`}>
-            {isUnlimited ? '∞' : `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
-          </span>
-        </div>
+        {/* 중앙: 토스트 표시 중엔 잔여시간 대신 알림 문구 표시 */}
+        {toastMessage ? (
+          <div
+            className={`text-sm font-bold text-center whitespace-nowrap ${
+              toastTone === 'gain' ? 'text-green-600' : 'text-red-600'
+            }`}
+          >
+            {toastMessage}
+          </div>
+        ) : (
+          <div className="flex items-center gap-1 bg-transparent text-sm">
+            <Clock className={`w-3.5 h-3.5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-slate-500'}`} />
+            <span className={`font-bold tabular-nums leading-none whitespace-nowrap ${!isUnlimited && timeLeft <= 30 ? 'text-red-600' : 'text-slate-700'} ${isUnlimited ? 'text-xl' : ''}`}>
+              {isUnlimited ? '∞' : `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
+            </span>
+          </div>
+        )}
 
         {/* 내 골드 표시 (우측 + E6 정지 후 흡수 이펙트) */}
         <div className="justify-self-end relative inline-flex items-baseline">
