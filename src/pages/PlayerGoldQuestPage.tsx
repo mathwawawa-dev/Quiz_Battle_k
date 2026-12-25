@@ -747,13 +747,14 @@ export default function PlayerGoldQuestPage() {
               <p className="text-xs text-slate-600 text-center">
                 선택지를 <span className="text-amber-700 font-bold">정답 순서대로</span> 클릭하세요
               </p>
-              <div className="space-y-2">
-                {currentQuestion.choices.map((choice) => {
+              <div className="grid gap-3 grid-cols-1">
+                {currentQuestion.choices.map((choice, i) => {
                   const orderIndex = selectedChoices.indexOf(choice.id)
                   const rank = orderIndex + 1
                   const isSelected = orderIndex !== -1
 
-                  let itemClass = 'border-slate-300 bg-white hover:border-black'
+                  let itemClass = CHOICE_COLORS[i % CHOICE_COLORS.length]
+                  let shadowClass = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
                   if (submitted && isCorrect !== null) {
                     if (isCorrect === true || Boolean(session?.showCorrectAnswer)) {
                       try {
@@ -767,8 +768,9 @@ export default function PlayerGoldQuestPage() {
                     } else {
                       itemClass = 'border-slate-300 bg-slate-100 opacity-70'
                     }
+                    shadowClass = ''
                   } else if (isSelected) {
-                    itemClass = 'border-black bg-amber-100'
+                    shadowClass = 'shadow-none translate-x-[1.5px] translate-y-[1.5px]'
                   }
 
                   return (
@@ -776,12 +778,12 @@ export default function PlayerGoldQuestPage() {
                       key={choice.id}
                       onClick={() => handleOrderingClick(choice.id)}
                       disabled={submitted}
-                      className={`w-full border-[1.7px] rounded-xl p-4 flex items-center gap-3 transition-all cursor-pointer disabled:cursor-not-allowed shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none ${itemClass}`}
+                      className={`${itemClass} w-full border-[1.7px] text-black font-semibold py-4 px-5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer disabled:cursor-not-allowed ${shadowClass}`}
                     >
-                      <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${isSelected ? 'bg-amber-400 text-black' : 'bg-slate-200 text-slate-700'}`}>
+                      <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${isSelected ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
                         {isSelected ? rank : '?'}
                       </span>
-                      <span className="text-black font-medium leading-snug">
+                      <span className="leading-snug">
                         <MathText text={choice.text} />
                       </span>
                     </button>
@@ -795,7 +797,7 @@ export default function PlayerGoldQuestPage() {
                   className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
                 >
                   {selectedChoices.length === currentQuestion.choices.length
-                    ? '순서 제출하기 ✓'
+                    ? '제출'
                     : `${selectedChoices.length} / ${currentQuestion.choices.length}개 선택됨`}
                 </button>
               )}
