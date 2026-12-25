@@ -1050,7 +1050,7 @@ export default function PlayerGoldQuestPage() {
 
       {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 ── */}
       {phase === 'target_select' && (
-        <main className="flex-1 flex flex-col p-4 max-w-xl mx-auto w-full space-y-4 animate-[fadeIn_0.3s_ease]">
+        <main className="flex-1 flex flex-col p-4 max-w-[850px] mx-auto w-full space-y-4 animate-[fadeIn_0.3s_ease]">
           <div className="text-center">
             <span className="text-3xl">
               {pendingAction === 'steal' ? '🦹' : pendingAction === 'gift' ? '🎁' : '🔄'}
@@ -1087,7 +1087,7 @@ export default function PlayerGoldQuestPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 min-[400px]:grid-cols-3 min-[560px]:grid-cols-4 gap-2">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px]">
             {players
               .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
               .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
@@ -1095,24 +1095,18 @@ export default function PlayerGoldQuestPage() {
                 <button
                   key={target.id}
                   onClick={() => handleExecuteTargetAction(target.id)}
-                  className={`bg-white border-[1.7px] border-black shadow-[2px_2px_0_#000000] rounded-lg px-3 py-2.5 flex flex-col gap-1 text-left transition-colors cursor-pointer ${
+                  className={`w-full min-w-0 bg-white border-[1.7px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none rounded-[12px] px-[16px] py-[14px] flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
                     pendingAction === 'steal'
-                      ? 'hover:bg-red-100'
+                      ? 'hover:bg-[#fee2e2]'
                       : pendingAction === 'gift'
                       ? 'hover:bg-emerald-100'
                       : 'hover:bg-amber-100'
                   }`}
                 >
-                  <p className="font-bold text-black text-sm leading-tight truncate">{target.nickname}</p>
-                  <p
-                    className={`w-full text-right text-sm font-bold tabular-nums ${
-                      pendingAction === 'steal'
-                        ? 'text-red-600'
-                        : pendingAction === 'gift'
-                        ? 'text-emerald-700'
-                        : 'text-amber-700'
-                    }`}
-                  >
+                  <p className="font-bold text-black text-[16px] leading-tight truncate flex-1 min-w-0">
+                    {target.nickname}
+                  </p>
+                  <p className="text-right text-[16px] font-extrabold tabular-nums text-[#0000ff] shrink-0 whitespace-nowrap">
                     {target.gold?.toLocaleString()}
                     <span className="ml-[0.12em]">G</span>
                   </p>
