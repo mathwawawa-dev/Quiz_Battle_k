@@ -19,6 +19,14 @@ const CHOICE_COLORS = [
   'bg-purple-50 hover:bg-purple-200 border-black',
   'bg-pink-50 hover:bg-pink-200 border-black',
 ]
+const CHOICE_SELECTED_COLORS = [
+  'bg-red-200 border-black',
+  'bg-blue-200 border-black',
+  'bg-amber-200 border-black',
+  'bg-green-200 border-black',
+  'bg-purple-200 border-black',
+  'bg-pink-200 border-black',
+]
 const OX_LABELS = ['O', 'X']
 
 type FeedbackState = 'correct' | 'wrong' | null
@@ -339,6 +347,7 @@ export default function PlayerGamePage() {
                 }
                 shadowClass = ''
               } else if (isMultiActive) {
+                colorClass = CHOICE_SELECTED_COLORS[i % CHOICE_SELECTED_COLORS.length]
                 shadowClass = 'shadow-none translate-x-[1.5px] translate-y-[1.5px]'
               } else if (isSelected) {
                 colorClass += ' ring-2 ring-black'
