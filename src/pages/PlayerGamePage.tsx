@@ -275,7 +275,7 @@ export default function PlayerGamePage() {
         />
       </div>
 
-      <main className="flex-1 flex flex-col p-4 pt-6 gap-4 max-w-lg mx-auto w-full justify-start">
+      <main className="flex-1 flex flex-col p-4 pt-6 gap-4 max-w-[614px] mx-auto w-full justify-start">
         {/* 문제 이미지 */}
         {question.imageUrl && (
           <img

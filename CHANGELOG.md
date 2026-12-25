@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.160_20261225_2042_순서안내검정및문제너비1_2배확대 | `PlayerGoldQuestPage` 순서 배열 안내 문구 회색 → `text-black` 변경, `PlayerGoldQuestPage`·`PlayerGamePage` 문제/선지/제출 영역 너비를 `max-w-lg`(`512px`) → `max-w-[614px]`(1.2배)로 확대 |
 | v1.11.159_20261225_2038_짧은선지2열자동배열 | `gameUtils.ts` `shouldUseTwoColumnChoices` 추가, `PlayerGoldQuestPage`(객관식·다지선다·순서배열) 및 `PlayerGamePage`(객관식·다지선다)에서 모든 선지가 짧으면 2열(`grid-cols-2`), 하나라도 길면 1열(`grid-cols-1`)로 자동 배열 |
 | v1.11.158_20261225_2036_순서배열제출단축키추가 | `PlayerGoldQuestPage` 순서 배열 문제에서도 모든 선지 선택 후 `Space`/`Enter`/`NumpadEnter`로 제출되도록 단축키 확장 |
 | v1.11.157_20261225_2031_토스트헤더중앙이동및재접속골드초기화 | `PlayerGoldQuestPage` 빨강 배경 고정 토스트 제거 → 헤더 중앙에서 잔여시간을 잠시 대체하도록 변경(손실 빨강/증가 초록 텍스트), `playersLoading` 대기 및 최초 로드 시 최종 골드 즉시 표시(0→N 카운트업·토스트 방지) |

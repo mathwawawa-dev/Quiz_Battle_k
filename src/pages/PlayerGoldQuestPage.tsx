@@ -775,7 +775,7 @@ export default function PlayerGoldQuestPage() {
 
       {/* ── 1. 문제 풀이 단계 ── */}
       {phase === 'question' && (
-        <main className="flex-1 flex flex-col p-4 pt-6 gap-4 max-w-lg mx-auto w-full justify-start">
+        <main className="flex-1 flex flex-col p-4 pt-6 gap-4 max-w-[614px] mx-auto w-full justify-start">
           {currentQuestion.imageUrl && (
             <img
               src={currentQuestion.imageUrl}
@@ -826,7 +826,7 @@ export default function PlayerGoldQuestPage() {
           ) : currentQuestion.type === 'ordering' ? (
             /* 순서 배열 문제 */
             <div className="space-y-3">
-              <p className="text-xs text-slate-600 text-center">
+              <p className="text-xs text-black text-center">
                 선택지를 <span className="text-amber-700 font-bold">정답 순서대로</span> 클릭하세요
               </p>
               <div className={`grid gap-3 ${shouldUseTwoColumnChoices(currentQuestion.choices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
