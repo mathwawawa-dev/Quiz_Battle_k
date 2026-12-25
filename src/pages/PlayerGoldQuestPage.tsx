@@ -284,7 +284,7 @@ export default function PlayerGoldQuestPage() {
         const isTrapLoss = phase === 'reward' && currentReward?.type === 'trap'
         showToast(
           isTrapLoss
-            ? `골드 ${Math.abs(diff).toLocaleString()}G를 잃었습니다...`
+            ? `${Math.abs(diff).toLocaleString()}G를 잃었습니다`
             : `${Math.abs(diff).toLocaleString()}G를 도둑맞았습니다...`,
           'loss'
         )
