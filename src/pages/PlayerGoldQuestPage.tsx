@@ -651,8 +651,8 @@ export default function PlayerGoldQuestPage() {
       )}
 
       {/* 상단 골드 및 내 정보 헤더 (F안: 타이포 강조) */}
-      <header className="bg-white border-b border-slate-200 px-5 py-3 min-h-[58px] grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sticky top-0 z-10">
-        <span className="font-bold text-sm text-slate-500 truncate min-w-0">{activeNickname}</span>
+      <header className="bg-white border-b-[1.5px] border-black px-5 py-3 min-h-[58px] grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sticky top-0 z-10">
+        <span className="font-bold text-sm text-black truncate min-w-0">{activeNickname}</span>
 
         {/* 내 골드 표시 */}
         <div className="text-[22px] font-extrabold text-slate-900 tabular-nums tracking-tight leading-none inline-flex items-baseline whitespace-nowrap">
