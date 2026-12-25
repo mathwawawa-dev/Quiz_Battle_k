@@ -421,11 +421,11 @@ export default function QuestionSetsPage() {
                   </div>
                   <h3 className="text-lg font-bold text-black mb-1">골드 퀘스트</h3>
                   <p className="text-slate-600 text-xs leading-relaxed">
-                    학생이 각자의 속도로 문제를 풀고, 정답 시 3개의 상자 중 하나를 열어 골드를 획득·차감하거나 상대의 골드를 훔쳐옵니다!
+                    각자 속도로 문제를 풀고, 상자를 열어 골드를 모으거나 빼앗아요!
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-amber-200 text-xs text-amber-800 font-semibold">
-                  ✓ 개별 페이스 풀이 + 상자 뽑기 + 골드 훔치기/맞바꾸기
+                  개별 페이스 · 상자 뽑기 · 훔치기/교환
                 </div>
               </button>
 
@@ -454,7 +454,7 @@ export default function QuestionSetsPage() {
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-600 font-semibold">
-                  ✓ 교사 제어 + 전원 동시 풀이 + 정통 퀴즈 쇼
+                  교사 제어 + 전원 동시 풀이 + 정통 퀴즈 쇼
                 </div>
               </button>
             </div>
