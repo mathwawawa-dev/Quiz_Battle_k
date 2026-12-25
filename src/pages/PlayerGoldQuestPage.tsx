@@ -45,19 +45,21 @@ const OX_LABELS = ['O', 'X']
 
 // ── 보물상자 CONFIG ─────────────────────────────────────────
 const CHEST_CONFIG = {
-  SMALL_GOLD: { prob: 30, min: 20,  max: 50  },
-  BIG_GOLD:   { prob: 20, min: 60,  max: 120 },
-  DOUBLE:     { prob: 5,  maxBonus: 300       },
-  STEAL:      { prob: 15, minPct: 10, maxPct: 25 },
-  GIFT:       { prob: 5,  give: 30, receive: 10  },
-  TRAP:       { prob: 10, losePct: 10            },
-  SWAP:       { prob: 5                           },
-  NOTHING:    { prob: 10                          },
+  SMALL_GOLD:  { prob: 24, min: 20, max: 40 },
+  MEDIUM_GOLD: { prob: 15, min: 50, max: 80 },
+  BIG_GOLD:    { prob: 10, min: 90, max: 130 },
+  DOUBLE:      { prob: 5 },
+  TRIPLE:      { prob: 1 },
+  STEAL:       { prob: 15, pcts: [10, 15, 20, 25] as const },
+  GIFT:        { prob: 5,  give: 30, receive: 10 },
+  TRAP:        { prob: 10, losePct: 10 },
+  SWAP:        { prob: 5 },
+  NOTHING:     { prob: 10 },
 } as const
 
-type ChestRewardType = 'small_gold' | 'big_gold' | 'double' | 'steal' | 'gift' | 'trap' | 'swap' | 'nothing'
+type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 'triple' | 'steal' | 'gift' | 'trap' | 'swap' | 'nothing'
 // 이득 타입 집합 (최소 1개 보장 검사용)
-const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'big_gold', 'double', 'gift', 'steal']
+const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'medium_gold', 'big_gold', 'double', 'triple', 'gift', 'steal']
 
 type GamePhase = 'question' | 'chest' | 'reward' | 'target_select'
 
@@ -410,14 +412,16 @@ export default function PlayerGoldQuestPage() {
 
     // 확률 테이블 빌드 (steal/swap은 상대 존재 시에만 가중치 부여)
     const table: { type: ChestRewardType; weight: number }[] = [
-      { type: 'small_gold', weight: CHEST_CONFIG.SMALL_GOLD.prob },
-      { type: 'big_gold',   weight: CHEST_CONFIG.BIG_GOLD.prob   },
-      { type: 'double',     weight: CHEST_CONFIG.DOUBLE.prob      },
-      { type: 'steal',      weight: othersWithGold.length > 0 ? CHEST_CONFIG.STEAL.prob : 0 },
-      { type: 'gift',       weight: otherPlayers.length > 0 ? CHEST_CONFIG.GIFT.prob : 0    },
-      { type: 'trap',       weight: CHEST_CONFIG.TRAP.prob        },
-      { type: 'swap',       weight: otherPlayers.length >= 2 ? CHEST_CONFIG.SWAP.prob : 0  },
-      { type: 'nothing',    weight: CHEST_CONFIG.NOTHING.prob     },
+      { type: 'small_gold',  weight: CHEST_CONFIG.SMALL_GOLD.prob },
+      { type: 'medium_gold', weight: CHEST_CONFIG.MEDIUM_GOLD.prob },
+      { type: 'big_gold',    weight: CHEST_CONFIG.BIG_GOLD.prob },
+      { type: 'double',      weight: CHEST_CONFIG.DOUBLE.prob },
+      { type: 'triple',      weight: CHEST_CONFIG.TRIPLE.prob },
+      { type: 'steal',       weight: othersWithGold.length > 0 ? CHEST_CONFIG.STEAL.prob : 0 },
+      { type: 'gift',        weight: otherPlayers.length > 0 ? CHEST_CONFIG.GIFT.prob : 0 },
+      { type: 'trap',        weight: CHEST_CONFIG.TRAP.prob },
+      { type: 'swap',        weight: otherPlayers.length >= 2 ? CHEST_CONFIG.SWAP.prob : 0 },
+      { type: 'nothing',     weight: CHEST_CONFIG.NOTHING.prob },
     ]
 
     const rollOne = (): ChestRewardType => {
@@ -441,17 +445,25 @@ export default function PlayerGoldQuestPage() {
           const amt = Math.floor(Math.random() * (CHEST_CONFIG.SMALL_GOLD.max - CHEST_CONFIG.SMALL_GOLD.min + 1)) + CHEST_CONFIG.SMALL_GOLD.min
           return { type, amount: amt, label: `+${amt}G 소형 보물`, desc: `${amt} 골드를 획득했습니다!`, icon: '🪙' }
         }
+        case 'medium_gold': {
+          const amt = Math.floor(Math.random() * (CHEST_CONFIG.MEDIUM_GOLD.max - CHEST_CONFIG.MEDIUM_GOLD.min + 1)) + CHEST_CONFIG.MEDIUM_GOLD.min
+          return { type, amount: amt, label: `+${amt}G 중형 보물`, desc: `${amt} 골드를 획득했습니다!`, icon: '💎' }
+        }
         case 'big_gold': {
           const amt = Math.floor(Math.random() * (CHEST_CONFIG.BIG_GOLD.max - CHEST_CONFIG.BIG_GOLD.min + 1)) + CHEST_CONFIG.BIG_GOLD.min
           return { type, amount: amt, label: `+${amt}G 대형 보물!`, desc: `${amt} 골드를 획득했습니다!`, icon: '💰' }
         }
         case 'double': {
-          const bonus = Math.min(currentGold, CHEST_CONFIG.DOUBLE.maxBonus)
-          return { type, amount: bonus, label: '골드 2배!', desc: `현재 골드가 2배로 증가합니다! (+${bonus}G 상한 적용)`, icon: '✨' }
+          const bonus = currentGold
+          return { type, amount: bonus, label: '골드 2배!', desc: `현재 골드가 2배로 증가합니다! (+${bonus.toLocaleString()}G)`, icon: '✨' }
+        }
+        case 'triple': {
+          const bonus = currentGold * 2
+          return { type, amount: bonus, label: '골드 3배!', desc: `대박! 현재 골드가 3배로 증가합니다! (+${bonus.toLocaleString()}G)`, icon: '🌟' }
         }
         case 'steal': {
           if (othersWithGold.length === 0) return buildReward('small_gold')
-          const pct = Math.floor(Math.random() * (CHEST_CONFIG.STEAL.maxPct - CHEST_CONFIG.STEAL.minPct + 1)) + CHEST_CONFIG.STEAL.minPct
+          const pct = CHEST_CONFIG.STEAL.pcts[Math.floor(Math.random() * CHEST_CONFIG.STEAL.pcts.length)]
           // 타겟은 target_select UI에서 사용자가 직접 선택 — 여기선 비율(amount)만 저장
           return { type, amount: pct, label: '🏴‍☠️ 약탈!', desc: `상대를 골라 골드의 ${pct}%를 약탈합니다!`, icon: '🦹' }
         }
@@ -537,9 +549,9 @@ export default function PlayerGoldQuestPage() {
 
     let finalGold = myGold
 
-    if (reward.type === 'small_gold' || reward.type === 'big_gold') {
+    if (reward.type === 'small_gold' || reward.type === 'medium_gold' || reward.type === 'big_gold') {
       finalGold = myGold + (reward.amount ?? 0)
-    } else if (reward.type === 'double') {
+    } else if (reward.type === 'double' || reward.type === 'triple') {
       finalGold = myGold + (reward.amount ?? 0)
     } else if (reward.type === 'trap') {
       finalGold = Math.max(0, myGold + (reward.amount ?? 0)) // amount는 음수
@@ -552,11 +564,11 @@ export default function PlayerGoldQuestPage() {
     }
 
     // 사운드 & 코인 샤워
-    if (reward.type === 'big_gold') {
+    if (reward.type === 'big_gold' || reward.type === 'triple') {
       playJackpotSound()
       setShowerIntensity('jackpot')
       setShowShower(true)
-    } else if (['small_gold', 'double'].includes(reward.type)) {
+    } else if (['small_gold', 'medium_gold', 'double'].includes(reward.type)) {
       playCoinShowerSound()
       setShowerIntensity('normal')
       setShowShower(true)
@@ -570,7 +582,7 @@ export default function PlayerGoldQuestPage() {
 
     if (pendingAction === 'steal') {
       // 약탈: 상대 골드의 reward.amount% 빼앗기 (amount에 pct 비율 저장됨)
-      const pct = currentReward?.amount ?? CHEST_CONFIG.STEAL.minPct
+      const pct = currentReward?.amount ?? CHEST_CONFIG.STEAL.pcts[0]
       const targetGold = target.gold ?? 0
       const stealAmt = Math.max(1, Math.floor(targetGold * pct / 100))
 
@@ -834,7 +846,7 @@ export default function PlayerGoldQuestPage() {
           ) : currentQuestion.type === 'ordering' ? (
             /* 순서 배열 문제 */
             <div className="space-y-3">
-              <p className="text-xs text-black text-center">
+              <p className="text-[15px] text-black text-center">
                 선택지를 <span className="text-amber-700 font-bold">정답 순서대로</span> 클릭하세요
               </p>
               <div className={`grid gap-3 ${shouldUseTwoColumnChoices(currentQuestion.choices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -1057,7 +1069,7 @@ export default function PlayerGoldQuestPage() {
                 ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
                 : '선택한 상대와 골드 전액을 맞바꿉니다.'}
             </p>
-            {/* 카운트다운 (동그라미 제거, 3초 이하 숫자 빨간색) */}
+            {/* 카운트다운 (동그라미 제거, 3초 이하 숫자 빨간색 + 경고 문구) */}
             <p className="text-black text-base font-bold mt-3 tabular-nums">
               {targetSelectCountdown > 0 ? (
                 <>
@@ -1069,6 +1081,9 @@ export default function PlayerGoldQuestPage() {
               ) : (
                 <span className="text-red-600 font-black">시간 초과!</span>
               )}
+            </p>
+            <p className="text-xs font-semibold text-red-600 mt-1">
+              카운트가 지나면 다음 문제로 넘어갑니다.
             </p>
           </div>
 
