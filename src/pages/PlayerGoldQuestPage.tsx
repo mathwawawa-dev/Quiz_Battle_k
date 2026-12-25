@@ -1016,7 +1016,7 @@ export default function PlayerGoldQuestPage() {
       {/* ── 4. 보상 공개 연출 단계 ── */}
       {phase === 'reward' && currentReward && (
         <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center space-y-6 animate-[fadeIn_0.3s_ease]">
-          <div className="bg-amber-50 border-2 border-black shadow-[3px_3px_0_#000000] rounded-2xl p-8 w-full space-y-4">
+          <div className="bg-amber-50 border-2 border-black rounded-2xl p-8 w-full space-y-4">
             <span className="text-6xl inline-block animate-bounce-four">{currentReward.icon}</span>
             <h2 className="text-2xl font-black text-black">{currentReward.label}</h2>
             <p className="text-slate-700 text-sm">{currentReward.desc}</p>
@@ -1032,7 +1032,7 @@ export default function PlayerGoldQuestPage() {
 
           <Button
             onClick={nextQuestion}
-            className="w-full py-4 text-base font-black flex items-center justify-center gap-2"
+            className="w-full py-4 text-base font-black flex items-center justify-center gap-2 border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all"
           >
             <span>다음 문제 풀기</span>
             <Flame className="w-4 h-4 text-amber-950 fill-amber-950" />
