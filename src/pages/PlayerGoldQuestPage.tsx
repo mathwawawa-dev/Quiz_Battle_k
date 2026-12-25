@@ -45,16 +45,16 @@ const OX_LABELS = ['O', 'X']
 
 // ── 보물상자 CONFIG ─────────────────────────────────────────
 const CHEST_CONFIG = {
-  SMALL_GOLD:  { prob: 24, min: 20, max: 40 },
-  MEDIUM_GOLD: { prob: 15, min: 50, max: 80 },
+  SMALL_GOLD:  { prob: 29, min: 20, max: 40 },
+  MEDIUM_GOLD: { prob: 20, min: 50, max: 80 },
   BIG_GOLD:    { prob: 10, min: 90, max: 130 },
   DOUBLE:      { prob: 5 },
   TRIPLE:      { prob: 1 },
   STEAL:       { prob: 15, pcts: [10, 15, 20, 25] as const },
   GIFT:        { prob: 5,  give: 30, receive: 10 },
-  TRAP:        { prob: 10, losePct: 10 },
+  TRAP:        { prob: 5,  losePcts: [5, 10] as const },
   SWAP:        { prob: 5 },
-  NOTHING:     { prob: 10 },
+  NOTHING:     { prob: 5 },
 } as const
 
 type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 'triple' | 'steal' | 'gift' | 'trap' | 'swap' | 'nothing'
@@ -473,8 +473,9 @@ export default function PlayerGoldQuestPage() {
           return { type, amount: CHEST_CONFIG.GIFT.receive, label: '🎁 선물!', desc: `상대를 골라 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`, icon: '🎁' }
         }
         case 'trap': {
-          const loss = Math.max(0, Math.floor(currentGold * CHEST_CONFIG.TRAP.losePct / 100))
-          return { type, amount: -loss, label: '⚠️ 함정!', desc: `보유 골드의 ${CHEST_CONFIG.TRAP.losePct}% (${loss}G)를 잃었습니다!`, icon: '🕸️' }
+          const losePct = CHEST_CONFIG.TRAP.losePcts[Math.floor(Math.random() * CHEST_CONFIG.TRAP.losePcts.length)]
+          const loss = Math.max(0, Math.floor(currentGold * losePct / 100))
+          return { type, amount: -loss, label: '⚠️ 함정!', desc: `보유 골드의 ${losePct}% (${loss.toLocaleString()}G)를 잃었습니다!`, icon: '🕸️' }
         }
         case 'swap': {
           const tgt = randomTarget()
