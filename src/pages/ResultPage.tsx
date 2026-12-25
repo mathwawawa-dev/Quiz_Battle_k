@@ -238,7 +238,7 @@ export default function ResultPage() {
         <div className="text-right shrink-0">
           <p className="text-lg font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
             {value.toLocaleString()}
-            <span className="ml-[0.12em]">G</span>
+            <span className="ml-[0.12em]">Gold</span>
           </p>
         </div>
       </div>

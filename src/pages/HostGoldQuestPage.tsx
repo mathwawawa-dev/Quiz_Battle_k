@@ -102,7 +102,7 @@ export default function HostGoldQuestPage() {
               총 누적 골드:{' '}
               <span className="font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
                 {totalGoldInPlay.toLocaleString()}
-                <span className="ml-[0.12em]">G</span>
+                <span className="ml-[0.12em]">Gold</span>
               </span>
             </p>
           </div>
@@ -112,7 +112,7 @@ export default function HostGoldQuestPage() {
         <div className="flex items-center gap-4">
           <div className="h-12 flex items-center gap-2 bg-transparent border border-transparent px-2 rounded-xl">
             <Clock className={`w-5 h-5 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
-            <span className={`text-2xl font-black font-mono leading-none ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
+            <span className={`font-black font-mono leading-none ${isUnlimited ? 'text-4xl' : 'text-2xl'} ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
               {isUnlimited ? '∞' : formatTime(timeLeft)}
             </span>
           </div>
@@ -145,7 +145,7 @@ export default function HostGoldQuestPage() {
                 </span>
                 <span className="text-lg font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline shrink-0">
                   {gold.toLocaleString()}
-                  <span className="ml-[0.12em]">G</span>
+                  <span className="ml-[0.12em]">Gold</span>
                 </span>
               </div>
             )
