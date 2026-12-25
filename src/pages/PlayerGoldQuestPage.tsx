@@ -675,11 +675,13 @@ export default function PlayerGoldQuestPage() {
     }
   }
 
-  // 다지선다 제출 단축키 (Space / Enter / NumpadEnter)
+  // 다지선다·순서배열 제출 단축키 (Space / Enter / NumpadEnter)
   const multiSubmitHandlerRef = useRef<() => boolean>(() => false)
   multiSubmitHandlerRef.current = () => {
     if (phase !== 'question' || submitted || !currentQuestion) return false
-    if (currentQuestion.type !== 'multi_select' || selectedChoices.length === 0) return false
+    const canSubmitMulti = currentQuestion.type === 'multi_select' && selectedChoices.length > 0
+    const canSubmitOrdering = currentQuestion.type === 'ordering' && selectedChoices.length === currentQuestion.choices.length
+    if (!canSubmitMulti && !canSubmitOrdering) return false
     handleSubmitAnswer()
     return true
   }
