@@ -455,11 +455,11 @@ export default function PlayerGoldQuestPage() {
         }
         case 'double': {
           const bonus = currentGold
-          return { type, amount: bonus, label: '골드 2배!', desc: `현재 골드가 2배로 증가합니다! (+${bonus.toLocaleString()}G)`, icon: '✨' }
+          return { type, amount: bonus, label: '골드 2배!', desc: '현재 골드가 2배로 증가합니다!', icon: '✨' }
         }
         case 'triple': {
           const bonus = currentGold * 2
-          return { type, amount: bonus, label: '골드 3배!', desc: `대박! 현재 골드가 3배로 증가합니다! (+${bonus.toLocaleString()}G)`, icon: '🌟' }
+          return { type, amount: bonus, label: '골드 3배!', desc: '대박! 현재 골드가 3배로 증가합니다!', icon: '🌟' }
         }
         case 'steal': {
           if (othersWithGold.length === 0) return buildReward('small_gold')
