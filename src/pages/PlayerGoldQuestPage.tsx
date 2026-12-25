@@ -174,7 +174,10 @@ export default function PlayerGoldQuestPage() {
   // 상대방이 골드 건드렸을 때 알림 토스트 (헤더 중앙, 잔여시간 대체)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [toastTone, setToastTone] = useState<'loss' | 'gain'>('loss')
-  const toastTimerRef = useRef<number | null>(null)
+  const [toastPhase, setToastPhase] = useState<'idle' | 'toast' | 'gap'>('idle')
+  const [toastVisible, setToastVisible] = useState(false)
+  const [timerVisible, setTimerVisible] = useState(true)
+  const toastTimersRef = useRef<number[]>([])
   const goldInitializedRef = useRef(false)
   const prevGoldRef = useRef(myGold)
   const shortAnswerInputRef = useRef<HTMLInputElement>(null)
@@ -243,13 +246,35 @@ export default function PlayerGoldQuestPage() {
       const to = myGold
       const diff = to - from
       const showToast = (msg: string, tone: 'loss' | 'gain') => {
-        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+        const TOAST_DURATION_MS = 3000
+        const AFTER_TOAST_DELAY_MS = 300
+        const FADE_MS = 400
+
+        toastTimersRef.current.forEach(id => window.clearTimeout(id))
+        toastTimersRef.current = []
+
         setToastTone(tone)
         setToastMessage(msg)
-        toastTimerRef.current = window.setTimeout(() => {
+        setToastPhase('toast')
+        setToastVisible(true)
+        setTimerVisible(false)
+
+        // 1) 3000ms 후 토스트 페이드 아웃 시작 (400ms)
+        toastTimersRef.current.push(window.setTimeout(() => {
+          setToastVisible(false)
+        }, TOAST_DURATION_MS))
+
+        // 2) 페이드 아웃 완료 후 빈 여백 대기 (300ms)
+        toastTimersRef.current.push(window.setTimeout(() => {
           setToastMessage(null)
-          toastTimerRef.current = null
-        }, 3500)
+          setToastPhase('gap')
+        }, TOAST_DURATION_MS + FADE_MS))
+
+        // 3) 대기 종료 후 잔여시간 페이드 인 (400ms)
+        toastTimersRef.current.push(window.setTimeout(() => {
+          setToastPhase('idle')
+          requestAnimationFrame(() => setTimerVisible(true))
+        }, TOAST_DURATION_MS + FADE_MS + AFTER_TOAST_DELAY_MS))
       }
       if (diff < 0) {
         const isTrapLoss = phase === 'reward' && currentReward?.type === 'trap'
@@ -322,7 +347,7 @@ export default function PlayerGoldQuestPage() {
     return () => {
       goldFxTimersRef.current.forEach(id => window.clearTimeout(id))
       if (goldAnimRafRef.current !== null) cancelAnimationFrame(goldAnimRafRef.current)
-      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+      toastTimersRef.current.forEach(id => window.clearTimeout(id))
     }
   }, [])
 
@@ -757,17 +782,23 @@ export default function PlayerGoldQuestPage() {
       <header className="bg-white border-b-[1.5px] border-black px-5 py-3 min-h-[58px] grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sticky top-0 z-10">
         <span className="font-bold text-sm text-black truncate min-w-0">{activeNickname}</span>
 
-        {/* 중앙: 토스트 표시 중엔 잔여시간 대신 알림 문구 표시 */}
-        {toastMessage ? (
+        {/* 중앙: 토스트 표시(3s) → 페이드아웃(0.4s) → 공백(0.3s) → 잔여시간 페이드인(0.4s) */}
+        {toastPhase === 'toast' && toastMessage ? (
           <div
-            className={`text-sm font-bold text-center whitespace-nowrap ${
+            className={`text-sm font-bold text-center whitespace-nowrap transition-opacity duration-[400ms] ease-in-out ${
               toastTone === 'gain' ? 'text-green-600' : 'text-red-600'
-            }`}
+            } ${toastVisible ? 'opacity-100' : 'opacity-0'}`}
           >
             {toastMessage}
           </div>
+        ) : toastPhase === 'gap' ? (
+          <div aria-hidden="true" className="h-5" />
         ) : (
-          <div className="flex items-center gap-1 bg-transparent text-sm">
+          <div
+            className={`flex items-center gap-1 bg-transparent text-sm transition-opacity duration-[400ms] ease-in-out ${
+              timerVisible ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
             <Clock className={`w-3.5 h-3.5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-slate-500'}`} />
             <span className={`font-bold tabular-nums leading-none whitespace-nowrap ${!isUnlimited && timeLeft <= 30 ? 'text-red-600' : 'text-slate-700'} ${isUnlimited ? 'text-xl' : ''}`}>
               {isUnlimited ? '∞' : `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
