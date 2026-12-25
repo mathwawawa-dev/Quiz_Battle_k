@@ -57,6 +57,12 @@ export interface GameSession {
 
 // ─── 플레이어 ───────────────────────────────────────────────────────────────
 
+export interface GoldEvent {
+  type: 'steal' | 'gift' | 'swap'
+  amount: number
+  at: number
+}
+
 export interface Player {
   id: string
   sessionId: string
@@ -65,6 +71,7 @@ export interface Player {
   gold: number
   answers: Record<string, string | string[]>
   joinedAt: string
+  lastGoldEvent?: GoldEvent
 }
 
 // ─── 유틸리티 타입 ──────────────────────────────────────────────────────────

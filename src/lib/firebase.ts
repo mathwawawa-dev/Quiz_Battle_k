@@ -230,7 +230,8 @@ export async function submitPlayerAnswer(
 export async function setPlayerGold(
   sessionId: string,
   playerId: string,
-  gold: number
+  gold: number,
+  event?: { type: 'steal' | 'gift' | 'swap'; amount: number }
 ): Promise<void> {
   const safeGold = Math.max(0, Math.floor(gold))
   const playerRef = ref(db, `players/${sessionId}/${playerId}`)
@@ -241,6 +242,7 @@ export async function setPlayerGold(
       ...prev,
       gold: safeGold,
       score: safeGold,
+      ...(event ? { lastGoldEvent: { ...event, at: Date.now() } } : {}),
     }
   })
 }
@@ -249,7 +251,8 @@ export async function setPlayerGold(
 export async function adjustPlayerGold(
   sessionId: string,
   playerId: string,
-  delta: number
+  delta: number,
+  event?: { type: 'steal' | 'gift' | 'swap'; amount: number }
 ): Promise<number> {
   const playerRef = ref(db, `players/${sessionId}/${playerId}`)
   const result = await runTransaction(playerRef, current => {
@@ -260,6 +263,7 @@ export async function adjustPlayerGold(
       ...prev,
       gold: nextGold,
       score: nextGold,
+      ...(event ? { lastGoldEvent: { ...event, at: Date.now() } } : {}),
     }
   })
   const val = result.snapshot.val() as Record<string, unknown> | null

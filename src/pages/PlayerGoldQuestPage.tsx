@@ -173,7 +173,7 @@ export default function PlayerGoldQuestPage() {
 
   // 상대방이 골드 건드렸을 때 알림 토스트 (헤더 중앙, 잔여시간 대체)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
-  const [toastTone, setToastTone] = useState<'loss' | 'gain'>('loss')
+  const [toastTone, setToastTone] = useState<'loss' | 'gain' | 'swap'>('loss')
   const [toastPhase, setToastPhase] = useState<'idle' | 'toast' | 'gap'>('idle')
   const [toastVisible, setToastVisible] = useState(false)
   const [timerVisible, setTimerVisible] = useState(true)
@@ -245,7 +245,7 @@ export default function PlayerGoldQuestPage() {
       const from = prevGoldRef.current
       const to = myGold
       const diff = to - from
-      const showToast = (msg: string, tone: 'loss' | 'gain') => {
+      const showToast = (msg: string, tone: 'loss' | 'gain' | 'swap') => {
         const TOAST_DURATION_MS = 3000
         const AFTER_TOAST_DELAY_MS = 300
         const FADE_MS = 400
@@ -276,16 +276,20 @@ export default function PlayerGoldQuestPage() {
           requestAnimationFrame(() => setTimerVisible(true))
         }, TOAST_DURATION_MS + FADE_MS + AFTER_TOAST_DELAY_MS))
       }
-      if (diff < 0) {
+      const ev = me?.lastGoldEvent
+      const isRecentSwap = ev?.type === 'swap' && Date.now() - ev.at < 8000
+      if (isRecentSwap && phase === 'question') {
+        showToast('지갑이 바뀌었어요!', 'swap')
+      } else if (diff < 0) {
         const isTrapLoss = phase === 'reward' && currentReward?.type === 'trap'
         showToast(
           isTrapLoss
-            ? `⚠️ 함정으로 골드 ${Math.abs(diff).toLocaleString()}G를 잃었습니다!`
-            : `⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}G를 훔쳐갔습니다!`,
+            ? `골드 ${Math.abs(diff).toLocaleString()}G를 잃었습니다...`
+            : `${Math.abs(diff).toLocaleString()}G를 도둑맞았습니다...`,
           'loss'
         )
       } else if (diff > 0 && phase === 'question') {
-        showToast(`✨ 골드가 ${diff.toLocaleString()}G 변동되었습니다!`, 'gain')
+        showToast(`${diff.toLocaleString()}G를 선물받았습니다.`, 'gain')
       }
       prevGoldRef.current = myGold
 
@@ -340,7 +344,7 @@ export default function PlayerGoldQuestPage() {
         goldAnimRafRef.current = requestAnimationFrame(tick)
       }, goldDelay))
     }
-  }, [myGold, playersLoading, phase, currentReward?.type])
+  }, [myGold, playersLoading, phase, currentReward?.type, me?.lastGoldEvent])
 
   // 언마운트 시 골드 이펙트·토스트 타이머/RAF 정리
   useEffect(() => {
@@ -614,7 +618,7 @@ export default function PlayerGoldQuestPage() {
 
       // score = gold 동기화 (트랜잭션으로 동시 약탈 경합 방지)
       if (sessionId && activePlayerId) {
-        await adjustPlayerGold(sessionId, target.id, -stealAmt)
+        await adjustPlayerGold(sessionId, target.id, -stealAmt, { type: 'steal', amount: -stealAmt })
         await adjustPlayerGold(sessionId, activePlayerId, stealAmt)
       }
 
@@ -635,7 +639,7 @@ export default function PlayerGoldQuestPage() {
 
       // score = gold 동기화 (트랜잭션)
       if (sessionId && activePlayerId) {
-        await setPlayerGold(sessionId, target.id, targetNewGold)
+        await setPlayerGold(sessionId, target.id, targetNewGold, { type: 'swap', amount: targetNewGold })
         await setPlayerGold(sessionId, activePlayerId, myNewGold)
       }
 
@@ -652,7 +656,7 @@ export default function PlayerGoldQuestPage() {
     } else if (pendingAction === 'gift') {
       // 선물: 선택한 타겟에게 30G, 나에게 10G
       if (sessionId && activePlayerId) {
-        await adjustPlayerGold(sessionId, target.id, CHEST_CONFIG.GIFT.give)
+        await adjustPlayerGold(sessionId, target.id, CHEST_CONFIG.GIFT.give, { type: 'gift', amount: CHEST_CONFIG.GIFT.give })
         await adjustPlayerGold(sessionId, activePlayerId, CHEST_CONFIG.GIFT.receive)
       }
 
@@ -786,7 +790,7 @@ export default function PlayerGoldQuestPage() {
         {toastPhase === 'toast' && toastMessage ? (
           <div
             className={`text-sm font-bold text-center whitespace-nowrap transition-opacity duration-[400ms] ease-in-out ${
-              toastTone === 'gain' ? 'text-green-600' : 'text-red-600'
+              toastTone === 'gain' ? 'text-green-600' : toastTone === 'swap' ? 'text-blue-600' : 'text-red-600'
             } ${toastVisible ? 'opacity-100' : 'opacity-0'}`}
           >
             {toastMessage}
