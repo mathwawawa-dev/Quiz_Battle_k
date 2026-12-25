@@ -5,7 +5,7 @@ import { getPlayer, submitPlayerAnswer } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePreventGameExit } from '../hooks/usePreventGameExit'
-import { checkAnswer, SS, getSavedPlayerSession } from '../utils/gameUtils'
+import { checkAnswer, SS, getSavedPlayerSession, shouldUseTwoColumnChoices } from '../utils/gameUtils'
 import { playCorrectSound, playWrongSound, isSoundMuted, toggleSoundMute } from '../utils/soundEffects'
 import MathText from '../components/ui/MathText'
 import type { Question } from '../types'
@@ -322,7 +322,7 @@ export default function PlayerGamePage() {
             )}
           </div>
         ) : (
-          <div className={`grid gap-3 ${question.type === 'ox' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          <div className={`grid gap-3 ${question.type === 'ox' || shouldUseTwoColumnChoices(question.choices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {question.choices.map((choice, i) => {
               const isSelected = selected.includes(choice.id)
               const isMultiActive = !submitted && isSelected && question.type === 'multi_select'

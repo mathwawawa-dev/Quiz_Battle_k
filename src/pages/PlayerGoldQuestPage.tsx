@@ -6,7 +6,7 @@ import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePlayers } from '../hooks/usePlayers'
 import { usePreventGameExit } from '../hooks/usePreventGameExit'
-import { checkAnswer, SS, getSavedPlayerSession } from '../utils/gameUtils'
+import { checkAnswer, SS, getSavedPlayerSession, shouldUseTwoColumnChoices } from '../utils/gameUtils'
 import {
   playCorrectSound,
   playWrongSound,
@@ -829,7 +829,7 @@ export default function PlayerGoldQuestPage() {
               <p className="text-xs text-slate-600 text-center">
                 선택지를 <span className="text-amber-700 font-bold">정답 순서대로</span> 클릭하세요
               </p>
-              <div className="grid gap-3 grid-cols-1">
+              <div className={`grid gap-3 ${shouldUseTwoColumnChoices(currentQuestion.choices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 {currentQuestion.choices.map((choice) => {
                   const orderIndex = selectedChoices.indexOf(choice.id)
                   const rank = orderIndex + 1
@@ -902,7 +902,7 @@ export default function PlayerGoldQuestPage() {
             </div>
           ) : (
             /* 객관식/OX/다지선다 */
-            <div className={`grid gap-3 ${currentQuestion.type === 'ox' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`grid gap-3 ${currentQuestion.type === 'ox' || shouldUseTwoColumnChoices(currentQuestion.choices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {currentQuestion.choices.map((choice, i) => {
                 const isSelected = selectedChoices.includes(choice.id)
                 const isMultiActive = !submitted && isSelected && currentQuestion.type === 'multi_select'

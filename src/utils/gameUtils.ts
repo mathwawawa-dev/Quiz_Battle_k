@@ -36,6 +36,21 @@ export function checkAnswer(question: Question, answer: string | string[]): bool
   }
 }
 
+/** 선지가 모두 짧으면 OX처럼 2열(grid-cols-2), 하나라도 길면 1열(grid-cols-1) 반환 */
+export function shouldUseTwoColumnChoices(choices: { text: string }[]): boolean {
+  if (choices.length < 2) return false
+  return choices.every(c => {
+    const raw = c.text ?? ''
+    if (raw.includes('\n') || raw.includes('$$')) return false
+    const cleaned = raw.replace(/\$/g, '').trim()
+    let width = 0
+    for (const ch of cleaned) {
+      width += ch.charCodeAt(0) > 127 ? 1.7 : 1
+    }
+    return width <= 16
+  })
+}
+
 /** 정답 텍스트 반환 */
 export function getCorrectDisplay(question: Question): string {
   if (question.type === 'short_answer') return question.correctAnswer ?? ''
