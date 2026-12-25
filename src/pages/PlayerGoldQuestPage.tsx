@@ -116,6 +116,8 @@ export default function PlayerGoldQuestPage() {
   // 현재 나의 플레이어 정보
   const me = players.find(p => p.id === activePlayerId)
   const myGold = me?.gold ?? 0
+  const lastEventType = me?.lastGoldEvent?.type
+  const lastEventAt = me?.lastGoldEvent?.at
 
   // 단계 관리
   const [phase, setPhase] = useState<GamePhase>('question')
@@ -276,8 +278,7 @@ export default function PlayerGoldQuestPage() {
           requestAnimationFrame(() => setTimerVisible(true))
         }, TOAST_DURATION_MS + FADE_MS + AFTER_TOAST_DELAY_MS))
       }
-      const ev = me?.lastGoldEvent
-      const isRecentSwap = ev?.type === 'swap' && Date.now() - ev.at < 8000
+      const isRecentSwap = lastEventType === 'swap' && lastEventAt !== undefined && Date.now() - lastEventAt < 8000
       if (isRecentSwap && phase === 'question') {
         showToast('지갑이 바뀌었어요!', 'swap')
       } else if (diff < 0) {
@@ -344,7 +345,7 @@ export default function PlayerGoldQuestPage() {
         goldAnimRafRef.current = requestAnimationFrame(tick)
       }, goldDelay))
     }
-  }, [myGold, playersLoading, phase, currentReward?.type, me?.lastGoldEvent])
+  }, [myGold, playersLoading, phase, currentReward?.type, lastEventType, lastEventAt])
 
   // 언마운트 시 골드 이펙트·토스트 타이머/RAF 정리
   useEffect(() => {
