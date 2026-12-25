@@ -129,6 +129,13 @@ export default function PlayerGoldQuestPage() {
   const [showShower, setShowShower] = useState(false)
   const [showerIntensity, setShowerIntensity] = useState<'normal' | 'jackpot'>('normal')
 
+  // 헤더 골드 E6 흡수 이펙트 상태
+  const [headerGold, setHeaderGold] = useState(0)
+  const [goldHit, setGoldHit] = useState<'plus' | 'minus' | null>(null)
+  const deltaElRef = useRef<HTMLSpanElement>(null)
+  const goldFxTimersRef = useRef<number[]>([])
+  const goldAnimRafRef = useRef<number | null>(null)
+
   const handleToggleMute = () => {
     setSoundMuted(toggleSoundMute())
   }
@@ -209,25 +216,86 @@ export default function PlayerGoldQuestPage() {
     }
   }, [activePlayerId, sessionId, navigate])
 
-  // 골드 변동 감지 (함정 손실 / 상대방의 훔치기·맞바꾸기 구분)
+  // 골드 변동 감지 (토스트 + E6 흡수 이펙트)
   useEffect(() => {
     if (prevGoldRef.current !== myGold) {
-      const diff = myGold - prevGoldRef.current
+      const from = prevGoldRef.current
+      const to = myGold
+      const diff = to - from
       if (diff < 0) {
         const isTrapLoss = phase === 'reward' && currentReward?.type === 'trap'
         setToastMessage(
           isTrapLoss
-            ? `⚠️ 함정으로 골드 ${Math.abs(diff).toLocaleString()}Gold를 잃었습니다!`
-            : `⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}Gold를 훔쳐갔습니다!`
+            ? `⚠️ 함정으로 골드 ${Math.abs(diff).toLocaleString()}G를 잃었습니다!`
+            : `⚠️ 누군가가 내 골드 ${Math.abs(diff).toLocaleString()}G를 훔쳐갔습니다!`
         )
         setTimeout(() => setToastMessage(null), 3500)
       } else if (diff > 0 && phase === 'question') {
-        setToastMessage(`✨ 골드가 ${diff.toLocaleString()}Gold 변동되었습니다!`)
+        setToastMessage(`✨ 골드가 ${diff.toLocaleString()}G 변동되었습니다!`)
         setTimeout(() => setToastMessage(null), 3500)
       }
       prevGoldRef.current = myGold
+
+      // 기존 타이머·RAF 정리
+      goldFxTimersRef.current.forEach(id => window.clearTimeout(id))
+      goldFxTimersRef.current = []
+      if (goldAnimRafRef.current !== null) {
+        cancelAnimationFrame(goldAnimRafRef.current)
+        goldAnimRafRef.current = null
+      }
+
+      // E6 타이밍: pop 180ms -> 정지 650ms -> 흡수 420ms -> 65% 시점에 총액 카운트(460ms)
+      const popMs = 180
+      const holdMs = 650
+      const absorbMs = 420
+      const countMs = 460
+      const totalMs = popMs + holdMs + absorbMs
+      const popOff = popMs / totalMs
+      const holdOff = (popMs + holdMs) / totalMs
+
+      const el = deltaElRef.current
+      if (el) {
+        el.getAnimations().forEach(a => a.cancel())
+        el.style.color = diff >= 0 ? '#16a34a' : '#dc2626'
+        const sign = diff >= 0 ? '+' : ''
+        el.innerHTML = `${sign}${diff.toLocaleString()}<span style="margin-left:0.12em">G</span>`
+        el.animate([
+          { offset: 0, opacity: 0, transform: 'translate(0px, -50%) scale(0.65)' },
+          { offset: popOff, opacity: 1, transform: 'translate(0px, -50%) scale(1.08)', easing: 'ease-out' },
+          { offset: Math.min(holdOff, popOff + 0.06), opacity: 1, transform: 'translate(0px, -50%) scale(1)' },
+          { offset: holdOff, opacity: 1, transform: 'translate(0px, -50%) scale(1)', easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },
+          { offset: 1, opacity: 0, transform: 'translate(28px, -50%) scale(0.45)' },
+        ], { duration: totalMs, fill: 'forwards' })
+      }
+
+      const goldDelay = popMs + holdMs + Math.round(absorbMs * 0.65)
+      goldFxTimersRef.current.push(window.setTimeout(() => {
+        setGoldHit(diff >= 0 ? 'plus' : 'minus')
+        goldFxTimersRef.current.push(window.setTimeout(() => setGoldHit(null), 460))
+
+        const start = performance.now()
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - start) / countMs)
+          const eased = 1 - Math.pow(1 - p, 3)
+          setHeaderGold(Math.round(from + (to - from) * eased))
+          if (p < 1) {
+            goldAnimRafRef.current = requestAnimationFrame(tick)
+          } else {
+            goldAnimRafRef.current = null
+          }
+        }
+        goldAnimRafRef.current = requestAnimationFrame(tick)
+      }, goldDelay))
     }
   }, [myGold, phase, currentReward?.type])
+
+  // 언마운트 시 골드 이펙트 타이머/RAF 정리
+  useEffect(() => {
+    return () => {
+      goldFxTimersRef.current.forEach(id => window.clearTimeout(id))
+      if (goldAnimRafRef.current !== null) cancelAnimationFrame(goldAnimRafRef.current)
+    }
+  }, [])
 
   // 게임 종료 시 결과 페이지로
   useEffect(() => {
@@ -344,15 +412,15 @@ export default function PlayerGoldQuestPage() {
       switch (type) {
         case 'small_gold': {
           const amt = Math.floor(Math.random() * (CHEST_CONFIG.SMALL_GOLD.max - CHEST_CONFIG.SMALL_GOLD.min + 1)) + CHEST_CONFIG.SMALL_GOLD.min
-          return { type, amount: amt, label: `+${amt}Gold 소형 보물`, desc: `${amt} 골드를 획득했습니다!`, icon: '🪙' }
+          return { type, amount: amt, label: `+${amt}G 소형 보물`, desc: `${amt} 골드를 획득했습니다!`, icon: '🪙' }
         }
         case 'big_gold': {
           const amt = Math.floor(Math.random() * (CHEST_CONFIG.BIG_GOLD.max - CHEST_CONFIG.BIG_GOLD.min + 1)) + CHEST_CONFIG.BIG_GOLD.min
-          return { type, amount: amt, label: `+${amt}Gold 대형 보물!`, desc: `${amt} 골드를 획득했습니다!`, icon: '💰' }
+          return { type, amount: amt, label: `+${amt}G 대형 보물!`, desc: `${amt} 골드를 획득했습니다!`, icon: '💰' }
         }
         case 'double': {
           const bonus = Math.min(currentGold, CHEST_CONFIG.DOUBLE.maxBonus)
-          return { type, amount: bonus, label: '골드 2배!', desc: `현재 골드가 2배로 증가합니다! (+${bonus}Gold 상한 적용)`, icon: '✨' }
+          return { type, amount: bonus, label: '골드 2배!', desc: `현재 골드가 2배로 증가합니다! (+${bonus}G 상한 적용)`, icon: '✨' }
         }
         case 'steal': {
           if (othersWithGold.length === 0) return buildReward('small_gold')
@@ -363,11 +431,11 @@ export default function PlayerGoldQuestPage() {
         case 'gift': {
           if (otherPlayers.length === 0) return buildReward('small_gold')
           // 타겟은 target_select UI에서 사용자가 직접 선택
-          return { type, amount: CHEST_CONFIG.GIFT.receive, label: '🎁 선물!', desc: `상대를 골라 ${CHEST_CONFIG.GIFT.give}Gold를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}Gold를 받습니다!`, icon: '🎁' }
+          return { type, amount: CHEST_CONFIG.GIFT.receive, label: '🎁 선물!', desc: `상대를 골라 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`, icon: '🎁' }
         }
         case 'trap': {
           const loss = Math.max(0, Math.floor(currentGold * CHEST_CONFIG.TRAP.losePct / 100))
-          return { type, amount: -loss, label: '⚠️ 함정!', desc: `보유 골드의 ${CHEST_CONFIG.TRAP.losePct}% (${loss}Gold)를 잃었습니다!`, icon: '🕸️' }
+          return { type, amount: -loss, label: '⚠️ 함정!', desc: `보유 골드의 ${CHEST_CONFIG.TRAP.losePct}% (${loss}G)를 잃었습니다!`, icon: '🕸️' }
         }
         case 'swap': {
           const tgt = randomTarget()
@@ -492,7 +560,7 @@ export default function PlayerGoldQuestPage() {
       setCurrentReward({
         type: 'steal',
         label: `🦹 ${target.nickname}님 약탈 성공!`,
-        desc: `${target.nickname}님에게서 ${pct}% (${stealAmt.toLocaleString()}Gold)를 빼앗았습니다!`,
+        desc: `${target.nickname}님에게서 ${pct}% (${stealAmt.toLocaleString()}G)를 빼앗았습니다!`,
         icon: '🦹',
       })
     } else if (pendingAction === 'swap') {
@@ -513,7 +581,7 @@ export default function PlayerGoldQuestPage() {
       setCurrentReward({
         type: 'swap',
         label: `🔄 ${target.nickname}님과 맞바꾸기 성공!`,
-        desc: `내 골드가 ${myNewGold.toLocaleString()}Gold가 되었습니다!`,
+        desc: `내 골드가 ${myNewGold.toLocaleString()}G가 되었습니다!`,
         icon: '🔄',
       })
     } else if (pendingAction === 'gift') {
@@ -532,7 +600,7 @@ export default function PlayerGoldQuestPage() {
         targetId: target.id,
         targetNickname: target.nickname,
         label: '🎁 선물!',
-        desc: `${target.nickname}님에게 ${CHEST_CONFIG.GIFT.give}Gold를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}Gold를 받습니다!`,
+        desc: `${target.nickname}님에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`,
         icon: '🎁',
       })
     }
@@ -650,24 +718,34 @@ export default function PlayerGoldQuestPage() {
         </div>
       )}
 
-      {/* 상단 골드 및 내 정보 헤더 (F안: 타이포 강조) */}
+      {/* 상단 헤더 (좌 아이디 · 중 잔여시간 · 우 보유골드 + E6 흡수 이펙트) */}
       <header className="bg-white border-b-[1.5px] border-black px-5 py-3 min-h-[58px] grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sticky top-0 z-10">
         <span className="font-bold text-sm text-black truncate min-w-0">{activeNickname}</span>
 
-        {/* 내 골드 표시 */}
-        <div className="text-[22px] font-extrabold text-slate-900 tabular-nums tracking-tight leading-none inline-flex items-baseline whitespace-nowrap">
-          <AnimatedCounter value={myGold} />
-          <span className="ml-[0.12em]">Gold</span>
+        {/* 남은 시간 타이머 (가로 중앙) */}
+        <div className="flex items-center gap-1 bg-transparent text-sm">
+          <Clock className={`w-3.5 h-3.5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-slate-500'}`} />
+          <span className={`font-bold tabular-nums leading-none whitespace-nowrap ${!isUnlimited && timeLeft <= 30 ? 'text-red-600' : 'text-slate-700'} ${isUnlimited ? 'text-xl' : ''}`}>
+            {isUnlimited ? '∞' : `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
+          </span>
         </div>
 
-        <div className="flex items-center justify-end">
-          {/* 남은 시간 타이머 (투명) */}
-          <div className="flex items-center gap-1 bg-transparent text-sm">
-            <Clock className={`w-3.5 h-3.5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-slate-500'}`} />
-            <span className={`font-bold tabular-nums leading-none whitespace-nowrap ${!isUnlimited && timeLeft <= 30 ? 'text-red-600' : 'text-slate-700'} ${isUnlimited ? 'text-xl' : ''}`}>
-              {isUnlimited ? '∞' : `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
-            </span>
-          </div>
+        {/* 내 골드 표시 (우측 + E6 정지 후 흡수 이펙트) */}
+        <div className="justify-self-end relative inline-flex items-baseline">
+          <span
+            className={`text-[22px] font-extrabold tabular-nums tracking-tight leading-none inline-flex items-baseline whitespace-nowrap transition-colors duration-150 ${
+              goldHit === 'plus' ? 'text-green-600' : goldHit === 'minus' ? 'text-red-600' : 'text-slate-900'
+            }`}
+          >
+            {headerGold.toLocaleString()}
+            <span className="ml-[0.12em]">G</span>
+          </span>
+          <span
+            ref={deltaElRef}
+            aria-hidden="true"
+            className="absolute top-1/2 right-[calc(100%+10px)] text-xl font-extrabold tabular-nums tracking-tight whitespace-nowrap pointer-events-none opacity-0 z-10"
+            style={{ paintOrder: 'stroke fill', WebkitTextStroke: '3px #ffffff' }}
+          />
         </div>
       </header>
 
@@ -943,7 +1021,7 @@ export default function PlayerGoldQuestPage() {
               {pendingAction === 'steal'
                 ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
                 : pendingAction === 'gift'
-                ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}Gold를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}Gold를 받습니다.`
+                ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
                 : '선택한 상대와 골드 전액을 맞바꿉니다.'}
             </p>
             {/* 카운트다운 (동그라미 제거, 3초 이하 숫자 빨간색) */}
@@ -988,7 +1066,7 @@ export default function PlayerGoldQuestPage() {
                     }`}
                   >
                     {target.gold?.toLocaleString()}
-                    <span className="ml-[0.12em]">Gold</span>
+                    <span className="ml-[0.12em]">G</span>
                   </p>
                 </button>
               ))}
@@ -1008,7 +1086,7 @@ export default function PlayerGoldQuestPage() {
               <p className="text-xs text-slate-600">내 현재 골드</p>
               <p className="text-3xl font-bold text-black tabular-nums tracking-tight leading-none mt-1 inline-flex items-baseline justify-center">
                 <AnimatedCounter value={myGold} />
-                <span className="ml-[0.12em]">Gold</span>
+                <span className="ml-[0.12em]">G</span>
               </p>
             </div>
           </div>
@@ -1023,18 +1101,18 @@ export default function PlayerGoldQuestPage() {
         </main>
       )}
 
-      {/* 좌측 하단 음소거 토글 버튼 */}
+      {/* 좌측 하단 음소거 토글 버튼 (테두리 없음, 헤더 아이디 좌측선 정렬) */}
       <button
         type="button"
         onClick={handleToggleMute}
-        className="fixed bottom-5 left-5 z-20 w-9 h-9 flex items-center justify-center rounded-lg bg-white/90 backdrop-blur-sm border border-slate-300 text-slate-600 hover:text-black hover:border-slate-500 transition-colors cursor-pointer"
+        className="fixed bottom-5 left-5 z-20 p-0 border-0 bg-transparent inline-flex items-center justify-center leading-none cursor-pointer"
         title={soundMuted ? '음소거 해제' : '음소거'}
         aria-label={soundMuted ? '음소거 해제' : '음소거'}
       >
         {soundMuted ? (
-          <VolumeX className="w-4 h-4 text-red-500" />
+          <VolumeX className="w-[18px] h-[18px] text-red-600" />
         ) : (
-          <Volume2 className="w-4 h-4 text-green-600" />
+          <Volume2 className="w-[18px] h-[18px] text-green-600" />
         )}
       </button>
     </div>

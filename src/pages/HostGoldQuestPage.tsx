@@ -102,7 +102,7 @@ export default function HostGoldQuestPage() {
               총 누적 골드:{' '}
               <span className="font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline">
                 {totalGoldInPlay.toLocaleString()}
-                <span className="ml-[0.12em]">Gold</span>
+                <span className="ml-[0.12em]">G</span>
               </span>
             </p>
           </div>
@@ -145,7 +145,7 @@ export default function HostGoldQuestPage() {
                 </span>
                 <span className="text-lg font-bold text-black tabular-nums tracking-tight leading-none inline-flex items-baseline shrink-0">
                   {gold.toLocaleString()}
-                  <span className="ml-[0.12em]">Gold</span>
+                  <span className="ml-[0.12em]">G</span>
                 </span>
               </div>
             )
