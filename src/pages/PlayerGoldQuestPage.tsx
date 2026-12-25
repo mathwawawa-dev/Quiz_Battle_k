@@ -132,7 +132,7 @@ export default function PlayerGoldQuestPage() {
   const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
-  const [targetSelectCountdown, setTargetSelectCountdown] = useState(10)
+  const [targetSelectCountdown, setTargetSelectCountdown] = useState(15)
 
   // 사운드 & 파티클 상태
   const [soundMuted, setSoundMuted] = useState(isSoundMuted())
@@ -373,10 +373,10 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, nextQuestion])
 
-  // target_select 진입 시 10초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
+  // target_select 진입 시 15초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
   useEffect(() => {
     if (phase !== 'target_select') return
-    const seconds = 10
+    const seconds = 15
     setTargetSelectCountdown(seconds)
     const interval = setInterval(() => {
       setTargetSelectCountdown(prev => {
