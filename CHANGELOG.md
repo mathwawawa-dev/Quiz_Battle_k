@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.150_20261225_1855_순서배열4안하늘색적용 | `PlayerGoldQuestPage` 순서 배열 선지에 4안 적용(미선택 `bg-white hover:bg-sky-50` → 선택 `bg-sky-100 border-black`, 검정 배지·눌림 효과) |
 | v1.11.149_20261225_1846_순서배열선지색상통일 | `PlayerGoldQuestPage` 순서 배열 선지 색상을 미선택 `bg-white border-black` / 선택 `bg-amber-50 border-black`으로 통일 |
 | v1.11.148_20261225_1842_순서배열선지스타일통일및제출버튼문구 | `PlayerGoldQuestPage` 순서 배열 선지에 선택 시 눌림 효과(`shadow-none translate-x/y`) 적용, 크기·간격·색상(`CHOICE_COLORS`, `py-4 px-5`, `w-7 h-7 rounded-lg`)을 다중선택 선지와 통일, `순서 제출하기 ✓` → `제출` 변경 |
 | v1.11.147_20261225_1837_보상카드그림자제거및다음문제버튼통일 | `PlayerGoldQuestPage` 보상 공개 카드의 그림자 제거(`border-2 border-black` 유지), `다음 문제 풀기` 버튼에 메인 버튼 스타일(`border-2 border-black shadow-[3px_3px_0_#000000]` + hover/active 눌림 효과) 적용 |
