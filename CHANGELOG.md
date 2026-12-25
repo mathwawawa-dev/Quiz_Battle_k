@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.161_20261225_2046_선지색상50단계밝게적용 | `PlayerGoldQuestPage`·`PlayerGamePage` `CHOICE_COLORS` 기본 색상을 Tailwind `*-50` 단계로 밝게 조정 (오버/클릭 `*-200` 유지, 1안 적용) |
 | v1.11.160_20261225_2042_순서안내검정및문제너비1_2배확대 | `PlayerGoldQuestPage` 순서 배열 안내 문구 회색 → `text-black` 변경, `PlayerGoldQuestPage`·`PlayerGamePage` 문제/선지/제출 영역 너비를 `max-w-lg`(`512px`) → `max-w-[614px]`(1.2배)로 확대 |
 | v1.11.159_20261225_2038_짧은선지2열자동배열 | `gameUtils.ts` `shouldUseTwoColumnChoices` 추가, `PlayerGoldQuestPage`(객관식·다지선다·순서배열) 및 `PlayerGamePage`(객관식·다지선다)에서 모든 선지가 짧으면 2열(`grid-cols-2`), 하나라도 길면 1열(`grid-cols-1`)로 자동 배열 |
 | v1.11.158_20261225_2036_순서배열제출단축키추가 | `PlayerGoldQuestPage` 순서 배열 문제에서도 모든 선지 선택 후 `Space`/`Enter`/`NumpadEnter`로 제출되도록 단축키 확장 |
