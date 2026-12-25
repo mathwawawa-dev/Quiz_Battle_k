@@ -660,21 +660,7 @@ export default function PlayerGoldQuestPage() {
           <span className="ml-[0.12em]">Gold</span>
         </div>
 
-        <div className="flex items-center justify-end gap-3">
-          {/* 음소거 토글 버튼 (투명) */}
-          <button
-            type="button"
-            onClick={handleToggleMute}
-            className="w-7 h-7 flex items-center justify-center rounded-md bg-transparent text-slate-600 hover:text-black transition-colors cursor-pointer shrink-0"
-            title={soundMuted ? '음소거 해제' : '음소거'}
-          >
-            {soundMuted ? (
-              <VolumeX className="w-4 h-4 text-red-500" />
-            ) : (
-              <Volume2 className="w-4 h-4 text-green-600" />
-            )}
-          </button>
-
+        <div className="flex items-center justify-end">
           {/* 남은 시간 타이머 (투명) */}
           <div className="flex items-center gap-1 bg-transparent text-sm">
             <Clock className={`w-3.5 h-3.5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-slate-500'}`} />
@@ -1036,6 +1022,21 @@ export default function PlayerGoldQuestPage() {
           </Button>
         </main>
       )}
+
+      {/* 좌측 하단 음소거 토글 버튼 */}
+      <button
+        type="button"
+        onClick={handleToggleMute}
+        className="fixed bottom-5 left-5 z-20 w-9 h-9 flex items-center justify-center rounded-lg bg-white/90 backdrop-blur-sm border border-slate-300 text-slate-600 hover:text-black hover:border-slate-500 transition-colors cursor-pointer"
+        title={soundMuted ? '음소거 해제' : '음소거'}
+        aria-label={soundMuted ? '음소거 해제' : '음소거'}
+      >
+        {soundMuted ? (
+          <VolumeX className="w-4 h-4 text-red-500" />
+        ) : (
+          <Volume2 className="w-4 h-4 text-green-600" />
+        )}
+      </button>
     </div>
   )
 }
