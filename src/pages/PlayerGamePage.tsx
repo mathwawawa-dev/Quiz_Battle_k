@@ -314,7 +314,7 @@ export default function PlayerGamePage() {
               <button
                 onClick={() => handleSubmit()}
                 disabled={!textAnswer.trim()}
-                className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300
+                className="w-full bg-amber-300 hover:bg-amber-400 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300
                   text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer"
               >
                 제출
@@ -378,7 +378,7 @@ export default function PlayerGamePage() {
           <button
             onClick={() => handleSubmit()}
             disabled={selected.length === 0}
-            className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300
+            className="w-full bg-amber-300 hover:bg-amber-400 disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300
               text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer"
           >
             선택 완료 ({selected.length}개 선택)

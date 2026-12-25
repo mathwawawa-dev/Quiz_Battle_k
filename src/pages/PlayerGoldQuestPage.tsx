@@ -735,7 +735,7 @@ export default function PlayerGoldQuestPage() {
                 <button
                   onClick={handleSubmitAnswer}
                   disabled={!shortAnswer.trim()}
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
+                  className="w-full bg-amber-300 hover:bg-amber-400 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
                 >
                   제출하기
                 </button>
@@ -795,7 +795,7 @@ export default function PlayerGoldQuestPage() {
                 <button
                   onClick={handleSubmitAnswer}
                   disabled={selectedChoices.length !== currentQuestion.choices.length}
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
+                  className="w-full bg-amber-300 hover:bg-amber-400 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
                 >
                   {selectedChoices.length === currentQuestion.choices.length
                     ? '제출'
@@ -875,7 +875,7 @@ export default function PlayerGoldQuestPage() {
             <button
               onClick={handleSubmitAnswer}
               disabled={selectedChoices.length === 0}
-              className="w-full bg-amber-400 hover:bg-amber-300 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
+              className="w-full bg-amber-300 hover:bg-amber-400 text-black font-bold py-4 rounded-xl text-lg border-[1.7px] border-black transition-colors cursor-pointer disabled:bg-slate-200 disabled:text-slate-500 disabled:border-slate-300"
             >
               선택 완료 ({selectedChoices.length}개)
             </button>

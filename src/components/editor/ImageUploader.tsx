@@ -90,7 +90,7 @@ function ImageUploader({ value, onChange }: ImageUploaderProps) {
             autoFocus
           />
           <button type="button" onClick={handleUrlConfirm}
-            className="px-3 py-2 bg-amber-400 hover:bg-amber-300 text-black font-semibold rounded-xl text-sm cursor-pointer">
+            className="px-3 py-2 bg-amber-300 hover:bg-amber-400 text-black font-semibold rounded-xl text-sm cursor-pointer">
             적용
           </button>
           <button type="button" onClick={() => setUrlMode(false)}

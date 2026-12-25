@@ -257,7 +257,7 @@ export default function ResultPage() {
           <button
             type="button"
             onClick={handleGoHome}
-            className="btn-shimmer-soft h-9 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold border-2 border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center whitespace-nowrap cursor-pointer shrink-0"
+            className="btn-shimmer-soft h-9 px-3 rounded-lg bg-amber-300 hover:bg-amber-400 text-slate-950 text-xs font-bold border-2 border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center whitespace-nowrap cursor-pointer shrink-0"
           >
             첫 화면으로
           </button>

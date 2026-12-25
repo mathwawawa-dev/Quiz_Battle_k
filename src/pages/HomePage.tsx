@@ -86,7 +86,7 @@ export default function HomePage() {
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         {teacherMode && (
           <button
-            className="btn-shimmer-soft flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-lg px-8 py-4 rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
+            className="btn-shimmer-soft flex items-center gap-2 bg-amber-300 hover:bg-amber-400 text-slate-950 font-black text-lg px-8 py-4 rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
             onClick={() => navigate('/sets')}
           >
             <BookOpen className="w-5 h-5" />
@@ -94,7 +94,7 @@ export default function HomePage() {
           </button>
         )}
         <button
-          className="btn-shimmer-soft bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-10 py-4 rounded-lg text-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
+          className="btn-shimmer-soft bg-amber-300 hover:bg-amber-400 text-slate-950 font-black px-10 py-4 rounded-lg text-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
           onClick={() => navigate('/play')}
         >
           게임 참여
@@ -115,7 +115,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.151_20261225_1906_순서배열선택색상blue200적용
+        v1.11.152_20261225_1914_전체앰버버튼호버반전1안적용
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

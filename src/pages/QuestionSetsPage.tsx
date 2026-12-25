@@ -249,7 +249,7 @@ export default function QuestionSetsPage() {
                 <button
                   type="button"
                   onClick={() => handleOpenModeModal(set.id, set.title)}
-                  className="flex-1 h-[38px] bg-amber-400 hover:bg-amber-300 text-black border-[1.5px] border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer"
+                  className="flex-1 h-[38px] bg-amber-300 hover:bg-amber-400 text-black border-[1.5px] border-black rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   게임 시작
