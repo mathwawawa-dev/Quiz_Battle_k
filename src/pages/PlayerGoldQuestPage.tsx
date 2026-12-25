@@ -753,7 +753,7 @@ export default function PlayerGoldQuestPage() {
                   const rank = orderIndex + 1
                   const isSelected = orderIndex !== -1
 
-                  let itemClass = 'bg-white border-black hover:bg-sky-50'
+                  let itemClass = 'bg-white border-black hover:bg-sky-50 active:bg-blue-200'
                   let shadowClass = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
                   if (submitted && isCorrect !== null) {
                     if (isCorrect === true || Boolean(session?.showCorrectAnswer)) {
@@ -770,7 +770,7 @@ export default function PlayerGoldQuestPage() {
                     }
                     shadowClass = ''
                   } else if (isSelected) {
-                    itemClass = 'bg-sky-100 border-black'
+                    itemClass = 'bg-blue-200 border-black'
                     shadowClass = 'shadow-none translate-x-[1.5px] translate-y-[1.5px]'
                   }
 

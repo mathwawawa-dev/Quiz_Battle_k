@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.151_20261225_1906_순서배열선택색상blue200적용 | `PlayerGoldQuestPage` 순서 배열 선지 선택/마우스 다운 색상을 OX X 버튼 호버 색상(`bg-blue-200`)으로 변경 (B안 적용) |
 | v1.11.150_20261225_1855_순서배열4안하늘색적용 | `PlayerGoldQuestPage` 순서 배열 선지에 4안 적용(미선택 `bg-white hover:bg-sky-50` → 선택 `bg-sky-100 border-black`, 검정 배지·눌림 효과) |
 | v1.11.149_20261225_1846_순서배열선지색상통일 | `PlayerGoldQuestPage` 순서 배열 선지 색상을 미선택 `bg-white border-black` / 선택 `bg-amber-50 border-black`으로 통일 |
 | v1.11.148_20261225_1842_순서배열선지스타일통일및제출버튼문구 | `PlayerGoldQuestPage` 순서 배열 선지에 선택 시 눌림 효과(`shadow-none translate-x/y`) 적용, 크기·간격·색상(`CHOICE_COLORS`, `py-4 px-5`, `w-7 h-7 rounded-lg`)을 다중선택 선지와 통일, `순서 제출하기 ✓` → `제출` 변경 |
