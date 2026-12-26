@@ -57,15 +57,15 @@ const CHEST_CONFIG = {
   NOTHING:     { prob: 5 },
 } as const
 
-// 상자 개봉 → 타겟 선택 PPT 모핑 타이밍 설정 (타겟전환_모핑_샘플6.html 기준)
+// 상자 개봉 → 타겟 선택 PPT 모핑 타이밍 설정 (타겟전환_모핑_샘플9.html 기준)
 const TARGET_MORPH_CONFIG = {
-  holdBeforeMorphMs: 1050,
+  holdBeforeMorphMs: 1150,
   morphDurationMs: 580,
   easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-  text1: { delayMs: 40, durationMs: 220 },
-  text2: { delayMs: 960, durationMs: 220 },
-  text3: { delayMs: 1040, durationMs: 200 },
-  list:  { delayMs: 1120, durationMs: 260 },
+  text1: { delayMs: 700, durationMs: 220 },
+  text2: { delayMs: 1680, durationMs: 220 },
+  text3: { delayMs: 1680, durationMs: 200 },
+  list:  { delayMs: 1820, durationMs: 260 },
 } as const
 
 // 타겟 선택 → 결과 피드백 B안 설정 (타겟결과_피드백_샘플10.html 기준)
