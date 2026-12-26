@@ -78,37 +78,37 @@ function createShuffledOrder(length: number, lastIndex?: number): number[] {
 }
 
 const REWARD_IMAGES: Record<string, string | readonly string[]> = {
-  small_gold_low: '동화.png',
-  small_gold_mid: '은화.png',
-  small_gold_high: '금화.png',
-  medium_gold_low: '에메랄드3.png',
-  medium_gold_mid: '루비3.png',
-  medium_gold_high: '다이아몬드.png',
+  small_gold_low: '동화.webp',
+  small_gold_mid: '은화.webp',
+  small_gold_high: '금화.webp',
+  medium_gold_low: '에메랄드3.webp',
+  medium_gold_mid: '루비3.webp',
+  medium_gold_high: '다이아몬드.webp',
   big_gold_low: '지팡이1.webp',
   big_gold_mid: '지팡이4.webp',
   big_gold_high: '지팡이5.webp',
-  double: ['황금열쇠.png', '황금열쇠2.png'],
-  triple: '네잎클로버2.png',
+  double: ['황금열쇠.webp', '황금열쇠2.webp'],
+  triple: '네잎클로버2.webp',
   steal_5: '청소기.webp',
-  steal_10: '로봇팔.png',
-  steal_15: '도둑장갑.png',
-  steal_20: '자석1.png',
-  steal_25: ['포켓몬나옹1.png', '포켓몬나옹2.png'],
-  steal_30: ['포켓몬딜리버드1.png', '포켓몬딜리버드2.png', '포켓몬딜리버드3.png', '포켓몬딜리버드4.png'],
-  gift: '산타.png',
-  swap: '지니.png',
-  trap_5: ['포켓몬고오스.png', '포켓몬고오스2.png'],
+  steal_10: '로봇팔.webp',
+  steal_15: '도둑장갑.webp',
+  steal_20: '자석1.webp',
+  steal_25: ['포켓몬나옹1.webp', '포켓몬나옹2.webp'],
+  steal_30: ['포켓몬딜리버드1.webp', '포켓몬딜리버드2.webp', '포켓몬딜리버드3.webp', '포켓몬딜리버드4.webp'],
+  gift: '산타.webp',
+  swap: '지니.webp',
+  trap_5: ['포켓몬고오스.webp', '포켓몬고오스2.webp'],
   trap_10: [
-    '포켓몬고우스트.png',
-    '포켓몬고우스트2.png',
-    '포켓몬고우스트3.png',
-    '포켓몬고우스트4.png',
-    '포켓몬고우스트5.png',
-    '포켓몬고우스트6.png',
-    '포켓몬고우스트7.png',
+    '포켓몬고우스트.webp',
+    '포켓몬고우스트2.webp',
+    '포켓몬고우스트3.webp',
+    '포켓몬고우스트4.webp',
+    '포켓몬고우스트5.webp',
+    '포켓몬고우스트6.webp',
+    '포켓몬고우스트7.webp',
   ],
-  trap_15: ['포켓몬팬텀1.png', '포켓몬팬텀2.png', '포켓몬팬텀3.png'],
-  nothing: ['빈 상자.png', '흙.png'],
+  trap_15: ['포켓몬팬텀1.webp', '포켓몬팬텀2.webp', '포켓몬팬텀3.webp'],
+  nothing: ['빈 상자.webp', '흙.webp'],
 }
 
 interface RewardInfo {
@@ -1221,7 +1221,7 @@ export default function PlayerGoldQuestPage() {
               const showRevealed = isChosen && chestRevealed && !!currentReward
               const imgSrc = showRevealed && currentReward
                 ? getRewardImageUrl(currentReward)
-                : '/img/닫힌상자.png'
+                : '/img/닫힌상자.webp'
               const cap = showRevealed && currentReward ? getRewardCaption(currentReward) : null
               return (
                 <div key={idx} className="flex flex-col items-center gap-2">
