@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Clock, Sparkles, Flame, Volume2, VolumeX } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Clock, Flame, Volume2, VolumeX } from 'lucide-react' // Trophy, Sparkles 아이콘 임시 숨김
 import { adjustPlayerGold, setPlayerGold } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
@@ -1213,21 +1213,20 @@ export default function PlayerGoldQuestPage() {
       {phase === 'chest' && (
         <main
           onClick={chestRevealed ? handleChestContinue : undefined}
-          className={`flex-1 w-full flex flex-col items-center justify-center p-6 animate-[fadeIn_0.3s_ease] ${
+          className={`flex-1 w-full grid grid-rows-[1fr_auto_1fr] justify-items-center px-6 py-8 animate-[fadeIn_0.3s_ease] ${
             chestRevealed ? 'cursor-pointer' : ''
           }`}
         >
-          <div className="max-w-[600px] mx-auto w-full text-center space-y-8">
-          <div>
-            <span className="text-amber-700 text-sm font-black uppercase tracking-widest flex items-center justify-center gap-1">
-              <Sparkles className="w-4 h-4" /> 정답 보너스
-            </span>
-            <h2 className="text-2xl font-black text-black mt-1">상자 하나를 선택하세요!</h2>
-            <p className="text-slate-600 text-xs mt-1">3개 중 최소 1개에는 이득이 숨겨져 있어요!</p>
+          {/* 상단: 메인 타이틀 (비교적 윗부분에 위치) */}
+          <div className="w-full max-w-[600px] flex items-start justify-center pt-4">
+            <h2 className="text-[24px] font-bold tracking-[0.02em] text-black mb-[2px] text-center">
+              상자를 선택하세요!
+            </h2>
           </div>
 
+          {/* 중앙: 상자 3개 (헤더 아래 영역의 세로 정중앙) */}
           <div
-            className={`chest-float-grid grid grid-cols-3 gap-[40px] w-full items-start ${
+            className={`chest-float-grid grid grid-cols-3 gap-[40px] w-full max-w-[600px] items-start ${
               openingChestIdx !== null || openedChestIndex !== null ? 'is-frozen' : ''
             }`}
           >
@@ -1242,7 +1241,7 @@ export default function PlayerGoldQuestPage() {
                 : '/img/닫힌상자.webp'
               const cap = showRevealed && currentReward ? getRewardCaption(currentReward) : null
               return (
-                <div key={idx} className="flex flex-col items-center gap-2">
+                <div key={idx} className="relative flex flex-col items-center">
                   <button
                     ref={(el) => { chestBtnRefs.current[idx] = el }}
                     type="button"
@@ -1275,15 +1274,14 @@ export default function PlayerGoldQuestPage() {
                     </span>
                   </button>
                   <div
-                    className={`min-h-[38px] flex flex-col items-center justify-start gap-0.5 transition-opacity duration-200 ${
+                    className={`absolute top-full left-1/2 -translate-x-1/2 mt-[8px] flex flex-col items-center justify-start transition-opacity duration-200 ${
                       cap ? 'opacity-100' : 'opacity-0 pointer-events-none'
                     }`}
                   >
                     {cap && (
-                      <>
-                        <span className={`text-sm font-black whitespace-nowrap ${cap.toneClass}`}>{cap.title}</span>
-                        <span className="text-[11.5px] font-bold text-slate-600 whitespace-nowrap">{cap.sub}</span>
-                      </>
+                      <span className={`text-[24px] font-bold tracking-[0.02em] whitespace-nowrap ${cap.toneClass}`}>
+                        {cap.title}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -1291,7 +1289,11 @@ export default function PlayerGoldQuestPage() {
             })}
           </div>
 
-          <p className="text-slate-600 text-xs">어떤 행운이 기다리고 있을까요?</p>
+          {/* 하단: 보조 안내 문구 */}
+          <div className="w-full max-w-[600px] flex items-start justify-center pt-[56px]">
+            <p className="text-[15px] font-medium text-[#3c6eaf] text-center">
+              어떤 행운이 기다리고 있을까요?
+            </p>
           </div>
           <style>{`
             @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(4px) rotate(3deg)}}
