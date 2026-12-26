@@ -272,6 +272,7 @@ export default function PlayerGoldQuestPage() {
   const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
   const [chestRevealed, setChestRevealed] = useState(false)
   const chestRevealTimerRef = useRef<number | null>(null)
+  const autoTargetTimerRef = useRef<number | null>(null)
   const chestBtnRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null])
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
@@ -496,6 +497,7 @@ export default function PlayerGoldQuestPage() {
       if (goldAnimRafRef.current !== null) cancelAnimationFrame(goldAnimRafRef.current)
       toastTimersRef.current.forEach(id => window.clearTimeout(id))
       if (chestRevealTimerRef.current !== null) window.clearTimeout(chestRevealTimerRef.current)
+      if (autoTargetTimerRef.current !== null) window.clearTimeout(autoTargetTimerRef.current)
     }
   }, [])
 
@@ -515,6 +517,10 @@ export default function PlayerGoldQuestPage() {
     if (chestRevealTimerRef.current !== null) {
       window.clearTimeout(chestRevealTimerRef.current)
       chestRevealTimerRef.current = null
+    }
+    if (autoTargetTimerRef.current !== null) {
+      window.clearTimeout(autoTargetTimerRef.current)
+      autoTargetTimerRef.current = null
     }
     setOpenedChestIndex(null)
     setOpeningChestIdx(null)
@@ -719,8 +725,17 @@ export default function PlayerGoldQuestPage() {
       setChestRevealed(true)
       setCurrentReward(reward)
 
-      // steal / swap / gift: 이미지 공개 후 화면 클릭/Space/Enter 시 target_select로 이동
+      // steal / swap / gift: 존버(게임 종료 대기) 방지 — 0.5초 후 자동으로 target_select 이동
       if (reward.type === 'steal' || reward.type === 'swap' || reward.type === 'gift') {
+        if (autoTargetTimerRef.current !== null) {
+          window.clearTimeout(autoTargetTimerRef.current)
+        }
+        const actionType = reward.type
+        autoTargetTimerRef.current = window.setTimeout(() => {
+          autoTargetTimerRef.current = null
+          setPendingAction(actionType)
+          setPhase('target_select')
+        }, 500)
         return
       }
 
@@ -764,6 +779,10 @@ export default function PlayerGoldQuestPage() {
   // 공개된 상자에서 다음 단계로 진행 (타겟 선택 또는 다음 문제)
   const handleChestContinue = useCallback(() => {
     if (phase !== 'chest' || !chestRevealed || !currentReward) return
+    if (autoTargetTimerRef.current !== null) {
+      window.clearTimeout(autoTargetTimerRef.current)
+      autoTargetTimerRef.current = null
+    }
     if (currentReward.type === 'steal' || currentReward.type === 'swap' || currentReward.type === 'gift') {
       setPendingAction(currentReward.type)
       setPhase('target_select')
@@ -1239,7 +1258,11 @@ export default function PlayerGoldQuestPage() {
           {/* 상단: 메인 타이틀 (헤더 경계와 상자 윗면의 세로 정중앙) */}
           <div className="w-full max-w-[600px] flex items-center justify-center">
             <h2 className="text-[24px] font-bold tracking-[0.02em] text-black text-center">
-              {chestRevealed ? '화면을 눌러 계속합니다.' : '상자를 선택하세요!'}
+              {chestRevealed
+                ? (currentReward?.type === 'steal' || currentReward?.type === 'swap' || currentReward?.type === 'gift'
+                  ? '잠시 후 대상을 선택합니다...'
+                  : '화면을 눌러 계속합니다.')
+                : '상자를 선택하세요!'}
             </h2>
           </div>
 
