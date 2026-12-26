@@ -1196,7 +1196,7 @@ export default function PlayerGoldQuestPage() {
       {phase === 'chest' && (
         <main
           onClick={chestRevealed ? handleChestContinue : undefined}
-          className={`flex-1 flex flex-col items-center justify-center p-6 max-w-[520px] mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease] ${
+          className={`flex-1 flex flex-col items-center justify-center p-6 max-w-[600px] mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease] ${
             chestRevealed ? 'cursor-pointer' : ''
           }`}
         >
@@ -1209,7 +1209,7 @@ export default function PlayerGoldQuestPage() {
           </div>
 
           <div
-            className={`chest-float-grid grid grid-cols-3 gap-[20px] w-full items-start ${
+            className={`chest-float-grid grid grid-cols-3 gap-[40px] w-full items-start ${
               openingChestIdx !== null || openedChestIndex !== null ? 'is-frozen' : ''
             }`}
           >
