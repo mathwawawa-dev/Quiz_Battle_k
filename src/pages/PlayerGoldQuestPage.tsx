@@ -1341,44 +1341,47 @@ export default function PlayerGoldQuestPage() {
 
       {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 ── */}
       {phase === 'target_select' && (
-        <main className="flex-1 flex flex-col p-4 max-w-[850px] mx-auto w-full space-y-4 animate-[fadeIn_0.3s_ease]">
-          <div className="text-center">
-            <span className="text-3xl">
-              {pendingAction === 'steal' ? '🦹' : pendingAction === 'gift' ? '🎁' : '🔄'}
-            </span>
-            <h2 className="text-xl font-black text-black mt-1">
-              {pendingAction === 'steal'
-                ? '누구의 골드를 가져올까요?'
-                : pendingAction === 'gift'
-                ? '누구에게 골드를 선물할까요?'
-                : '누구와 골드를 맞바꿀까요?'}
-            </h2>
-            <p className="text-black text-sm mt-1">
-              {pendingAction === 'steal'
-                ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
-                : pendingAction === 'gift'
-                ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
-                : '선택한 상대와 골드 전액을 맞바꿉니다.'}
-            </p>
-            {/* 카운트다운 (동그라미 제거, 3초 이하 숫자 빨간색 + 경고 문구) */}
-            <p className="text-black text-base font-bold mt-3 tabular-nums">
-              {targetSelectCountdown > 0 ? (
-                <>
-                  <span className={`font-black text-xl ${targetSelectCountdown <= 3 ? 'text-red-600' : 'text-black'}`}>
-                    {targetSelectCountdown}
-                  </span>
-                  초 안에 선택하세요.
-                </>
-              ) : (
-                <span className="text-red-600 font-black">시간 초과!</span>
-              )}
-            </p>
-            <p className="text-xs font-semibold text-red-600 mt-1">
-              카운트가 지나면 다음 문제로 넘어갑니다.
-            </p>
+        <main className="flex-1 flex flex-col px-5 pt-[28px] pb-9 max-w-[850px] mx-auto w-full animate-[fadeIn_0.3s_ease]">
+          <div className="w-full flex items-center justify-between gap-6">
+            <div className="flex-1 min-w-0 text-left flex flex-col items-start">
+              <h2 className="text-[22px] font-bold text-black leading-snug break-keep">
+                {pendingAction === 'steal'
+                  ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
+                  : pendingAction === 'gift'
+                  ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
+                  : '선택한 상대와 골드 전액을 맞바꿉니다.'}
+              </h2>
+              {/* 카운트다운 (동그라미 제거, 3초 이하 숫자 빨간색 + 경고 문구) */}
+              <p className="text-black text-base font-bold mt-[14px] tabular-nums">
+                {targetSelectCountdown > 0 ? (
+                  <>
+                    <span className={`font-black text-xl ${targetSelectCountdown <= 3 ? 'text-red-600' : 'text-black'}`}>
+                      {targetSelectCountdown}
+                    </span>
+                    초 안에 선택하세요.
+                  </>
+                ) : (
+                  <span className="text-red-600 font-black">시간 초과!</span>
+                )}
+              </p>
+              <p className="text-xs font-semibold text-red-600 mt-1">
+                카운트가 지나면 다음 문제로 넘어갑니다.
+              </p>
+            </div>
+            {currentReward && (
+              <div className="w-[194px] h-[194px] mb-[8px] shrink-0 flex items-center justify-center overflow-visible mix-blend-multiply pointer-events-none">
+                <img
+                  src={getRewardImageUrl(currentReward)}
+                  alt={currentReward.label}
+                  draggable={false}
+                  className="w-full h-full object-contain block pointer-events-none"
+                  style={{ transform: 'translateY(-4%) scale(1.58)' }}
+                />
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px]">
+          <div className="mt-[32px] grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px]">
             {players
               .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
               .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
