@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.180_20261226_2233_보상이미지23종최종매핑반영 | `public/img/01/` 신규 10종 복사 및 `PlayerGoldQuestPage` `REWARD_IMAGES`·`getRewardImageUrl` 23종 매핑 반영 (`steal_5~30`, `trap_5~15`, 중형/대형 보물, 배수 보너스 이미지 교체) |
 | v1.11.179_20261226_2227_함정15퍼센트추가및샘플갱신 | `PlayerGoldQuestPage` `CHEST_CONFIG.TRAP.losePcts`에 `15%` 추가 (`[5, 10, 15]`), `보상이미지_매핑_샘플.html`에 `포켓몬고우스트.png`·`포켓몬팬텀1~3.png`(총 55장) 및 `steal_5`·`steal_30`·`trap_15` 슬롯(총 23종) 반영 |
 | v1.11.178_20261226_2220_약탈5_30퍼센트추가 | `PlayerGoldQuestPage` `CHEST_CONFIG.STEAL.pcts`에 `5%`, `30%` 추가 (`[5, 10, 15, 20, 25, 30]`) |
 | v1.11.177_20261226_2214_보상이미지20종매핑및인플레이스개봉 | `public/img/01/` 보상 이미지 20종 반영, `PlayerGoldQuestPage` 상자 선택 시 `340ms` 흔들림·전체 둥둥 정지 후 같은 화면에서 보상 이미지 교체(`1.58x`/`-4%`, `mix-blend-mode: multiply` 상위 버튼 이동)·하단 문구 표시·상단 중앙 `"화면을 눌러 계속"` 안내 적용 (클릭/`Space`/`Enter` 진행, 함정 토스트 판별 보완) |

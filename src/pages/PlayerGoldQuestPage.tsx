@@ -82,21 +82,24 @@ const REWARD_IMAGES = {
   small_gold_mid: '은화.png',
   small_gold_high: '금화.png',
   medium_gold_low: '루비.png',
-  medium_gold_mid: '사파이어.png',
-  medium_gold_high: '에메랄드.png',
-  big_gold_low: '각종보석.png',
-  big_gold_mid: '해적재화.png',
-  big_gold_high: '다이아몬드.png',
-  double: '트로피.webp',
-  triple: '왕관.webp',
-  steal_10: '자석1.png',
+  medium_gold_mid: '에메랄드.png',
+  medium_gold_high: '다이아몬드.png',
+  big_gold_low: '지팡이3.webp',
+  big_gold_mid: '지팡이2.webp',
+  big_gold_high: '지팡이5.webp',
+  double: '황금열쇠.png',
+  triple: '네잎클로버.png',
+  steal_5: '청소기.webp',
+  steal_10: '로봇팔.png',
   steal_15: '도둑장갑.png',
-  steal_20: '포켓몬딜리버드4.png',
+  steal_20: '자석1.png',
   steal_25: '포켓몬나옹1.png',
+  steal_30: '포켓몬딜리버드1.png',
   gift: '산타.png',
   swap: '지니.png',
   trap_5: '포켓몬고오스.png',
-  trap_10: '미믹괴물.png',
+  trap_10: '포켓몬고우스트.png',
+  trap_15: '포켓몬팬텀1.png',
   nothing: '빈 상자.png',
 } as const
 
@@ -132,14 +135,24 @@ function getRewardImageUrl(reward: RewardInfo): string {
     case 'double': file = REWARD_IMAGES.double; break
     case 'triple': file = REWARD_IMAGES.triple; break
     case 'steal': {
-      const pct = reward.amount ?? 10
-      file = pct >= 25 ? REWARD_IMAGES.steal_25 : pct >= 20 ? REWARD_IMAGES.steal_20 : pct >= 15 ? REWARD_IMAGES.steal_15 : REWARD_IMAGES.steal_10
+      const pct = reward.amount ?? 5
+      file =
+        pct >= 30 ? REWARD_IMAGES.steal_30
+        : pct >= 25 ? REWARD_IMAGES.steal_25
+        : pct >= 20 ? REWARD_IMAGES.steal_20
+        : pct >= 15 ? REWARD_IMAGES.steal_15
+        : pct >= 10 ? REWARD_IMAGES.steal_10
+        : REWARD_IMAGES.steal_5
       break
     }
     case 'gift': file = REWARD_IMAGES.gift; break
     case 'swap': file = REWARD_IMAGES.swap; break
     case 'trap': {
-      file = (reward.pct ?? 10) <= 5 ? REWARD_IMAGES.trap_5 : REWARD_IMAGES.trap_10
+      const lossPct = reward.pct ?? 10
+      file =
+        lossPct >= 15 ? REWARD_IMAGES.trap_15
+        : lossPct >= 10 ? REWARD_IMAGES.trap_10
+        : REWARD_IMAGES.trap_5
       break
     }
     default: file = REWARD_IMAGES.nothing
