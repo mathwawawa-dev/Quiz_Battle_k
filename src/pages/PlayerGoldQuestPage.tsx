@@ -1042,7 +1042,7 @@ export default function PlayerGoldQuestPage() {
 
       {/* ── 2. 보물상자 선택 단계 (Choose a Chest) ── */}
       {phase === 'chest' && (
-        <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-lg mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease]">
+        <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-[520px] mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease]">
           <div>
             <span className="text-amber-700 text-sm font-black uppercase tracking-widest flex items-center justify-center gap-1">
               <Sparkles className="w-4 h-4" /> 정답 보너스
@@ -1051,37 +1051,58 @@ export default function PlayerGoldQuestPage() {
             <p className="text-slate-600 text-xs mt-1">3개 중 최소 1개에는 이득이 숨겨져 있어요!</p>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 w-full">
+          <div className="grid grid-cols-3 gap-[20px] w-full">
             {[0, 1, 2].map((idx) => {
               const isChosen = openedChestIndex === idx
               const isShaking = openingChestIdx === idx
+              const isLocked = openedChestIndex !== null || openingChestIdx !== null
+              const isDimmed = isLocked && !isChosen
               return (
                 <button
                   key={idx}
                   type="button"
+                  aria-label={`상자 ${idx + 1}`}
                   onClick={() => handleOpenChest(idx)}
-                  disabled={openedChestIndex !== null || openingChestIdx !== null}
-                  style={isShaking ? { animation: 'shake 0.35s ease' } : undefined}
-                  className={`aspect-square rounded-xl border-[1.7px] flex flex-col items-center justify-center gap-2 p-3 transition-all cursor-pointer ${
-                    isChosen
-                      ? 'bg-amber-200 border-black scale-105 shadow-[3px_3px_0_#000000] ring-2 ring-amber-400'
-                      : openedChestIndex !== null || openingChestIdx !== null
-                      ? 'bg-slate-100 border-slate-300 opacity-45'
-                      : 'bg-amber-50 border-black shadow-[2px_2px_0_#000000] hover:bg-amber-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
-                  }`}
+                  disabled={isLocked}
+                  className={`chest-float-btn aspect-square flex items-center justify-center p-0 bg-transparent border-0 shadow-none outline-none cursor-pointer select-none ${
+                    isChosen ? 'is-chosen' : isDimmed ? 'is-dimmed' : ''
+                  } ${isShaking ? 'is-shaking' : ''}`}
                 >
-                  <span className={`text-5xl transition-transform ${isChosen ? 'animate-bounce' : isShaking ? '' : 'hover:rotate-12'}`}>
-                    {isChosen ? '📦' : '🎁'}
+                  <span
+                    className="chest-float-wrap"
+                    style={{ animationDelay: `${idx * 0.4}s` }}
+                  >
+                    <span className="chest-hover-wrap">
+                      <img
+                        src="/img/닫힌상자.png"
+                        alt={`상자 ${idx + 1}`}
+                        draggable={false}
+                        className="chest-float-img"
+                      />
+                    </span>
                   </span>
-                  <span className="text-sm font-bold text-black">상자 {idx + 1}</span>
                 </button>
               )
             })}
           </div>
 
           <p className="text-slate-600 text-xs">어떤 행운이 기다리고 있을까요?</p>
-          {/* 흔들림 keyframe (인라인) */}
-          <style>{`@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}`}</style>
+          <style>{`
+            @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(4px) rotate(3deg)}}
+            @keyframes chestFloat{0%,100%{transform:translateY(2.25px)}50%{transform:translateY(-2.25px)}}
+            .chest-float-btn{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent;transition:transform 0.18s ease,opacity 0.22s ease;}
+            .chest-float-btn:hover,.chest-float-btn:focus-visible,.chest-float-btn:active,.chest-float-btn.is-chosen{background:transparent!important;box-shadow:none!important;}
+            .chest-float-btn.is-shaking{animation:shake 0.35s ease;}
+            .chest-float-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:chestFloat 2.8s ease-in-out infinite;will-change:transform;}
+            .chest-hover-wrap{width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform 0.16s ease,filter 0.16s ease;}
+            .chest-float-img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;mix-blend-mode:multiply;transform:translateY(-4%) scale(1.58);}
+            .chest-float-btn:hover .chest-float-wrap{animation-play-state:paused;}
+            .chest-float-btn:hover:not(.is-dimmed):not(.is-chosen) .chest-hover-wrap{transform:scale(1.1) rotate(-3deg);}
+            .chest-float-btn:focus-visible .chest-hover-wrap{filter:brightness(1.08) saturate(1.18);}
+            .chest-float-btn:active:not(.is-dimmed) .chest-hover-wrap{transform:scale(0.95);}
+            .chest-float-btn.is-chosen{transform:scale(1.12);}
+            .chest-float-btn.is-dimmed{opacity:0.32;pointer-events:none;cursor:default;}
+          `}</style>
         </main>
       )}
 
