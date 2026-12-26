@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 
 interface CoinShowerProps {
   intensity?: 'normal' | 'jackpot'
+  origin?: { x: number; y: number } | null
   onComplete?: () => void
 }
 
@@ -21,7 +22,7 @@ interface Particle {
 
 const GOLD_COLORS = ['#fbbf24', '#f59e0b', '#d97706', '#fef08a', '#ffffff']
 
-export default function CoinShower({ intensity = 'normal', onComplete }: CoinShowerProps) {
+export default function CoinShower({ intensity = 'normal', origin = null, onComplete }: CoinShowerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const onCompleteRef = useRef(onComplete)
 
@@ -41,8 +42,8 @@ export default function CoinShower({ intensity = 'normal', onComplete }: CoinSho
     const count = 18
     const particles: Particle[] = []
 
-    const originX = canvas.width / 2
-    const originY = canvas.height * 0.39
+    const originX = origin?.x ?? canvas.width / 2
+    const originY = origin?.y ?? canvas.height * 0.39
     const minSpeed = 1.5
     const maxSpeed = 4
     const upwardBoost = 9
@@ -148,7 +149,7 @@ export default function CoinShower({ intensity = 'normal', onComplete }: CoinSho
     return () => {
       cancelAnimationFrame(animationId)
     }
-  }, [intensity])
+  }, [intensity, origin?.x, origin?.y])
 
   return (
     <canvas

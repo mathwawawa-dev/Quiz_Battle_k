@@ -249,6 +249,7 @@ export default function PlayerGoldQuestPage() {
   const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
   const [chestRevealed, setChestRevealed] = useState(false)
   const chestRevealTimerRef = useRef<number | null>(null)
+  const chestBtnRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null])
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
   const [targetSelectCountdown, setTargetSelectCountdown] = useState(15)
@@ -257,6 +258,7 @@ export default function PlayerGoldQuestPage() {
   const [soundMuted, setSoundMuted] = useState(isSoundMuted())
   const [showShower, setShowShower] = useState(false)
   const [showerIntensity, setShowerIntensity] = useState<'normal' | 'jackpot'>('normal')
+  const [showerOrigin, setShowerOrigin] = useState<{ x: number; y: number } | null>(null)
 
   // 헤더 골드 E6 흡수 이펙트 상태
   const [headerGold, setHeaderGold] = useState(0)
@@ -494,6 +496,7 @@ export default function PlayerGoldQuestPage() {
     setOpenedChestIndex(null)
     setOpeningChestIdx(null)
     setChestRevealed(false)
+    setShowerOrigin(null)
     setPreGenChests([])
     setCurrentReward(null)
     setPendingAction(null)
@@ -712,14 +715,24 @@ export default function PlayerGoldQuestPage() {
         await setPlayerGold(sessionId, activePlayerId, finalGold)
       }
 
-      // 사운드 & 코인 샤워
-      if (reward.type === 'big_gold' || reward.type === 'triple') {
-        playJackpotSound()
-        setShowerIntensity('jackpot')
-        setShowShower(true)
-      } else if (['small_gold', 'medium_gold', 'double'].includes(reward.type)) {
-        playCoinShowerSound()
-        setShowerIntensity('normal')
+      // 사운드 & 코인 샤워 (클릭한 상자 위치에서 솟구치도록 좌표 계산)
+      const isJackpot = reward.type === 'big_gold' || reward.type === 'triple'
+      const isNormalCoin = ['small_gold', 'medium_gold', 'double'].includes(reward.type)
+      if (isJackpot || isNormalCoin) {
+        const btnEl = chestBtnRefs.current[chestIdx]
+        if (btnEl) {
+          const rect = btnEl.getBoundingClientRect()
+          setShowerOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.35 })
+        } else {
+          setShowerOrigin(null)
+        }
+        if (isJackpot) {
+          playJackpotSound()
+          setShowerIntensity('jackpot')
+        } else {
+          playCoinShowerSound()
+          setShowerIntensity('normal')
+        }
         setShowShower(true)
       }
     }, 340)
@@ -772,6 +785,7 @@ export default function PlayerGoldQuestPage() {
       }
 
       playStealSound()
+      setShowerOrigin(null)
       setShowerIntensity('normal')
       setShowShower(true)
 
@@ -793,6 +807,7 @@ export default function PlayerGoldQuestPage() {
       }
 
       playSwapSound()
+      setShowerOrigin(null)
       setShowerIntensity('normal')
       setShowShower(true)
 
@@ -810,6 +825,7 @@ export default function PlayerGoldQuestPage() {
       }
 
       playCoinShowerSound()
+      setShowerOrigin(null)
       setShowerIntensity('normal')
       setShowShower(true)
 
@@ -927,6 +943,7 @@ export default function PlayerGoldQuestPage() {
       {showShower && (
         <CoinShower
           intensity={showerIntensity}
+          origin={showerOrigin}
           onComplete={() => setShowShower(false)}
         />
       )}
@@ -1226,6 +1243,7 @@ export default function PlayerGoldQuestPage() {
               return (
                 <div key={idx} className="flex flex-col items-center gap-2">
                   <button
+                    ref={(el) => { chestBtnRefs.current[idx] = el }}
                     type="button"
                     aria-label={`상자 ${idx + 1}`}
                     onClick={(e) => {
