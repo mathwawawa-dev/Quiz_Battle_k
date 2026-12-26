@@ -1348,7 +1348,7 @@ export default function PlayerGoldQuestPage() {
             </span>
             <h2 className="text-xl font-black text-black mt-1">
               {pendingAction === 'steal'
-                ? '누구의 골드를 약탈할까요?'
+                ? '누구의 골드를 가져올까요?'
                 : pendingAction === 'gift'
                 ? '누구에게 골드를 선물할까요?'
                 : '누구와 골드를 맞바꿀까요?'}
