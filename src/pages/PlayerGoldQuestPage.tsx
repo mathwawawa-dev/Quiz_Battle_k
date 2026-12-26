@@ -97,8 +97,16 @@ const REWARD_IMAGES: Record<string, string | readonly string[]> = {
   steal_30: ['포켓몬딜리버드1.png', '포켓몬딜리버드2.png', '포켓몬딜리버드3.png', '포켓몬딜리버드4.png'],
   gift: '산타.png',
   swap: '지니.png',
-  trap_5: '포켓몬고오스.png',
-  trap_10: '포켓몬고우스트.png',
+  trap_5: ['포켓몬고오스.png', '포켓몬고오스2.png'],
+  trap_10: [
+    '포켓몬고우스트.png',
+    '포켓몬고우스트2.png',
+    '포켓몬고우스트3.png',
+    '포켓몬고우스트4.png',
+    '포켓몬고우스트5.png',
+    '포켓몬고우스트6.png',
+    '포켓몬고우스트7.png',
+  ],
   trap_15: ['포켓몬팬텀1.png', '포켓몬팬텀2.png', '포켓몬팬텀3.png'],
   nothing: ['빈 상자.png', '흙.png'],
 }
