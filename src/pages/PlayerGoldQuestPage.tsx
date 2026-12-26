@@ -77,14 +77,99 @@ function createShuffledOrder(length: number, lastIndex?: number): number[] {
   return order
 }
 
+const REWARD_IMAGES = {
+  small_gold_low: '동화.png',
+  small_gold_mid: '은화.png',
+  small_gold_high: '금화.png',
+  medium_gold_low: '루비.png',
+  medium_gold_mid: '사파이어.png',
+  medium_gold_high: '에메랄드.png',
+  big_gold_low: '각종보석.png',
+  big_gold_mid: '해적재화.png',
+  big_gold_high: '다이아몬드.png',
+  double: '트로피.webp',
+  triple: '왕관.webp',
+  steal_10: '자석1.png',
+  steal_15: '도둑장갑.png',
+  steal_20: '포켓몬딜리버드4.png',
+  steal_25: '포켓몬나옹1.png',
+  gift: '산타.png',
+  swap: '지니.png',
+  trap_5: '포켓몬고오스.png',
+  trap_10: '미믹괴물.png',
+  nothing: '빈 상자.png',
+} as const
+
 interface RewardInfo {
   type: ChestRewardType
   amount?: number      // 내 골드 변화량 (계산된 값)
+  pct?: number         // 함정 손실 비율 (%)
   targetId?: string   // steal/gift/swap 대상 플레이어 ID (미리 결정)
   targetNickname?: string
   label: string
   desc: string
   icon: string
+}
+
+function getRewardImageUrl(reward: RewardInfo): string {
+  let file: string = REWARD_IMAGES.nothing
+  switch (reward.type) {
+    case 'small_gold': {
+      const amt = reward.amount ?? 20
+      file = amt <= 26 ? REWARD_IMAGES.small_gold_low : amt <= 33 ? REWARD_IMAGES.small_gold_mid : REWARD_IMAGES.small_gold_high
+      break
+    }
+    case 'medium_gold': {
+      const amt = reward.amount ?? 50
+      file = amt <= 59 ? REWARD_IMAGES.medium_gold_low : amt <= 69 ? REWARD_IMAGES.medium_gold_mid : REWARD_IMAGES.medium_gold_high
+      break
+    }
+    case 'big_gold': {
+      const amt = reward.amount ?? 90
+      file = amt <= 102 ? REWARD_IMAGES.big_gold_low : amt <= 116 ? REWARD_IMAGES.big_gold_mid : REWARD_IMAGES.big_gold_high
+      break
+    }
+    case 'double': file = REWARD_IMAGES.double; break
+    case 'triple': file = REWARD_IMAGES.triple; break
+    case 'steal': {
+      const pct = reward.amount ?? 10
+      file = pct >= 25 ? REWARD_IMAGES.steal_25 : pct >= 20 ? REWARD_IMAGES.steal_20 : pct >= 15 ? REWARD_IMAGES.steal_15 : REWARD_IMAGES.steal_10
+      break
+    }
+    case 'gift': file = REWARD_IMAGES.gift; break
+    case 'swap': file = REWARD_IMAGES.swap; break
+    case 'trap': {
+      file = (reward.pct ?? 10) <= 5 ? REWARD_IMAGES.trap_5 : REWARD_IMAGES.trap_10
+      break
+    }
+    default: file = REWARD_IMAGES.nothing
+  }
+  return `/img/01/${encodeURIComponent(file)}`
+}
+
+function getRewardCaption(reward: RewardInfo): { title: string; sub: string; toneClass: string } {
+  switch (reward.type) {
+    case 'small_gold':
+      return { title: `+${(reward.amount ?? 0).toLocaleString()}G`, sub: '소형 보물!', toneClass: 'text-green-700' }
+    case 'medium_gold':
+      return { title: `+${(reward.amount ?? 0).toLocaleString()}G`, sub: '중형 보물!', toneClass: 'text-green-700' }
+    case 'big_gold':
+      return { title: `+${(reward.amount ?? 0).toLocaleString()}G`, sub: '대형 보물!', toneClass: 'text-amber-700' }
+    case 'double':
+      return { title: '골드 2배!', sub: '2배 증가', toneClass: 'text-amber-700' }
+    case 'triple':
+      return { title: '골드 3배!', sub: '대박 3배', toneClass: 'text-amber-700' }
+    case 'steal':
+      return { title: `약탈 ${reward.amount ?? 0}%`, sub: '상대 선택', toneClass: 'text-green-700' }
+    case 'gift':
+      return { title: `선물 +${CHEST_CONFIG.GIFT.give}G`, sub: `나도 +${CHEST_CONFIG.GIFT.receive}G`, toneClass: 'text-green-700' }
+    case 'swap':
+      return { title: '맞바꾸기', sub: '지갑 교환', toneClass: 'text-blue-700' }
+    case 'trap':
+      return { title: `-${reward.pct ?? 10}% 손실`, sub: `${Math.abs(reward.amount ?? 0).toLocaleString()}G 감소`, toneClass: 'text-red-600' }
+    default:
+      return { title: '빈 상자', sub: '다음 기회에', toneClass: 'text-slate-700' }
+  }
 }
 
 export default function PlayerGoldQuestPage() {
@@ -132,6 +217,8 @@ export default function PlayerGoldQuestPage() {
   const [preGenChests, setPreGenChests] = useState<RewardInfo[]>([])
   const [openedChestIndex, setOpenedChestIndex] = useState<number | null>(null)
   const [openingChestIdx, setOpeningChestIdx] = useState<number | null>(null) // 흔들림 애니메이션용
+  const [chestRevealed, setChestRevealed] = useState(false)
+  const chestRevealTimerRef = useRef<number | null>(null)
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
   const [targetSelectCountdown, setTargetSelectCountdown] = useState(15)
@@ -282,7 +369,7 @@ export default function PlayerGoldQuestPage() {
       if (isRecentSwap && phase === 'question') {
         showToast('지갑이 바뀌었어요!', 'swap')
       } else if (diff < 0) {
-        const isTrapLoss = phase === 'reward' && currentReward?.type === 'trap'
+        const isTrapLoss = (phase === 'reward' || phase === 'chest') && currentReward?.type === 'trap'
         showToast(
           isTrapLoss
             ? `${Math.abs(diff).toLocaleString()}G를 잃었습니다`
@@ -347,12 +434,13 @@ export default function PlayerGoldQuestPage() {
     }
   }, [myGold, playersLoading, phase, currentReward?.type, lastEventType, lastEventAt])
 
-  // 언마운트 시 골드 이펙트·토스트 타이머/RAF 정리
+  // 언마운트 시 골드 이펙트·토스트·상자 타이머/RAF 정리
   useEffect(() => {
     return () => {
       goldFxTimersRef.current.forEach(id => window.clearTimeout(id))
       if (goldAnimRafRef.current !== null) cancelAnimationFrame(goldAnimRafRef.current)
       toastTimersRef.current.forEach(id => window.clearTimeout(id))
+      if (chestRevealTimerRef.current !== null) window.clearTimeout(chestRevealTimerRef.current)
     }
   }, [])
 
@@ -369,8 +457,13 @@ export default function PlayerGoldQuestPage() {
     setShortAnswer('')
     setSubmitted(false)
     setIsCorrect(null)
+    if (chestRevealTimerRef.current !== null) {
+      window.clearTimeout(chestRevealTimerRef.current)
+      chestRevealTimerRef.current = null
+    }
     setOpenedChestIndex(null)
     setOpeningChestIdx(null)
+    setChestRevealed(false)
     setPreGenChests([])
     setCurrentReward(null)
     setPendingAction(null)
@@ -389,19 +482,6 @@ export default function PlayerGoldQuestPage() {
       setQIndex(nextIdx)
     }
   }, [questions.length, qIndex, questionOrder])
-
-  // reward 단계에서 Space / Enter / NumpadEnter → 다음 문제 풀기
-  useEffect(() => {
-    if (phase !== 'reward') return
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Enter') {
-        e.preventDefault()
-        nextQuestion()
-      }
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [phase, nextQuestion])
 
   // target_select 진입 시 15초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
   useEffect(() => {
@@ -505,7 +585,7 @@ export default function PlayerGoldQuestPage() {
         case 'trap': {
           const losePct = CHEST_CONFIG.TRAP.losePcts[Math.floor(Math.random() * CHEST_CONFIG.TRAP.losePcts.length)]
           const loss = Math.max(0, Math.floor(currentGold * losePct / 100))
-          return { type, amount: -loss, label: '⚠️ 함정!', desc: `보유 골드의 ${losePct}% (${loss.toLocaleString()}G)를 잃었습니다!`, icon: '🕸️' }
+          return { type, amount: -loss, pct: losePct, label: '⚠️ 함정!', desc: `보유 골드의 ${losePct}% (${loss.toLocaleString()}G)를 잃었습니다!`, icon: '🕸️' }
         }
         case 'swap': {
           const tgt = randomTarget()
@@ -558,53 +638,86 @@ export default function PlayerGoldQuestPage() {
     }
   }
 
-  // 상자 클릭 처리 (미리 생성된 보상 꺼내기 — 흔들림/열림 대기 없이 즉시 결과 화면으로 이동)
-  const handleOpenChest = async (chestIdx: number) => {
-    if (openedChestIndex !== null || preGenChests.length === 0) return
+  // 상자 클릭 처리 (340ms 흔들림·전체 둥둥 정지 → 같은 화면에서 보상 이미지 공개)
+  const handleOpenChest = (chestIdx: number) => {
+    if (openedChestIndex !== null || openingChestIdx !== null || preGenChests.length === 0) return
 
     playChestOpenSound()
-    setOpenedChestIndex(chestIdx)
+    setOpeningChestIdx(chestIdx)
 
     const reward = preGenChests[chestIdx]
-    setCurrentReward(reward)
+    const baseGold = myGold
 
-    // ── steal / swap / gift: 타겟 선택 UI로 즉시 분기 ───────────────
-    if (reward.type === 'steal' || reward.type === 'swap' || reward.type === 'gift') {
-      setPendingAction(reward.type)
+    if (chestRevealTimerRef.current !== null) {
+      window.clearTimeout(chestRevealTimerRef.current)
+    }
+    chestRevealTimerRef.current = window.setTimeout(async () => {
+      chestRevealTimerRef.current = null
+      setOpeningChestIdx(null)
+      setOpenedChestIndex(chestIdx)
+      setChestRevealed(true)
+      setCurrentReward(reward)
+
+      // steal / swap / gift: 이미지 공개 후 화면 클릭/Space/Enter 시 target_select로 이동
+      if (reward.type === 'steal' || reward.type === 'swap' || reward.type === 'gift') {
+        return
+      }
+
+      let finalGold = baseGold
+      if (reward.type === 'small_gold' || reward.type === 'medium_gold' || reward.type === 'big_gold') {
+        finalGold = baseGold + (reward.amount ?? 0)
+      } else if (reward.type === 'double' || reward.type === 'triple') {
+        finalGold = baseGold + (reward.amount ?? 0)
+      } else if (reward.type === 'trap') {
+        finalGold = Math.max(0, baseGold + (reward.amount ?? 0)) // amount는 음수
+      }
+
+      // score = gold 동기화하여 저장 (트랜잭션)
+      if (sessionId && activePlayerId) {
+        await setPlayerGold(sessionId, activePlayerId, finalGold)
+      }
+
+      // 사운드 & 코인 샤워
+      if (reward.type === 'big_gold' || reward.type === 'triple') {
+        playJackpotSound()
+        setShowerIntensity('jackpot')
+        setShowShower(true)
+      } else if (['small_gold', 'medium_gold', 'double'].includes(reward.type)) {
+        playCoinShowerSound()
+        setShowerIntensity('normal')
+        setShowShower(true)
+      }
+    }, 340)
+  }
+
+  // 공개된 상자에서 다음 단계로 진행 (타겟 선택 또는 다음 문제)
+  const handleChestContinue = useCallback(() => {
+    if (phase !== 'chest' || !chestRevealed || !currentReward) return
+    if (currentReward.type === 'steal' || currentReward.type === 'swap' || currentReward.type === 'gift') {
+      setPendingAction(currentReward.type)
       setPhase('target_select')
       return
     }
+    nextQuestion()
+  }, [phase, chestRevealed, currentReward, nextQuestion])
 
-    // ── 나머지는 즉시 결과 화면으로 전환 후 골드 반영 ─────────────
-    setPhase('reward')
-
-    let finalGold = myGold
-
-    if (reward.type === 'small_gold' || reward.type === 'medium_gold' || reward.type === 'big_gold') {
-      finalGold = myGold + (reward.amount ?? 0)
-    } else if (reward.type === 'double' || reward.type === 'triple') {
-      finalGold = myGold + (reward.amount ?? 0)
-    } else if (reward.type === 'trap') {
-      finalGold = Math.max(0, myGold + (reward.amount ?? 0)) // amount는 음수
+  // reward 단계 및 상자 공개 후 Space / Enter / NumpadEnter → 계속 진행
+  useEffect(() => {
+    const canContinue = phase === 'reward' || (phase === 'chest' && chestRevealed)
+    if (!canContinue) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Enter') {
+        e.preventDefault()
+        if (phase === 'chest' && chestRevealed) {
+          handleChestContinue()
+        } else {
+          nextQuestion()
+        }
+      }
     }
-    // nothing: finalGold 그대로
-
-    // score = gold 동기화하여 저장 (트랜잭션)
-    if (sessionId && activePlayerId) {
-      await setPlayerGold(sessionId, activePlayerId, finalGold)
-    }
-
-    // 사운드 & 코인 샤워
-    if (reward.type === 'big_gold' || reward.type === 'triple') {
-      playJackpotSound()
-      setShowerIntensity('jackpot')
-      setShowShower(true)
-    } else if (['small_gold', 'medium_gold', 'double'].includes(reward.type)) {
-      playCoinShowerSound()
-      setShowerIntensity('normal')
-      setShowShower(true)
-    }
-  }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [phase, chestRevealed, handleChestContinue, nextQuestion])
 
   // 타겟 선택 실행 (steal / swap / gift)
   const handleExecuteTargetAction = async (targetPlayerId: string) => {
@@ -787,7 +900,7 @@ export default function PlayerGoldQuestPage() {
       <header className="bg-white border-b-[1.5px] border-black px-5 py-3 min-h-[58px] grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sticky top-0 z-10">
         <span className="font-bold text-sm text-black truncate min-w-0">{activeNickname}</span>
 
-        {/* 중앙: 토스트 표시(3s) → 페이드아웃(0.4s) → 공백(0.3s) → 잔여시간 페이드인(0.4s) */}
+        {/* 중앙: 토스트 표시(3s) → 페이드아웃(0.4s) → 공백(0.3s) → 상자 공개 안내/잔여시간 */}
         {toastPhase === 'toast' && toastMessage ? (
           <div
             className={`text-sm font-bold text-center whitespace-nowrap transition-opacity duration-[400ms] ease-in-out ${
@@ -798,6 +911,10 @@ export default function PlayerGoldQuestPage() {
           </div>
         ) : toastPhase === 'gap' ? (
           <div aria-hidden="true" className="h-5" />
+        ) : phase === 'chest' && chestRevealed ? (
+          <div className="text-sm font-extrabold text-amber-700 text-center whitespace-nowrap">
+            화면을 눌러 계속
+          </div>
         ) : (
           <div
             className={`flex items-center gap-1 bg-transparent text-sm transition-opacity duration-[400ms] ease-in-out ${
@@ -1040,9 +1157,14 @@ export default function PlayerGoldQuestPage() {
         </main>
       )}
 
-      {/* ── 2. 보물상자 선택 단계 (Choose a Chest) ── */}
+      {/* ── 2. 보물상자 선택 단계 (Choose a Chest + 인플레이스 개봉) ── */}
       {phase === 'chest' && (
-        <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-[520px] mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease]">
+        <main
+          onClick={chestRevealed ? handleChestContinue : undefined}
+          className={`flex-1 flex flex-col items-center justify-center p-6 max-w-[520px] mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease] ${
+            chestRevealed ? 'cursor-pointer' : ''
+          }`}
+        >
           <div>
             <span className="text-amber-700 text-sm font-black uppercase tracking-widest flex items-center justify-center gap-1">
               <Sparkles className="w-4 h-4" /> 정답 보너스
@@ -1051,37 +1173,66 @@ export default function PlayerGoldQuestPage() {
             <p className="text-slate-600 text-xs mt-1">3개 중 최소 1개에는 이득이 숨겨져 있어요!</p>
           </div>
 
-          <div className="grid grid-cols-3 gap-[20px] w-full">
+          <div
+            className={`chest-float-grid grid grid-cols-3 gap-[20px] w-full items-start ${
+              openingChestIdx !== null || openedChestIndex !== null ? 'is-frozen' : ''
+            }`}
+          >
             {[0, 1, 2].map((idx) => {
-              const isChosen = openedChestIndex === idx
               const isShaking = openingChestIdx === idx
+              const isChosen = openedChestIndex === idx
               const isLocked = openedChestIndex !== null || openingChestIdx !== null
-              const isDimmed = isLocked && !isChosen
+              const isDimmed = isLocked && !isShaking && !isChosen
+              const showRevealed = isChosen && chestRevealed && !!currentReward
+              const imgSrc = showRevealed && currentReward
+                ? getRewardImageUrl(currentReward)
+                : '/img/닫힌상자.png'
+              const cap = showRevealed && currentReward ? getRewardCaption(currentReward) : null
               return (
-                <button
-                  key={idx}
-                  type="button"
-                  aria-label={`상자 ${idx + 1}`}
-                  onClick={() => handleOpenChest(idx)}
-                  disabled={isLocked}
-                  className={`chest-float-btn aspect-square flex items-center justify-center p-0 bg-transparent border-0 shadow-none outline-none cursor-pointer select-none ${
-                    isChosen ? 'is-chosen' : isDimmed ? 'is-dimmed' : ''
-                  } ${isShaking ? 'is-shaking' : ''}`}
-                >
-                  <span
-                    className="chest-float-wrap"
-                    style={{ animationDelay: `${idx * 0.4}s` }}
+                <div key={idx} className="flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`상자 ${idx + 1}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (chestRevealed) {
+                        handleChestContinue()
+                      } else {
+                        handleOpenChest(idx)
+                      }
+                    }}
+                    disabled={isLocked && !chestRevealed}
+                    className={`chest-float-btn w-full aspect-square flex items-center justify-center p-0 bg-transparent border-0 shadow-none outline-none cursor-pointer select-none ${
+                      isChosen ? 'is-chosen' : isDimmed ? 'is-dimmed' : ''
+                    } ${isShaking ? 'is-shaking' : ''}`}
                   >
-                    <span className="chest-hover-wrap">
-                      <img
-                        src="/img/닫힌상자.png"
-                        alt={`상자 ${idx + 1}`}
-                        draggable={false}
-                        className="chest-float-img"
-                      />
+                    <span
+                      className="chest-float-wrap"
+                      style={{ animationDelay: `${idx * 0.4}s` }}
+                    >
+                      <span className="chest-hover-wrap">
+                        <img
+                          src={imgSrc}
+                          alt={showRevealed && currentReward ? currentReward.label : `상자 ${idx + 1}`}
+                          draggable={false}
+                          className={`chest-float-img ${showRevealed ? 'is-revealed' : ''}`}
+                        />
+                      </span>
                     </span>
-                  </span>
-                </button>
+                  </button>
+                  <div
+                    className={`min-h-[38px] flex flex-col items-center justify-start gap-0.5 transition-opacity duration-200 ${
+                      cap ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
+                  >
+                    {cap && (
+                      <>
+                        <span className={`text-sm font-black whitespace-nowrap ${cap.toneClass}`}>{cap.title}</span>
+                        <span className="text-[11.5px] font-bold text-slate-600 whitespace-nowrap">{cap.sub}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
               )
             })}
           </div>
@@ -1090,16 +1241,20 @@ export default function PlayerGoldQuestPage() {
           <style>{`
             @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(4px) rotate(3deg)}}
             @keyframes chestFloat{0%,100%{transform:translateY(2.25px)}50%{transform:translateY(-2.25px)}}
-            .chest-float-btn{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent;transition:transform 0.18s ease,opacity 0.22s ease;}
+            @keyframes revealPop{0%{transform:translateY(-4%) scale(1.14);opacity:0.4}65%{transform:translateY(-4%) scale(1.67);opacity:1}100%{transform:translateY(-4%) scale(1.58);opacity:1}}
+            .chest-float-btn{background:transparent!important;border:0!important;box-shadow:none!important;mix-blend-mode:multiply;-webkit-tap-highlight-color:transparent;transition:transform 0.18s ease,opacity 0.22s ease;}
             .chest-float-btn:hover,.chest-float-btn:focus-visible,.chest-float-btn:active,.chest-float-btn.is-chosen{background:transparent!important;box-shadow:none!important;}
-            .chest-float-btn.is-shaking{animation:shake 0.35s ease;}
+            .chest-float-btn.is-shaking{animation:shake 0.34s ease;}
             .chest-float-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:chestFloat 2.8s ease-in-out infinite;will-change:transform;}
+            .chest-float-grid.is-frozen .chest-float-wrap{animation-play-state:paused!important;}
             .chest-hover-wrap{width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform 0.16s ease,filter 0.16s ease;}
-            .chest-float-img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;mix-blend-mode:multiply;transform:translateY(-4%) scale(1.58);}
+            .chest-float-btn.is-chosen .chest-hover-wrap{overflow:visible;}
+            .chest-float-img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;transform:translateY(-4%) scale(1.58);}
+            .chest-float-img.is-revealed{transform:translateY(-4%) scale(1.58);animation:revealPop 0.28s ease;}
             .chest-float-btn:hover .chest-float-wrap{animation-play-state:paused;}
             .chest-float-btn:hover:not(.is-dimmed):not(.is-chosen) .chest-hover-wrap{transform:scale(1.1) rotate(-3deg);}
             .chest-float-btn:focus-visible .chest-hover-wrap{filter:brightness(1.08) saturate(1.18);}
-            .chest-float-btn:active:not(.is-dimmed) .chest-hover-wrap{transform:scale(0.95);}
+            .chest-float-btn:active:not(.is-dimmed):not(.is-chosen) .chest-hover-wrap{transform:scale(0.95);}
             .chest-float-btn.is-chosen{transform:scale(1.12);}
             .chest-float-btn.is-dimmed{opacity:0.32;pointer-events:none;cursor:default;}
           `}</style>
