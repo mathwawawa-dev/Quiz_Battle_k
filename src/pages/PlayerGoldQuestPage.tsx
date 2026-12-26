@@ -68,6 +68,14 @@ const TARGET_MORPH_CONFIG = {
   list:  { delayMs: 1120, durationMs: 260 },
 } as const
 
+// 타겟 선택 → 결과 피드백 B안 설정 (타겟결과_피드백_샘플10.html 기준)
+const TARGET_RESULT_CONFIG = {
+  listFadeOutMs: 10,
+  resultFadeInMs: 160,
+  continueDelayMs: 400,
+  easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+} as const
+
 type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 'triple' | 'steal' | 'gift' | 'trap' | 'swap' | 'nothing'
 // 이득 타입 집합 (최소 1개 보장 검사용)
 const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'medium_gold', 'big_gold', 'double', 'triple', 'gift', 'steal']
@@ -292,10 +300,22 @@ export default function PlayerGoldQuestPage() {
   const [morphActive, setMorphActive] = useState(false)
   const [morphLanded, setMorphLanded] = useState(true)
   const [morphSeq, setMorphSeq] = useState({ s1: true, s2: true, s3: true, list: true })
+  const [targetResult, setTargetResult] = useState<{
+    deltaText: string
+    comment: string
+    toneClass: string
+    stage: 'out' | 'result' | 'ready'
+  } | null>(null)
+  const targetResultTimersRef = useRef<number[]>([])
   const targetHeroSlotRef = useRef<HTMLDivElement | null>(null)
   const morphFromRectRef = useRef<{ left: number; top: number; width: number; height: number; src: string } | null>(null)
   const morphTimersRef = useRef<number[]>([])
   const morphGhostRef = useRef<HTMLDivElement | null>(null)
+
+  const clearTargetResultTimers = useCallback(() => {
+    targetResultTimersRef.current.forEach(id => window.clearTimeout(id))
+    targetResultTimersRef.current = []
+  }, [])
 
   const clearMorphFx = useCallback(() => {
     morphTimersRef.current.forEach(id => window.clearTimeout(id))
@@ -528,8 +548,9 @@ export default function PlayerGoldQuestPage() {
       if (chestRevealTimerRef.current !== null) window.clearTimeout(chestRevealTimerRef.current)
       if (autoTargetTimerRef.current !== null) window.clearTimeout(autoTargetTimerRef.current)
       clearMorphFx()
+      clearTargetResultTimers()
     }
-  }, [clearMorphFx])
+  }, [clearMorphFx, clearTargetResultTimers])
 
   // 게임 종료 시 결과 페이지로
   useEffect(() => {
@@ -553,6 +574,8 @@ export default function PlayerGoldQuestPage() {
       autoTargetTimerRef.current = null
     }
     clearMorphFx()
+    clearTargetResultTimers()
+    setTargetResult(null)
     setMorphActive(false)
     setMorphLanded(true)
     setMorphSeq({ s1: true, s2: true, s3: true, list: true })
@@ -578,7 +601,7 @@ export default function PlayerGoldQuestPage() {
     } else {
       setQIndex(nextIdx)
     }
-  }, [questions.length, qIndex, questionOrder, clearMorphFx])
+  }, [questions.length, qIndex, questionOrder, clearMorphFx, clearTargetResultTimers])
 
   // 상자 → 타겟 선택 PPT 모핑 실행 (이미지 비행 + 문구1·2·3·명단 순차 페이드)
   useEffect(() => {
@@ -937,9 +960,12 @@ export default function PlayerGoldQuestPage() {
     nextQuestion()
   }, [phase, chestRevealed, currentReward, openedChestIndex, startTargetMorph, nextQuestion])
 
-  // reward 단계 및 상자 공개 후 Space / Enter / NumpadEnter → 계속 진행
+  // reward 단계, 상자 공개 후, 타겟 결과 표시 후 Space / Enter / NumpadEnter → 계속 진행
   useEffect(() => {
-    const canContinue = phase === 'reward' || (phase === 'chest' && chestRevealed)
+    const canContinue =
+      phase === 'reward' ||
+      (phase === 'chest' && chestRevealed) ||
+      (phase === 'target_select' && (targetResult?.stage === 'result' || targetResult?.stage === 'ready'))
     if (!canContinue) return
     const handleKey = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Enter') {
@@ -953,12 +979,20 @@ export default function PlayerGoldQuestPage() {
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [phase, chestRevealed, handleChestContinue, nextQuestion])
+  }, [phase, chestRevealed, targetResult?.stage, handleChestContinue, nextQuestion])
 
-  // 타겟 선택 실행 (steal / swap / gift)
+  // 타겟 선택 실행 (steal / swap / gift) — B안 인플레이스 결과 피드백 전환
   const handleExecuteTargetAction = async (targetPlayerId: string) => {
+    if (targetResult) return
     const target = players.find(p => p.id === targetPlayerId)
     if (!target || !pendingAction) return
+
+    setTargetCountdownActive(false)
+    clearTargetResultTimers()
+
+    let deltaText = ''
+    let comment = ''
+    let toneClass = 'text-[#15803d]'
 
     if (pendingAction === 'steal') {
       // 약탈: 상대 골드의 reward.amount% 빼앗기 (amount에 pct 비율 저장됨)
@@ -977,12 +1011,9 @@ export default function PlayerGoldQuestPage() {
       setShowerIntensity('normal')
       setShowShower(true)
 
-      setCurrentReward({
-        type: 'steal',
-        label: `🦹 ${target.nickname}님 약탈 성공!`,
-        desc: `${target.nickname}님에게서 ${pct}% (${stealAmt.toLocaleString()}G)를 빼앗았습니다!`,
-        icon: '🦹',
-      })
+      deltaText = `+${stealAmt.toLocaleString()}G`
+      comment = `${target.nickname}님에게서 ${pct}%를 가져왔어요!`
+      toneClass = 'text-[#15803d]'
     } else if (pendingAction === 'swap') {
       const targetGold = target.gold ?? 0
       const myNewGold = targetGold
@@ -999,12 +1030,9 @@ export default function PlayerGoldQuestPage() {
       setShowerIntensity('normal')
       setShowShower(true)
 
-      setCurrentReward({
-        type: 'swap',
-        label: `🔄 ${target.nickname}님과 맞바꾸기 성공!`,
-        desc: `내 골드가 ${myNewGold.toLocaleString()}G가 되었습니다!`,
-        icon: '🔄',
-      })
+      deltaText = `${myGold.toLocaleString()}G → ${targetGold.toLocaleString()}G`
+      comment = `${target.nickname}님과 지갑을 맞바꿨어요!`
+      toneClass = 'text-[#1d4ed8]'
     } else if (pendingAction === 'gift') {
       // 선물: 선택한 타겟에게 30G, 나에게 10G
       if (sessionId && activePlayerId) {
@@ -1017,16 +1045,23 @@ export default function PlayerGoldQuestPage() {
       setShowerIntensity('normal')
       setShowShower(true)
 
-      setCurrentReward({
-        type: 'gift',
-        targetId: target.id,
-        targetNickname: target.nickname,
-        label: '🎁 선물!',
-        desc: `${target.nickname}님에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`,
-        icon: '🎁',
-      })
+      deltaText = `+${CHEST_CONFIG.GIFT.receive}G`
+      comment = `${target.nickname}님에게 ${CHEST_CONFIG.GIFT.give}G를 선물했어요!`
+      toneClass = 'text-[#15803d]'
     }
-    setPhase('reward')
+
+    // 1) 기존 명단·문구 빠르게 제거 (10ms)
+    setTargetResult({ deltaText, comment, toneClass, stage: 'out' })
+
+    // 2) 결과 수치 + 코멘트 동시 등장 (160ms 페이드)
+    targetResultTimersRef.current.push(window.setTimeout(() => {
+      setTargetResult(prev => (prev ? { ...prev, stage: 'result' } : null))
+    }, TARGET_RESULT_CONFIG.listFadeOutMs))
+
+    // 3) 400ms 후 "화면을 눌러 계속합니다." 등장
+    targetResultTimersRef.current.push(window.setTimeout(() => {
+      setTargetResult(prev => (prev ? { ...prev, stage: 'ready' } : null))
+    }, TARGET_RESULT_CONFIG.listFadeOutMs + TARGET_RESULT_CONFIG.continueDelayMs))
   }
 
   // 단일 선택(객관식/OX): 클릭 즉시 자동 제출
@@ -1508,106 +1543,174 @@ export default function PlayerGoldQuestPage() {
         </main>
       )}
 
-      {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 ── */}
+      {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 (+ B안 인플레이스 결과 피드백) ── */}
       {phase === 'target_select' && (
-        <main className="flex-1 flex flex-col px-5 pt-[28px] pb-9 max-w-[850px] mx-auto w-full">
-          <div className="w-full flex items-center justify-between gap-6">
-            <div className="flex-1 min-w-0 text-left flex flex-col items-start">
-              <h2
-                className="text-[22px] font-bold text-black leading-snug break-keep"
-                style={{
-                  opacity: morphSeq.s1 ? 1 : 0,
-                  transition: `opacity ${TARGET_MORPH_CONFIG.text1.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
-                }}
-              >
-                {pendingAction === 'steal'
-                  ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
-                  : pendingAction === 'gift'
-                  ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
-                  : '선택한 상대와 골드 전액을 맞바꿉니다.'}
-              </h2>
-              {/* 카운트다운: "남은 시간: N초" (동일 글자 크기, 3초 이하 숫자만 빨간색) */}
-              <p
-                className="text-black text-[16px] font-bold mt-[14px] tabular-nums"
-                style={{
-                  opacity: morphSeq.s2 ? 1 : 0,
-                  transition: `opacity ${TARGET_MORPH_CONFIG.text2.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
-                }}
-              >
-                {targetSelectCountdown > 0 ? (
-                  <>
-                    남은 시간:{' '}
-                    <span className={`font-black text-[16px] ${targetSelectCountdown <= 3 ? 'text-red-600' : 'text-black'}`}>
-                      {targetSelectCountdown}
-                    </span>
-                    초
-                  </>
-                ) : (
-                  <span className="text-red-600 font-black">시간 초과!</span>
-                )}
-              </p>
-              <p
-                className="text-xs font-semibold text-red-600 mt-1"
-                style={{
-                  opacity: morphSeq.s3 ? 1 : 0,
-                  transition: `opacity ${TARGET_MORPH_CONFIG.text3.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
-                }}
-              >
-                카운트가 지나면 다음 문제로 넘어갑니다.
-              </p>
-            </div>
-            {currentReward && (
-              <div
-                ref={targetHeroSlotRef}
-                className="w-[194px] h-[194px] mb-[8px] shrink-0 flex items-center justify-center overflow-visible mix-blend-multiply pointer-events-none"
-              >
-                <img
-                  src={getRewardImageUrl(currentReward)}
-                  alt={currentReward.label}
-                  draggable={false}
-                  className="w-full h-full object-contain block pointer-events-none"
-                  style={{
-                    transform: 'translateY(-4%) scale(1.58)',
-                    opacity: morphLanded ? 1 : 0,
-                  }}
-                />
-              </div>
-            )}
-          </div>
-
-          <div
-            className={`mt-[32px] grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px] ${
-              morphSeq.list ? '' : 'pointer-events-none'
-            }`}
-            style={{
-              opacity: morphSeq.list ? 1 : 0,
-              transition: `opacity ${TARGET_MORPH_CONFIG.list.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
-            }}
-          >
-            {players
-              .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
-              .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
-              .map(target => (
-                <button
-                  key={target.id}
-                  onClick={() => handleExecuteTargetAction(target.id)}
-                  className={`w-full min-w-0 bg-white border-[1.7px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none rounded-[12px] px-[16px] py-[14px] flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
-                    pendingAction === 'steal'
-                      ? 'hover:bg-[#fee2e2]'
-                      : pendingAction === 'gift'
-                      ? 'hover:bg-emerald-100'
-                      : 'hover:bg-amber-100'
-                  }`}
+        <main
+          onClick={targetResult && (targetResult.stage === 'result' || targetResult.stage === 'ready') ? nextQuestion : undefined}
+          className={`flex-1 flex flex-col px-5 pt-[28px] pb-9 w-full ${
+            targetResult && (targetResult.stage === 'result' || targetResult.stage === 'ready') ? 'cursor-pointer' : ''
+          }`}
+        >
+          <div className="max-w-[850px] mx-auto w-full flex flex-col">
+            <div className="w-full flex items-center justify-between gap-6">
+              <div className="relative flex-1 min-w-0 min-h-[112px] flex items-center">
+                {/* 기존 타겟 선택 문구 */}
+                <div
+                  className={`w-full text-left flex flex-col items-start ${targetResult ? 'pointer-events-none' : ''}`}
+                  style={
+                    targetResult
+                      ? {
+                          opacity: 0,
+                          transition: `opacity ${TARGET_RESULT_CONFIG.listFadeOutMs}ms ${TARGET_RESULT_CONFIG.easing}`,
+                        }
+                      : undefined
+                  }
                 >
-                  <p className="font-bold text-black text-[16px] leading-tight truncate flex-1 min-w-0">
-                    {target.nickname}
+                  <h2
+                    className="text-[22px] font-bold text-black leading-snug break-keep"
+                    style={{
+                      opacity: morphSeq.s1 ? 1 : 0,
+                      transition: `opacity ${TARGET_MORPH_CONFIG.text1.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+                    }}
+                  >
+                    {pendingAction === 'steal'
+                      ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
+                      : pendingAction === 'gift'
+                      ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
+                      : '선택한 상대와 골드 전액을 맞바꿉니다.'}
+                  </h2>
+                  {/* 카운트다운: "남은 시간: N초" (동일 글자 크기, 3초 이하 숫자만 빨간색) */}
+                  <p
+                    className="text-black text-[16px] font-bold mt-[14px] tabular-nums"
+                    style={{
+                      opacity: morphSeq.s2 ? 1 : 0,
+                      transition: `opacity ${TARGET_MORPH_CONFIG.text2.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+                    }}
+                  >
+                    {targetSelectCountdown > 0 ? (
+                      <>
+                        남은 시간:{' '}
+                        <span className={`font-black text-[16px] ${targetSelectCountdown <= 3 ? 'text-red-600' : 'text-black'}`}>
+                          {targetSelectCountdown}
+                        </span>
+                        초
+                      </>
+                    ) : (
+                      <span className="text-red-600 font-black">시간 초과!</span>
+                    )}
                   </p>
-                  <p className="text-right text-[16px] font-extrabold tabular-nums text-[#0000ff] shrink-0 whitespace-nowrap">
-                    {target.gold?.toLocaleString()}
-                    <span className="ml-[0.12em]">G</span>
+                  <p
+                    className="text-xs font-semibold text-red-600 mt-1"
+                    style={{
+                      opacity: morphSeq.s3 ? 1 : 0,
+                      transition: `opacity ${TARGET_MORPH_CONFIG.text3.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+                    }}
+                  >
+                    카운트가 지나면 다음 문제로 넘어갑니다.
                   </p>
-                </button>
-              ))}
+                </div>
+
+                {/* 결과 피드백 문구 (플레이어 선택 후 수치 + 코멘트 동시 등장) */}
+                {targetResult && (
+                  <div className="absolute inset-0 flex flex-col justify-center items-start gap-2 text-left pointer-events-none">
+                    <p
+                      className={`text-[32px] font-extrabold tracking-[0.01em] leading-tight whitespace-nowrap ${targetResult.toneClass}`}
+                      style={{
+                        opacity: targetResult.stage === 'result' || targetResult.stage === 'ready' ? 1 : 0,
+                        transition: `opacity ${TARGET_RESULT_CONFIG.resultFadeInMs}ms ${TARGET_RESULT_CONFIG.easing}`,
+                      }}
+                    >
+                      {targetResult.deltaText}
+                    </p>
+                    <p
+                      className="text-[16px] font-semibold text-[#3c6eaf] leading-snug break-keep"
+                      style={{
+                        opacity: targetResult.stage === 'result' || targetResult.stage === 'ready' ? 1 : 0,
+                        transition: `opacity ${TARGET_RESULT_CONFIG.resultFadeInMs}ms ${TARGET_RESULT_CONFIG.easing}`,
+                      }}
+                    >
+                      {targetResult.comment}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {currentReward && (
+                <div
+                  ref={targetHeroSlotRef}
+                  className="w-[194px] h-[194px] mb-[8px] shrink-0 flex items-center justify-center overflow-visible mix-blend-multiply pointer-events-none"
+                >
+                  <img
+                    src={getRewardImageUrl(currentReward)}
+                    alt={currentReward.label}
+                    draggable={false}
+                    className="w-full h-full object-contain block pointer-events-none"
+                    style={{
+                      transform: 'translateY(-4%) scale(1.58)',
+                      opacity: morphLanded ? 1 : 0,
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="relative w-full mt-[32px]">
+              <div
+                className={`grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px] ${
+                  morphSeq.list && !targetResult ? '' : 'pointer-events-none'
+                }`}
+                style={
+                  targetResult
+                    ? {
+                        opacity: 0,
+                        transition: `opacity ${TARGET_RESULT_CONFIG.listFadeOutMs}ms ${TARGET_RESULT_CONFIG.easing}`,
+                      }
+                    : {
+                        opacity: morphSeq.list ? 1 : 0,
+                        transition: `opacity ${TARGET_MORPH_CONFIG.list.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+                      }
+                }
+              >
+                {players
+                  .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
+                  .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
+                  .map(target => (
+                    <button
+                      key={target.id}
+                      onClick={() => handleExecuteTargetAction(target.id)}
+                      className={`w-full min-w-0 bg-white border-[1.7px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none rounded-[12px] px-[16px] py-[14px] flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
+                        pendingAction === 'steal'
+                          ? 'hover:bg-[#fee2e2]'
+                          : pendingAction === 'gift'
+                          ? 'hover:bg-emerald-100'
+                          : 'hover:bg-amber-100'
+                      }`}
+                    >
+                      <p className="font-bold text-black text-[16px] leading-tight truncate flex-1 min-w-0">
+                        {target.nickname}
+                      </p>
+                      <p className="text-right text-[16px] font-extrabold tabular-nums text-[#0000ff] shrink-0 whitespace-nowrap">
+                        {target.gold?.toLocaleString()}
+                        <span className="ml-[0.12em]">G</span>
+                      </p>
+                    </button>
+                  ))}
+              </div>
+
+              {targetResult && (
+                <div className="absolute inset-x-0 top-0 flex justify-center pt-[28px] pointer-events-none">
+                  <p
+                    className="text-[24px] font-bold tracking-[0.02em] text-black leading-[1.3]"
+                    style={{
+                      opacity: targetResult.stage === 'ready' ? 1 : 0,
+                      transition: `opacity ${TARGET_RESULT_CONFIG.resultFadeInMs}ms ${TARGET_RESULT_CONFIG.easing}`,
+                    }}
+                  >
+                    화면을 눌러 계속합니다.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </main>
       )}
