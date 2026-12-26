@@ -50,7 +50,7 @@ const CHEST_CONFIG = {
   BIG_GOLD:    { prob: 10, min: 90, max: 130 },
   DOUBLE:      { prob: 5 },
   TRIPLE:      { prob: 1 },
-  STEAL:       { prob: 15, pcts: [10, 15, 20, 25] as const },
+  STEAL:       { prob: 15, pcts: [5, 10, 15, 20, 25, 30] as const },
   GIFT:        { prob: 5,  give: 30, receive: 10 },
   TRAP:        { prob: 5,  losePcts: [5, 10] as const },
   SWAP:        { prob: 5 },
