@@ -57,6 +57,17 @@ const CHEST_CONFIG = {
   NOTHING:     { prob: 5 },
 } as const
 
+// 상자 개봉 → 타겟 선택 PPT 모핑 타이밍 설정 (타겟전환_모핑_샘플6.html 기준)
+const TARGET_MORPH_CONFIG = {
+  holdBeforeMorphMs: 1050,
+  morphDurationMs: 580,
+  easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+  text1: { delayMs: 40, durationMs: 220 },
+  text2: { delayMs: 960, durationMs: 220 },
+  text3: { delayMs: 1040, durationMs: 200 },
+  list:  { delayMs: 1120, durationMs: 260 },
+} as const
+
 type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 'triple' | 'steal' | 'gift' | 'trap' | 'swap' | 'nothing'
 // 이득 타입 집합 (최소 1개 보장 검사용)
 const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'medium_gold', 'big_gold', 'double', 'triple', 'gift', 'steal']
@@ -277,6 +288,24 @@ export default function PlayerGoldQuestPage() {
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
   const [targetSelectCountdown, setTargetSelectCountdown] = useState(15)
+  const [targetCountdownActive, setTargetCountdownActive] = useState(false)
+  const [morphActive, setMorphActive] = useState(false)
+  const [morphLanded, setMorphLanded] = useState(true)
+  const [morphSeq, setMorphSeq] = useState({ s1: true, s2: true, s3: true, list: true })
+  const targetHeroSlotRef = useRef<HTMLDivElement | null>(null)
+  const morphFromRectRef = useRef<{ left: number; top: number; width: number; height: number; src: string } | null>(null)
+  const morphTimersRef = useRef<number[]>([])
+  const morphGhostRef = useRef<HTMLDivElement | null>(null)
+
+  const clearMorphFx = useCallback(() => {
+    morphTimersRef.current.forEach(id => window.clearTimeout(id))
+    morphTimersRef.current = []
+    if (morphGhostRef.current) {
+      morphGhostRef.current.remove()
+      morphGhostRef.current = null
+    }
+    morphFromRectRef.current = null
+  }, [])
 
   // 사운드 & 파티클 상태
   const [soundMuted, setSoundMuted] = useState(isSoundMuted())
@@ -490,7 +519,7 @@ export default function PlayerGoldQuestPage() {
     }
   }, [myGold, playersLoading, phase, currentReward?.type, lastEventType, lastEventAt])
 
-  // 언마운트 시 골드 이펙트·토스트·상자 타이머/RAF 정리
+  // 언마운트 시 골드 이펙트·토스트·상자·모핑 타이머/RAF 정리
   useEffect(() => {
     return () => {
       goldFxTimersRef.current.forEach(id => window.clearTimeout(id))
@@ -498,8 +527,9 @@ export default function PlayerGoldQuestPage() {
       toastTimersRef.current.forEach(id => window.clearTimeout(id))
       if (chestRevealTimerRef.current !== null) window.clearTimeout(chestRevealTimerRef.current)
       if (autoTargetTimerRef.current !== null) window.clearTimeout(autoTargetTimerRef.current)
+      clearMorphFx()
     }
-  }, [])
+  }, [clearMorphFx])
 
   // 게임 종료 시 결과 페이지로
   useEffect(() => {
@@ -522,6 +552,11 @@ export default function PlayerGoldQuestPage() {
       window.clearTimeout(autoTargetTimerRef.current)
       autoTargetTimerRef.current = null
     }
+    clearMorphFx()
+    setMorphActive(false)
+    setMorphLanded(true)
+    setMorphSeq({ s1: true, s2: true, s3: true, list: true })
+    setTargetCountdownActive(false)
     setOpenedChestIndex(null)
     setOpeningChestIdx(null)
     setChestRevealed(false)
@@ -543,11 +578,91 @@ export default function PlayerGoldQuestPage() {
     } else {
       setQIndex(nextIdx)
     }
-  }, [questions.length, qIndex, questionOrder])
+  }, [questions.length, qIndex, questionOrder, clearMorphFx])
 
-  // target_select 진입 시 15초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
+  // 상자 → 타겟 선택 PPT 모핑 실행 (이미지 비행 + 문구1·2·3·명단 순차 페이드)
   useEffect(() => {
-    if (phase !== 'target_select') return
+    if (phase !== 'target_select' || !morphActive) return
+    const from = morphFromRectRef.current
+    const slot = targetHeroSlotRef.current
+    const cfg = TARGET_MORPH_CONFIG
+
+    if (from && slot) {
+      const to = slot.getBoundingClientRect()
+      const ghost = document.createElement('div')
+      ghost.style.position = 'fixed'
+      ghost.style.zIndex = '9999'
+      ghost.style.pointerEvents = 'none'
+      ghost.style.mixBlendMode = 'multiply'
+      ghost.style.display = 'flex'
+      ghost.style.alignItems = 'center'
+      ghost.style.justifyContent = 'center'
+      ghost.style.willChange = 'left, top, width, height'
+      ghost.style.left = `${from.left}px`
+      ghost.style.top = `${from.top}px`
+      ghost.style.width = `${from.width}px`
+      ghost.style.height = `${from.height}px`
+
+      const img = document.createElement('img')
+      img.src = from.src
+      img.alt = ''
+      img.draggable = false
+      img.style.width = '100%'
+      img.style.height = '100%'
+      img.style.objectFit = 'contain'
+      img.style.display = 'block'
+      img.style.transform = 'translateY(-4%) scale(1.58)'
+      ghost.appendChild(img)
+
+      document.body.appendChild(ghost)
+      morphGhostRef.current = ghost
+
+      requestAnimationFrame(() => {
+        if (morphGhostRef.current !== ghost) return
+        ghost.style.transition = `left ${cfg.morphDurationMs}ms ${cfg.easing}, top ${cfg.morphDurationMs}ms ${cfg.easing}, width ${cfg.morphDurationMs}ms ${cfg.easing}, height ${cfg.morphDurationMs}ms ${cfg.easing}`
+        ghost.style.left = `${to.left}px`
+        ghost.style.top = `${to.top}px`
+        ghost.style.width = `${to.width}px`
+        ghost.style.height = `${to.height}px`
+      })
+    }
+
+    morphTimersRef.current.push(window.setTimeout(() => {
+      setMorphSeq(prev => ({ ...prev, s1: true }))
+    }, cfg.text1.delayMs))
+
+    morphTimersRef.current.push(window.setTimeout(() => {
+      setMorphSeq(prev => ({ ...prev, s2: true }))
+    }, cfg.text2.delayMs))
+
+    morphTimersRef.current.push(window.setTimeout(() => {
+      setMorphSeq(prev => ({ ...prev, s3: true }))
+    }, cfg.text3.delayMs))
+
+    morphTimersRef.current.push(window.setTimeout(() => {
+      if (morphGhostRef.current) {
+        morphGhostRef.current.remove()
+        morphGhostRef.current = null
+      }
+      morphFromRectRef.current = null
+      setMorphLanded(true)
+    }, cfg.morphDurationMs))
+
+    // countdownStartOn: "list" — 명단이 나타나는 시점에 15초 카운트다운 시작
+    morphTimersRef.current.push(window.setTimeout(() => {
+      setMorphSeq(prev => ({ ...prev, list: true }))
+      setMorphActive(false)
+      setTargetCountdownActive(true)
+    }, cfg.list.delayMs))
+
+    return () => {
+      clearMorphFx()
+    }
+  }, [phase, morphActive, clearMorphFx])
+
+  // target_select 명단 등장 이후 15초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
+  useEffect(() => {
+    if (phase !== 'target_select' || !targetCountdownActive) return
     const seconds = 15
     setTargetSelectCountdown(seconds)
     const interval = setInterval(() => {
@@ -567,7 +682,7 @@ export default function PlayerGoldQuestPage() {
       clearInterval(interval)
       clearTimeout(timeout)
     }
-  }, [phase, nextQuestion])
+  }, [phase, targetCountdownActive, nextQuestion])
 
   // 순서 배열 문제: 클릭 순서대로 selectedChoices에 추가/제거
   const handleOrderingClick = (id: string) => {
@@ -725,7 +840,7 @@ export default function PlayerGoldQuestPage() {
       setChestRevealed(true)
       setCurrentReward(reward)
 
-      // steal / swap / gift: 존버(게임 종료 대기) 방지 — 0.5초 후 자동으로 target_select 이동
+      // steal / swap / gift: 존버 방지 — 보상 확인 대기 후 PPT 모핑으로 target_select 이동
       if (reward.type === 'steal' || reward.type === 'swap' || reward.type === 'gift') {
         if (autoTargetTimerRef.current !== null) {
           window.clearTimeout(autoTargetTimerRef.current)
@@ -733,9 +848,8 @@ export default function PlayerGoldQuestPage() {
         const actionType = reward.type
         autoTargetTimerRef.current = window.setTimeout(() => {
           autoTargetTimerRef.current = null
-          setPendingAction(actionType)
-          setPhase('target_select')
-        }, 500)
+          startTargetMorph(chestIdx, actionType, reward)
+        }, TARGET_MORPH_CONFIG.holdBeforeMorphMs)
         return
       }
 
@@ -776,6 +890,39 @@ export default function PlayerGoldQuestPage() {
     }, 340)
   }
 
+  // 공개된 상자 이미지를 우측 상단 슬롯으로 이동시키며 타겟 선택 화면 진입
+  const startTargetMorph = useCallback((
+    chestIdx: number,
+    actionType: 'steal' | 'swap' | 'gift',
+    reward: RewardInfo,
+  ) => {
+    clearMorphFx()
+    const btnEl = chestBtnRefs.current[chestIdx]
+    if (btnEl) {
+      const r = btnEl.getBoundingClientRect()
+      morphFromRectRef.current = {
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        src: getRewardImageUrl(reward),
+      }
+      setMorphLanded(false)
+      setMorphSeq({ s1: false, s2: false, s3: false, list: false })
+      setTargetCountdownActive(false)
+      setTargetSelectCountdown(15)
+      setMorphActive(true)
+    } else {
+      setMorphLanded(true)
+      setMorphSeq({ s1: true, s2: true, s3: true, list: true })
+      setTargetCountdownActive(true)
+      setTargetSelectCountdown(15)
+      setMorphActive(false)
+    }
+    setPendingAction(actionType)
+    setPhase('target_select')
+  }, [clearMorphFx])
+
   // 공개된 상자에서 다음 단계로 진행 (타겟 선택 또는 다음 문제)
   const handleChestContinue = useCallback(() => {
     if (phase !== 'chest' || !chestRevealed || !currentReward) return
@@ -784,12 +931,11 @@ export default function PlayerGoldQuestPage() {
       autoTargetTimerRef.current = null
     }
     if (currentReward.type === 'steal' || currentReward.type === 'swap' || currentReward.type === 'gift') {
-      setPendingAction(currentReward.type)
-      setPhase('target_select')
+      startTargetMorph(openedChestIndex ?? 0, currentReward.type, currentReward)
       return
     }
     nextQuestion()
-  }, [phase, chestRevealed, currentReward, nextQuestion])
+  }, [phase, chestRevealed, currentReward, openedChestIndex, startTargetMorph, nextQuestion])
 
   // reward 단계 및 상자 공개 후 Space / Enter / NumpadEnter → 계속 진행
   useEffect(() => {
@@ -1364,47 +1510,80 @@ export default function PlayerGoldQuestPage() {
 
       {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 ── */}
       {phase === 'target_select' && (
-        <main className="flex-1 flex flex-col px-5 pt-[28px] pb-9 max-w-[850px] mx-auto w-full animate-[fadeIn_0.3s_ease]">
+        <main className="flex-1 flex flex-col px-5 pt-[28px] pb-9 max-w-[850px] mx-auto w-full">
           <div className="w-full flex items-center justify-between gap-6">
             <div className="flex-1 min-w-0 text-left flex flex-col items-start">
-              <h2 className="text-[22px] font-bold text-black leading-snug break-keep">
+              <h2
+                className="text-[22px] font-bold text-black leading-snug break-keep"
+                style={{
+                  opacity: morphSeq.s1 ? 1 : 0,
+                  transition: `opacity ${TARGET_MORPH_CONFIG.text1.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+                }}
+              >
                 {pendingAction === 'steal'
                   ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
                   : pendingAction === 'gift'
                   ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
                   : '선택한 상대와 골드 전액을 맞바꿉니다.'}
               </h2>
-              {/* 카운트다운 (동그라미 제거, 3초 이하 숫자 빨간색 + 경고 문구) */}
-              <p className="text-black text-base font-bold mt-[14px] tabular-nums">
+              {/* 카운트다운: "남은 시간: N초" (동일 글자 크기, 3초 이하 숫자만 빨간색) */}
+              <p
+                className="text-black text-[16px] font-bold mt-[14px] tabular-nums"
+                style={{
+                  opacity: morphSeq.s2 ? 1 : 0,
+                  transition: `opacity ${TARGET_MORPH_CONFIG.text2.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+                }}
+              >
                 {targetSelectCountdown > 0 ? (
                   <>
-                    <span className={`font-black text-xl ${targetSelectCountdown <= 3 ? 'text-red-600' : 'text-black'}`}>
+                    남은 시간:{' '}
+                    <span className={`font-black text-[16px] ${targetSelectCountdown <= 3 ? 'text-red-600' : 'text-black'}`}>
                       {targetSelectCountdown}
                     </span>
-                    초 안에 선택하세요.
+                    초
                   </>
                 ) : (
                   <span className="text-red-600 font-black">시간 초과!</span>
                 )}
               </p>
-              <p className="text-xs font-semibold text-red-600 mt-1">
+              <p
+                className="text-xs font-semibold text-red-600 mt-1"
+                style={{
+                  opacity: morphSeq.s3 ? 1 : 0,
+                  transition: `opacity ${TARGET_MORPH_CONFIG.text3.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+                }}
+              >
                 카운트가 지나면 다음 문제로 넘어갑니다.
               </p>
             </div>
             {currentReward && (
-              <div className="w-[194px] h-[194px] mb-[8px] shrink-0 flex items-center justify-center overflow-visible mix-blend-multiply pointer-events-none">
+              <div
+                ref={targetHeroSlotRef}
+                className="w-[194px] h-[194px] mb-[8px] shrink-0 flex items-center justify-center overflow-visible mix-blend-multiply pointer-events-none"
+              >
                 <img
                   src={getRewardImageUrl(currentReward)}
                   alt={currentReward.label}
                   draggable={false}
                   className="w-full h-full object-contain block pointer-events-none"
-                  style={{ transform: 'translateY(-4%) scale(1.58)' }}
+                  style={{
+                    transform: 'translateY(-4%) scale(1.58)',
+                    opacity: morphLanded ? 1 : 0,
+                  }}
                 />
               </div>
             )}
           </div>
 
-          <div className="mt-[32px] grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px]">
+          <div
+            className={`mt-[32px] grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px] ${
+              morphSeq.list ? '' : 'pointer-events-none'
+            }`}
+            style={{
+              opacity: morphSeq.list ? 1 : 0,
+              transition: `opacity ${TARGET_MORPH_CONFIG.list.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
+            }}
+          >
             {players
               .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
               .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
