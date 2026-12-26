@@ -52,7 +52,7 @@ const CHEST_CONFIG = {
   TRIPLE:      { prob: 1 },
   STEAL:       { prob: 15, pcts: [5, 10, 15, 20, 25, 30] as const },
   GIFT:        { prob: 5,  give: 30, receive: 10 },
-  TRAP:        { prob: 5,  losePcts: [5, 10] as const },
+  TRAP:        { prob: 5,  losePcts: [5, 10, 15] as const },
   SWAP:        { prob: 5 },
   NOTHING:     { prob: 5 },
 } as const
