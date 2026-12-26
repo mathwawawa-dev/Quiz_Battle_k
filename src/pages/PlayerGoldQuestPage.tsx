@@ -202,6 +202,29 @@ function getRewardCaption(reward: RewardInfo): { title: string; sub: string; ton
   }
 }
 
+function getRewardComment(reward: RewardInfo): string {
+  switch (reward.type) {
+    case 'small_gold':
+    case 'medium_gold':
+      return '골드를 획득했어요!'
+    case 'big_gold':
+      return '엄청난 보물이에요!'
+    case 'double':
+    case 'triple':
+      return '보유 골드가 크게 불어났어요!'
+    case 'steal':
+      return '누구의 골드를 가져올까요?'
+    case 'gift':
+      return '누구에게 선물할까요?'
+    case 'swap':
+      return '누구와 지갑을 바꿀까요?'
+    case 'trap':
+      return '다음 문제에서 만회해봐요!'
+    default:
+      return '다음 상자엔 분명 있을 거예요!'
+  }
+}
+
 export default function PlayerGoldQuestPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const navigate = useNavigate()
@@ -952,7 +975,7 @@ export default function PlayerGoldQuestPage() {
       <header className="bg-white border-b-[1.5px] border-black px-5 py-3 min-h-[58px] grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sticky top-0 z-10">
         <span className="font-bold text-sm text-black truncate min-w-0">{activeNickname}</span>
 
-        {/* 중앙: 토스트 표시(3s) → 페이드아웃(0.4s) → 공백(0.3s) → 상자 공개 안내/잔여시간 */}
+        {/* 중앙: 토스트 표시(3s) → 페이드아웃(0.4s) → 공백(0.3s) → 잔여시간 페이드인(0.4s) */}
         {toastPhase === 'toast' && toastMessage ? (
           <div
             className={`text-sm font-bold text-center whitespace-nowrap transition-opacity duration-[400ms] ease-in-out ${
@@ -963,10 +986,6 @@ export default function PlayerGoldQuestPage() {
           </div>
         ) : toastPhase === 'gap' ? (
           <div aria-hidden="true" className="h-5" />
-        ) : phase === 'chest' && chestRevealed ? (
-          <div className="text-sm font-extrabold text-amber-700 text-center whitespace-nowrap">
-            화면을 눌러 계속
-          </div>
         ) : (
           <div
             className={`flex items-center gap-1 bg-transparent text-sm transition-opacity duration-[400ms] ease-in-out ${
@@ -1217,10 +1236,10 @@ export default function PlayerGoldQuestPage() {
             chestRevealed ? 'cursor-pointer' : ''
           }`}
         >
-          {/* 상단: 메인 타이틀 (비교적 윗부분에 위치) */}
-          <div className="w-full max-w-[600px] flex items-start justify-center pt-4">
-            <h2 className="text-[24px] font-bold tracking-[0.02em] text-black mb-[2px] text-center">
-              상자를 선택하세요!
+          {/* 상단: 메인 타이틀 (헤더 경계와 상자 윗면의 세로 정중앙) */}
+          <div className="w-full max-w-[600px] flex items-center justify-center">
+            <h2 className="text-[24px] font-bold tracking-[0.02em] text-black text-center">
+              {chestRevealed ? '화면을 눌러 계속합니다.' : '상자를 선택하세요!'}
             </h2>
           </div>
 
@@ -1289,10 +1308,12 @@ export default function PlayerGoldQuestPage() {
             })}
           </div>
 
-          {/* 하단: 보조 안내 문구 */}
+          {/* 하단: 보조 안내 문구 / 개봉 후 보상별 한 줄 코멘트 */}
           <div className="w-full max-w-[600px] flex items-start justify-center pt-[56px]">
             <p className="text-[15px] font-medium text-[#3c6eaf] text-center">
-              어떤 행운이 기다리고 있을까요?
+              {chestRevealed && currentReward
+                ? getRewardComment(currentReward)
+                : '어떤 행운이 기다리고 있을까요?'}
             </p>
           </div>
           <style>{`
