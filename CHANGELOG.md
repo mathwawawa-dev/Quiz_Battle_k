@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.182_20261226_2326_보상이미지다중랜덤매핑반영 | `public/img/01/` 신규 8종 복사(`황금열쇠2.png`, `네잎클로버2.png`, `포켓몬나옹2.png`, `포켓몬딜리버드2·3.png`, `포켓몬팬텀2·3.png`, `흙.png`), `PlayerGoldQuestPage` `REWARD_IMAGES` 다중 배열 랜덤 지원(`double`, `steal_25`, `steal_30`, `trap_15`, `nothing`) 및 상자 생성 시 1회 `imageFile` 확정 적용 |
 | v1.11.181_20261226_2304_중형대형보물이미지4종교체 | `public/img/01/` 신규 4종 복사 및 `PlayerGoldQuestPage` `REWARD_IMAGES` 중형/대형 보물 이미지 교체 (`에메랄드3.png`, `루비3.png`, `지팡이1.webp`, `지팡이4.webp`) |
 | v1.11.180_20261226_2233_보상이미지23종최종매핑반영 | `public/img/01/` 신규 10종 복사 및 `PlayerGoldQuestPage` `REWARD_IMAGES`·`getRewardImageUrl` 23종 매핑 반영 (`steal_5~30`, `trap_5~15`, 중형/대형 보물, 배수 보너스 이미지 교체) |
 | v1.11.179_20261226_2227_함정15퍼센트추가및샘플갱신 | `PlayerGoldQuestPage` `CHEST_CONFIG.TRAP.losePcts`에 `15%` 추가 (`[5, 10, 15]`), `보상이미지_매핑_샘플.html`에 `포켓몬고우스트.png`·`포켓몬팬텀1~3.png`(총 55장) 및 `steal_5`·`steal_30`·`trap_15` 슬롯(총 23종) 반영 |

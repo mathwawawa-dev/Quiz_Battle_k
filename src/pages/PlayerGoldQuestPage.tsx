@@ -77,7 +77,7 @@ function createShuffledOrder(length: number, lastIndex?: number): number[] {
   return order
 }
 
-const REWARD_IMAGES = {
+const REWARD_IMAGES: Record<string, string | readonly string[]> = {
   small_gold_low: '동화.png',
   small_gold_mid: '은화.png',
   small_gold_high: '금화.png',
@@ -87,26 +87,27 @@ const REWARD_IMAGES = {
   big_gold_low: '지팡이1.webp',
   big_gold_mid: '지팡이4.webp',
   big_gold_high: '지팡이5.webp',
-  double: '황금열쇠.png',
-  triple: '네잎클로버.png',
+  double: ['황금열쇠.png', '황금열쇠2.png'],
+  triple: '네잎클로버2.png',
   steal_5: '청소기.webp',
   steal_10: '로봇팔.png',
   steal_15: '도둑장갑.png',
   steal_20: '자석1.png',
-  steal_25: '포켓몬나옹1.png',
-  steal_30: '포켓몬딜리버드1.png',
+  steal_25: ['포켓몬나옹1.png', '포켓몬나옹2.png'],
+  steal_30: ['포켓몬딜리버드1.png', '포켓몬딜리버드2.png', '포켓몬딜리버드3.png', '포켓몬딜리버드4.png'],
   gift: '산타.png',
   swap: '지니.png',
   trap_5: '포켓몬고오스.png',
   trap_10: '포켓몬고우스트.png',
-  trap_15: '포켓몬팬텀1.png',
-  nothing: '빈 상자.png',
-} as const
+  trap_15: ['포켓몬팬텀1.png', '포켓몬팬텀2.png', '포켓몬팬텀3.png'],
+  nothing: ['빈 상자.png', '흙.png'],
+}
 
 interface RewardInfo {
   type: ChestRewardType
   amount?: number      // 내 골드 변화량 (계산된 값)
   pct?: number         // 함정 손실 비율 (%)
+  imageFile?: string   // 상자 생성 시 1회 확정된 보상 이미지 파일명
   targetId?: string   // steal/gift/swap 대상 플레이어 ID (미리 결정)
   targetNickname?: string
   label: string
@@ -114,49 +115,57 @@ interface RewardInfo {
   icon: string
 }
 
-function getRewardImageUrl(reward: RewardInfo): string {
-  let file: string = REWARD_IMAGES.nothing
+function pickFromEntry(entry: string | readonly string[]): string {
+  if (typeof entry === 'string') return entry
+  return entry[Math.floor(Math.random() * entry.length)]
+}
+
+function pickRewardImageFile(reward: RewardInfo): string {
   switch (reward.type) {
     case 'small_gold': {
       const amt = reward.amount ?? 20
-      file = amt <= 26 ? REWARD_IMAGES.small_gold_low : amt <= 33 ? REWARD_IMAGES.small_gold_mid : REWARD_IMAGES.small_gold_high
-      break
+      const entry = amt <= 26 ? REWARD_IMAGES.small_gold_low : amt <= 33 ? REWARD_IMAGES.small_gold_mid : REWARD_IMAGES.small_gold_high
+      return pickFromEntry(entry)
     }
     case 'medium_gold': {
       const amt = reward.amount ?? 50
-      file = amt <= 59 ? REWARD_IMAGES.medium_gold_low : amt <= 69 ? REWARD_IMAGES.medium_gold_mid : REWARD_IMAGES.medium_gold_high
-      break
+      const entry = amt <= 59 ? REWARD_IMAGES.medium_gold_low : amt <= 69 ? REWARD_IMAGES.medium_gold_mid : REWARD_IMAGES.medium_gold_high
+      return pickFromEntry(entry)
     }
     case 'big_gold': {
       const amt = reward.amount ?? 90
-      file = amt <= 102 ? REWARD_IMAGES.big_gold_low : amt <= 116 ? REWARD_IMAGES.big_gold_mid : REWARD_IMAGES.big_gold_high
-      break
+      const entry = amt <= 102 ? REWARD_IMAGES.big_gold_low : amt <= 116 ? REWARD_IMAGES.big_gold_mid : REWARD_IMAGES.big_gold_high
+      return pickFromEntry(entry)
     }
-    case 'double': file = REWARD_IMAGES.double; break
-    case 'triple': file = REWARD_IMAGES.triple; break
+    case 'double': return pickFromEntry(REWARD_IMAGES.double)
+    case 'triple': return pickFromEntry(REWARD_IMAGES.triple)
     case 'steal': {
       const pct = reward.amount ?? 5
-      file =
+      const entry =
         pct >= 30 ? REWARD_IMAGES.steal_30
         : pct >= 25 ? REWARD_IMAGES.steal_25
         : pct >= 20 ? REWARD_IMAGES.steal_20
         : pct >= 15 ? REWARD_IMAGES.steal_15
         : pct >= 10 ? REWARD_IMAGES.steal_10
         : REWARD_IMAGES.steal_5
-      break
+      return pickFromEntry(entry)
     }
-    case 'gift': file = REWARD_IMAGES.gift; break
-    case 'swap': file = REWARD_IMAGES.swap; break
+    case 'gift': return pickFromEntry(REWARD_IMAGES.gift)
+    case 'swap': return pickFromEntry(REWARD_IMAGES.swap)
     case 'trap': {
       const lossPct = reward.pct ?? 10
-      file =
+      const entry =
         lossPct >= 15 ? REWARD_IMAGES.trap_15
         : lossPct >= 10 ? REWARD_IMAGES.trap_10
         : REWARD_IMAGES.trap_5
-      break
+      return pickFromEntry(entry)
     }
-    default: file = REWARD_IMAGES.nothing
+    default: return pickFromEntry(REWARD_IMAGES.nothing)
   }
+}
+
+function getRewardImageUrl(reward: RewardInfo): string {
+  const file = reward.imageFile ?? pickRewardImageFile(reward)
   return `/img/01/${encodeURIComponent(file)}`
 }
 
@@ -610,13 +619,18 @@ export default function PlayerGoldQuestPage() {
       }
     }
 
-    const chests: RewardInfo[] = [rollOne(), rollOne(), rollOne()].map(buildReward)
+    const buildRewardWithImage = (type: ChestRewardType): RewardInfo => {
+      const reward = buildReward(type)
+      return { ...reward, imageFile: pickRewardImageFile(reward) }
+    }
+
+    const chests: RewardInfo[] = [rollOne(), rollOne(), rollOne()].map(buildRewardWithImage)
 
     // 최소 1개 이득 보장 검사
     const hasBenefit = chests.some(c => BENEFIT_TYPES.includes(c.type))
     if (!hasBenefit) {
       const replaceIdx = Math.floor(Math.random() * 3)
-      chests[replaceIdx] = buildReward('small_gold')
+      chests[replaceIdx] = buildRewardWithImage('small_gold')
     }
     return chests
   }
