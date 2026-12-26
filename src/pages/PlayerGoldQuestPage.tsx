@@ -1213,10 +1213,11 @@ export default function PlayerGoldQuestPage() {
       {phase === 'chest' && (
         <main
           onClick={chestRevealed ? handleChestContinue : undefined}
-          className={`flex-1 flex flex-col items-center justify-center p-6 max-w-[600px] mx-auto w-full text-center space-y-8 animate-[fadeIn_0.3s_ease] ${
+          className={`flex-1 w-full flex flex-col items-center justify-center p-6 animate-[fadeIn_0.3s_ease] ${
             chestRevealed ? 'cursor-pointer' : ''
           }`}
         >
+          <div className="max-w-[600px] mx-auto w-full text-center space-y-8">
           <div>
             <span className="text-amber-700 text-sm font-black uppercase tracking-widest flex items-center justify-center gap-1">
               <Sparkles className="w-4 h-4" /> 정답 보너스
@@ -1291,6 +1292,7 @@ export default function PlayerGoldQuestPage() {
           </div>
 
           <p className="text-slate-600 text-xs">어떤 행운이 기다리고 있을까요?</p>
+          </div>
           <style>{`
             @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(4px) rotate(3deg)}}
             @keyframes chestFloat{0%,100%{transform:translateY(2.25px)}50%{transform:translateY(-2.25px)}}
