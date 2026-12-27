@@ -1452,7 +1452,13 @@ export default function PlayerGoldQuestPage() {
         >
           {/* 상단: 메인 타이틀 (헤더 경계와 상자 윗면의 세로 정중앙) */}
           <div className="w-full max-w-[600px] flex items-center justify-center">
-            <h2 className="text-[24px] font-bold tracking-[0.02em] text-black text-center">
+            <h2
+              className={`text-[24px] font-bold tracking-[0.02em] text-black text-center ${
+                chestRevealed && currentReward?.type !== 'steal' && currentReward?.type !== 'swap' && currentReward?.type !== 'gift'
+                  ? 'animate-continue-pulse'
+                  : ''
+              }`}
+            >
               {chestRevealed
                 ? (currentReward?.type === 'steal' || currentReward?.type === 'swap' || currentReward?.type === 'gift'
                   ? '잠시 후 대상을 선택합니다...'
@@ -1720,7 +1726,9 @@ export default function PlayerGoldQuestPage() {
                       transition: `opacity ${TARGET_RESULT_CONFIG.resultFadeInMs}ms ${TARGET_RESULT_CONFIG.easing}`,
                     }}
                   >
-                    화면을 눌러 계속합니다.
+                    <span className={targetResult.stage === 'ready' ? 'inline-block animate-continue-pulse' : 'inline-block'}>
+                      화면을 눌러 계속합니다.
+                    </span>
                   </p>
                 </div>
               )}
