@@ -296,7 +296,7 @@ export default function PlayerGoldQuestPage() {
   const chestBtnRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null])
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
-  const [targetSelectCountdown, setTargetSelectCountdown] = useState(15)
+  const [targetSelectCountdown, setTargetSelectCountdown] = useState(10)
   const [targetCountdownActive, setTargetCountdownActive] = useState(false)
   const [morphActive, setMorphActive] = useState(false)
   const [morphLanded, setMorphLanded] = useState(true)
@@ -697,10 +697,10 @@ export default function PlayerGoldQuestPage() {
     }
   }, [phase, morphActive, clearMorphFx])
 
-  // target_select 명단 등장 이후 15초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
+  // target_select 남은 시간 등장 이후 10초 카운트다운(약탈/맞바꾸기/선물 공통) → 시간 초과 시 자동 다음 문제
   useEffect(() => {
     if (phase !== 'target_select' || !targetCountdownActive) return
-    const seconds = 15
+    const seconds = 10
     setTargetSelectCountdown(seconds)
     const interval = setInterval(() => {
       setTargetSelectCountdown(prev => {
@@ -947,13 +947,13 @@ export default function PlayerGoldQuestPage() {
       setMorphLanded(false)
       setMorphSeq({ s1: false, s2: false, s3: false, list: false })
       setTargetCountdownActive(false)
-      setTargetSelectCountdown(15)
+      setTargetSelectCountdown(10)
       setMorphActive(true)
     } else {
       setMorphLanded(true)
       setMorphSeq({ s1: true, s2: true, s3: true, list: true })
       setTargetCountdownActive(true)
-      setTargetSelectCountdown(15)
+      setTargetSelectCountdown(10)
       setMorphActive(false)
     }
     setPendingAction(actionType)
