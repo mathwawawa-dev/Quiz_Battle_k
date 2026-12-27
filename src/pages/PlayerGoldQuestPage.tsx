@@ -1577,10 +1577,10 @@ export default function PlayerGoldQuestPage() {
                     }}
                   >
                     {pendingAction === 'steal'
-                      ? `선택한 상대 골드의 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
+                      ? `상대를 선택하여 골드 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
                       : pendingAction === 'gift'
-                      ? `선택한 상대에게 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
-                      : '선택한 상대와 골드 전액을 맞바꿉니다.'}
+                      ? `상대를 선택하여 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
+                      : '상대를 선택하여 골드 전액을 맞바꿉니다.'}
                   </h2>
                   {/* 카운트다운: "남은 시간: N초" (동일 글자 크기, 3초 이하 숫자만 빨간색) */}
                   <p

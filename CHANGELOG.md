@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.197_20261227_2139_타겟선택문구C안반영 | `PlayerGoldQuestPage` 타겟 선택 안내 문구를 C안(`"상대를 선택하여 ..."` 행동 유도형)으로 변경 |
 | v1.11.196_20261227_2105_GPU성능최적화 | `PlayerGoldQuestPage` 상자→타겟 모핑을 `left/top/width/height`에서 GPU `transform: translate3d + scale`로 전환, `.chest-float-wrap` 상시 `will-change: transform` 제거, `HostGoldQuestPage` 헤더 `backdrop-blur` 제거(`bg-white/95 backdrop-blur` → `bg-white`) |
 | v1.11.195_20261227_0424_타겟모핑샘플9타이밍반영 | `PlayerGoldQuestPage` 상자→타겟 PPT 모핑 타이밍을 `타겟전환_모핑_샘플9.html` 기준으로 갱신(대기 `1150ms` · 이동 `580ms` · 문구1 `700/220ms` · 문구2·3 동시 `1680ms` · 명단 `1820/260ms`) |
 | v1.11.194_20261227_0401_타겟결과B안인플레이스피드백 | `PlayerGoldQuestPage` 타겟 선택 후 노란 카드(`reward`) 이동 제거 → B안 인플레이스 결과 피드백 전환 적용(우측 이미지 고정, 명단·기존 문구 `10ms` 제거 → 결과 수치 `32px`·코멘트 `16px` `160ms` 동시 페이드 → `400ms` 후 `"화면을 눌러 계속합니다."` `24px/700/0.02em/#000` 가운데·`pt-[28px]` 등장, 전체 화면 클릭·`Space`/`Enter` 계속, 중복 클릭 방지) |
