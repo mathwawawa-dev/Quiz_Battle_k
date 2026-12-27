@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.198_20261227_2221_타겟모핑샘플13및간격확대 | `PlayerGoldQuestPage` 타겟 모핑을 `타겟전환_모핑_샘플13.html` 설정으로 반영(대기 `1250ms` · 이동 `380ms` · 투명도 `0.05→1.00` · 문구1+명단 `0/320ms` · 시간·경고 `3000ms` 및 등장 시 15초 카운트다운 시작), 안내 문구~남은 시간 상단 간격 `14px` → `22px` 확대 |
 | v1.11.197_20261227_2139_타겟선택문구C안반영 | `PlayerGoldQuestPage` 타겟 선택 안내 문구를 C안(`"상대를 선택하여 ..."` 행동 유도형)으로 변경 |
 | v1.11.196_20261227_2105_GPU성능최적화 | `PlayerGoldQuestPage` 상자→타겟 모핑을 `left/top/width/height`에서 GPU `transform: translate3d + scale`로 전환, `.chest-float-wrap` 상시 `will-change: transform` 제거, `HostGoldQuestPage` 헤더 `backdrop-blur` 제거(`bg-white/95 backdrop-blur` → `bg-white`) |
 | v1.11.195_20261227_0424_타겟모핑샘플9타이밍반영 | `PlayerGoldQuestPage` 상자→타겟 PPT 모핑 타이밍을 `타겟전환_모핑_샘플9.html` 기준으로 갱신(대기 `1150ms` · 이동 `580ms` · 문구1 `700/220ms` · 문구2·3 동시 `1680ms` · 명단 `1820/260ms`) |

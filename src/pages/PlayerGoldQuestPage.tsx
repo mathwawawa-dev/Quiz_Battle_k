@@ -57,15 +57,16 @@ const CHEST_CONFIG = {
   NOTHING:     { prob: 5 },
 } as const
 
-// 상자 개봉 → 타겟 선택 PPT 모핑 타이밍 설정 (타겟전환_모핑_샘플9.html 기준)
+// 상자 개봉 → 타겟 선택 PPT 모핑 타이밍 설정 (타겟전환_모핑_샘플13.html 기준)
 const TARGET_MORPH_CONFIG = {
-  holdBeforeMorphMs: 1150,
-  morphDurationMs: 580,
+  holdBeforeMorphMs: 1250,
+  morphDurationMs: 380,
   easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-  text1: { delayMs: 700, durationMs: 220 },
-  text2: { delayMs: 1680, durationMs: 220 },
-  text3: { delayMs: 1680, durationMs: 200 },
-  list:  { delayMs: 1820, durationMs: 260 },
+  ghostOpacity: { start: 0.05, solidAtPct: 100 },
+  text1: { delayMs: 0, durationMs: 320 },
+  list:  { delayMs: 0, durationMs: 320 },
+  text2: { delayMs: 3000, durationMs: 200 },
+  text3: { delayMs: 3000, durationMs: 180 },
 } as const
 
 // 타겟 선택 → 결과 피드백 B안 설정 (타겟결과_피드백_샘플10.html 기준)
@@ -631,6 +632,7 @@ export default function PlayerGoldQuestPage() {
       ghost.style.width = `${to.width}px`
       ghost.style.height = `${to.height}px`
       ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`
+      ghost.style.opacity = String(cfg.ghostOpacity.start)
 
       const img = document.createElement('img')
       img.src = from.src
@@ -650,6 +652,15 @@ export default function PlayerGoldQuestPage() {
         if (morphGhostRef.current !== ghost) return
         ghost.style.transition = `transform ${cfg.morphDurationMs}ms ${cfg.easing}`
         ghost.style.transform = 'translate3d(0, 0, 0) scale(1, 1)'
+        const solidOff = Math.max(0.15, Math.min(1, cfg.ghostOpacity.solidAtPct / 100))
+        ghost.animate(
+          [
+            { offset: 0, opacity: cfg.ghostOpacity.start },
+            { offset: solidOff, opacity: 1 },
+            { offset: 1, opacity: 1 },
+          ],
+          { duration: cfg.morphDurationMs, easing: cfg.easing, fill: 'forwards' }
+        )
       })
     }
 
@@ -658,12 +669,8 @@ export default function PlayerGoldQuestPage() {
     }, cfg.text1.delayMs))
 
     morphTimersRef.current.push(window.setTimeout(() => {
-      setMorphSeq(prev => ({ ...prev, s2: true }))
-    }, cfg.text2.delayMs))
-
-    morphTimersRef.current.push(window.setTimeout(() => {
-      setMorphSeq(prev => ({ ...prev, s3: true }))
-    }, cfg.text3.delayMs))
+      setMorphSeq(prev => ({ ...prev, list: true }))
+    }, cfg.list.delayMs))
 
     morphTimersRef.current.push(window.setTimeout(() => {
       if (morphGhostRef.current) {
@@ -674,12 +681,16 @@ export default function PlayerGoldQuestPage() {
       setMorphLanded(true)
     }, cfg.morphDurationMs))
 
-    // countdownStartOn: "list" — 명단이 나타나는 시점에 15초 카운트다운 시작
     morphTimersRef.current.push(window.setTimeout(() => {
-      setMorphSeq(prev => ({ ...prev, list: true }))
+      setMorphSeq(prev => ({ ...prev, s3: true }))
+    }, cfg.text3.delayMs))
+
+    // countdownStartOn: "timer" — 남은 시간 문구가 뜨는 시점에 15초 카운트다운 시작 및 모핑 종료
+    morphTimersRef.current.push(window.setTimeout(() => {
+      setMorphSeq(prev => ({ ...prev, s2: true }))
       setMorphActive(false)
       setTargetCountdownActive(true)
-    }, cfg.list.delayMs))
+    }, cfg.text2.delayMs))
 
     return () => {
       clearMorphFx()
@@ -1584,7 +1595,7 @@ export default function PlayerGoldQuestPage() {
                   </h2>
                   {/* 카운트다운: "남은 시간: N초" (동일 글자 크기, 3초 이하 숫자만 빨간색) */}
                   <p
-                    className="text-black text-[16px] font-bold mt-[14px] tabular-nums"
+                    className="text-black text-[16px] font-bold mt-[22px] tabular-nums"
                     style={{
                       opacity: morphSeq.s2 ? 1 : 0,
                       transition: `opacity ${TARGET_MORPH_CONFIG.text2.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
