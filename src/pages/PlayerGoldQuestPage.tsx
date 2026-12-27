@@ -1536,7 +1536,7 @@ export default function PlayerGoldQuestPage() {
           </div>
           <style>{`
             @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(4px) rotate(3deg)}}
-            @keyframes chestFloat{0%,100%{transform:translateY(2.25px)}50%{transform:translateY(-2.25px)}}
+            @keyframes chestFloat{0%,100%{transform:translateY(0);animation-timing-function:ease-out}25%{transform:translateY(-2.25px);animation-timing-function:ease-in-out}75%{transform:translateY(2.25px);animation-timing-function:ease-in}}
             @keyframes revealPop{0%{transform:translateY(-4%) scale(1.14);opacity:0.4}65%{transform:translateY(-4%) scale(1.67);opacity:1}100%{transform:translateY(-4%) scale(1.58);opacity:1}}
             .chest-float-btn{background:transparent!important;border:0!important;box-shadow:none!important;mix-blend-mode:multiply;-webkit-tap-highlight-color:transparent;transition:transform 0.18s ease,opacity 0.22s ease;}
             .chest-float-btn:hover,.chest-float-btn:focus-visible,.chest-float-btn:active,.chest-float-btn.is-chosen{background:transparent!important;box-shadow:none!important;}
