@@ -612,6 +612,11 @@ export default function PlayerGoldQuestPage() {
 
     if (from && slot) {
       const to = slot.getBoundingClientRect()
+      const dx = from.left - to.left
+      const dy = from.top - to.top
+      const sx = to.width > 0 ? from.width / to.width : 1
+      const sy = to.height > 0 ? from.height / to.height : 1
+
       const ghost = document.createElement('div')
       ghost.style.position = 'fixed'
       ghost.style.zIndex = '9999'
@@ -620,11 +625,12 @@ export default function PlayerGoldQuestPage() {
       ghost.style.display = 'flex'
       ghost.style.alignItems = 'center'
       ghost.style.justifyContent = 'center'
-      ghost.style.willChange = 'left, top, width, height'
-      ghost.style.left = `${from.left}px`
-      ghost.style.top = `${from.top}px`
-      ghost.style.width = `${from.width}px`
-      ghost.style.height = `${from.height}px`
+      ghost.style.transformOrigin = 'top left'
+      ghost.style.left = `${to.left}px`
+      ghost.style.top = `${to.top}px`
+      ghost.style.width = `${to.width}px`
+      ghost.style.height = `${to.height}px`
+      ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`
 
       const img = document.createElement('img')
       img.src = from.src
@@ -642,11 +648,8 @@ export default function PlayerGoldQuestPage() {
 
       requestAnimationFrame(() => {
         if (morphGhostRef.current !== ghost) return
-        ghost.style.transition = `left ${cfg.morphDurationMs}ms ${cfg.easing}, top ${cfg.morphDurationMs}ms ${cfg.easing}, width ${cfg.morphDurationMs}ms ${cfg.easing}, height ${cfg.morphDurationMs}ms ${cfg.easing}`
-        ghost.style.left = `${to.left}px`
-        ghost.style.top = `${to.top}px`
-        ghost.style.width = `${to.width}px`
-        ghost.style.height = `${to.height}px`
+        ghost.style.transition = `transform ${cfg.morphDurationMs}ms ${cfg.easing}`
+        ghost.style.transform = 'translate3d(0, 0, 0) scale(1, 1)'
       })
     }
 
@@ -1527,7 +1530,7 @@ export default function PlayerGoldQuestPage() {
             .chest-float-btn{background:transparent!important;border:0!important;box-shadow:none!important;mix-blend-mode:multiply;-webkit-tap-highlight-color:transparent;transition:transform 0.18s ease,opacity 0.22s ease;}
             .chest-float-btn:hover,.chest-float-btn:focus-visible,.chest-float-btn:active,.chest-float-btn.is-chosen{background:transparent!important;box-shadow:none!important;}
             .chest-float-btn.is-shaking{animation:shake 0.34s ease;}
-            .chest-float-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:chestFloat 2.8s ease-in-out infinite;will-change:transform;}
+            .chest-float-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:chestFloat 2.8s ease-in-out infinite;}
             .chest-float-grid.is-frozen .chest-float-wrap{animation-play-state:paused!important;}
             .chest-hover-wrap{width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform 0.16s ease,filter 0.16s ease;}
             .chest-float-btn.is-chosen .chest-hover-wrap{overflow:visible;}

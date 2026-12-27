@@ -86,7 +86,7 @@ export default function HostGoldQuestPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col text-slate-900">
       {/* 상단 컨트롤 헤더 */}
-      <header className="border-b border-slate-200 bg-white/95 backdrop-blur px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+      <header className="border-b border-slate-200 bg-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
             {/* <Trophy className="w-6 h-6" /> */}
