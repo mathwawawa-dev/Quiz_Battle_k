@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.202_20261228_0009_타임아웃안내문구수정 | `PlayerGoldQuestPage` 타겟 선택 제한시간 안내 문구 `"카운트가 지나면 다음 문제로 넘어갑니다."` → `"시간이 지나면 다음 문제로 넘어갑니다."` 변경 |
 | v1.11.201_20261227_2308_계속문구투명도펄스적용 | `index.css`에 `.animate-continue-pulse`(`opacity: 1 → 0.45`, `1.9s ease-in-out infinite`) 추가, `PlayerGoldQuestPage` 상자 공개 화면 및 타겟 결과 피드백 화면의 `"화면을 눌러 계속합니다."` 문구에 적용 |
 | v1.11.200_20261227_2232_타겟남은시간10초변경 | `PlayerGoldQuestPage` 타겟 선택 카운트다운 `15초` → `10초` 변경 |
 | v1.11.199_20261227_2227_상자둥둥시작점끊김수정 | `PlayerGoldQuestPage` `@keyframes chestFloat` 시작/종료 지점을 `translateY(2.25px)` → `translateY(0)`으로 변경(`0% → 25% -2.25px → 75% +2.25px → 100% 0`), `animation-delay`(`0s / 0.4s / 0.8s`) 대기 후 아래로 툭 떨어지던 끊김 현상 해결 |

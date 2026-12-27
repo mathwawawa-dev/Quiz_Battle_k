@@ -1626,7 +1626,7 @@ export default function PlayerGoldQuestPage() {
                       transition: `opacity ${TARGET_MORPH_CONFIG.text3.durationMs}ms ${TARGET_MORPH_CONFIG.easing}`,
                     }}
                   >
-                    카운트가 지나면 다음 문제로 넘어갑니다.
+                    시간이 지나면 다음 문제로 넘어갑니다.
                   </p>
                 </div>
 
