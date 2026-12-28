@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.221_20261229_0305_고정함정10배보유조건반영 | `PlayerGoldQuestPage` 고정 골드 함정(`-50G/-100G/-200G/-500G`) 등장 조건을 보유 골드 `10배 이상`(`currentGold >= o.value * 10`)으로 상향해 모든 함정 최대 손실을 `10%` 이하로 통일 |
 | v1.11.220_20261229_0301_입장시각서버타임스탬프통일 | `firebase.ts` `addPlayer`의 `joinedAt`을 기기 로컬 시각 → `serverTimestamp()`로 변경(`mapPlayer`에서 숫자 타임스탬프 ISO 변환 하위 호환)하여 기기 시계 오차로 인한 대기실 입장순 뒤바뀜 해결 |
 | v1.11.219_20261229_0254_Firebase서버시각기반타이머동기화 | 크롬북·호스트 기기 시계 오차(8초 등) 해결: `firebase.ts`에 `.info/serverTimeOffset` 구독(`subscribeServerTimeOffset`) 추가, `useGameSession` `startedAt` 및 `getServerNow()` 서버 시각 기준 통일, `HostGoldQuestPage`·`PlayerGoldQuestPage` 잔여시간 계산에 적용 |
 | v1.11.218_20261229_0238_연속오답패널티및연빨강경고반영 | `PlayerGoldQuestPage` 연속 오답 패널티 반영(`1→2초`, `2→3초`, `3→4초`+연빨강 `#ef4444` 경고 `"4회 연속 오답 시 골드를 일부 잃습니다."`, `4+→5초`+골드 `1~5%` 랜덤 차감·`"{n}회 연속 오답! 골드의 {pct}%를 잃습니다."`, 정답 시 초기화) |

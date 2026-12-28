@@ -892,9 +892,9 @@ export default function PlayerGoldQuestPage() {
           }
         }
         case 'trap': {
-          // 고정 골드 함정(-50/-100/-200/-500G)은 보유 골드가 해당 금액보다 클 때만 등장
+          // 고정 골드 함정(-50/-100/-200/-500G)은 보유 골드가 해당 금액의 10배 이상일 때만 등장
           const pool = CHEST_CONFIG.TRAP.outcomes.filter(
-            o => o.kind === 'pct' || currentGold > o.value
+            o => o.kind === 'pct' || currentGold >= o.value * 10
           )
           const outcome = pool[Math.floor(Math.random() * pool.length)]
           if (outcome.kind === 'pct') {
