@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.212_20261229_0141_보물상자확률가중치93반영 | `PlayerGoldQuestPage` `CHEST_CONFIG` 가중치 반영(총합 `93`: `SMALL 27 / MEDIUM 22 / BIG 14 / DOUBLE 5 / TRIPLE 1 / STEAL 10 / GIFT 1 / DARK_SANTA 1 / TRAP 7 / SWAP 5 / NOTHING 0`) |
 | v1.11.211_20261229_0117_산타흑화한산타및확률표재조정 | 2단계 완료: `PlayerGoldQuestPage` `CHEST_CONFIG` 100% 재조정(`NOTHING: 0`, `GIFT→산타: 1`, `DARK_SANTA→흑화한 산타: 1`, `SMALL 28 / MEDIUM 22 / BIG 12 / DOUBLE 6 / TRIPLE 1 / STEAL 16 / TRAP 7 / SWAP 6`), `산타`(15G 이상 1순위 랜덤 7명 7~10% 흡수·최소 1G) 및 `흑화한 산타`(10명 이상 등장·본인 제외 상위 7명 10% 걷어 본인·상위 7명 제외 전원 분배·동점 셔플·자투리 최하위부터 +1G) 즉시 발동 구현 |
 | v1.11.210_20261229_0115_흑화한산타webp이미지추가 | 1단계 완료: `img/01/산타(암흑).png`(1.15MB)를 기존 `산타.webp`와 동일 규격(`512×341`, RGB, 20.1KB)의 `public/img/01/산타(암흑).webp`로 변환·추가 |
 | v1.11.209_20261229_0042_닉네임띄어쓰기금지 | `PlayerJoinPage` 참가 닉네임 및 `HostLobbyPage` 닉네임 수정 입력·제출 시 모든 공백(`\s+`) 자동 제거 처리 |
