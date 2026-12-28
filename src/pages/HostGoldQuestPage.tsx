@@ -19,7 +19,7 @@ function getOrdinal(n: number): { num: number; suf: string } {
 export default function HostGoldQuestPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const navigate = useNavigate()
-  const { session, endGame } = useGameSession(sessionId ?? null)
+  const { session, getServerNow, endGame } = useGameSession(sessionId ?? null)
   const { players } = usePlayers(sessionId ?? null)
 
   const [ending, setEnding] = useState(false)
@@ -39,10 +39,10 @@ export default function HostGoldQuestPage() {
     if (session.timeLimitSeconds === 0) return
 
     const totalSeconds = session.timeLimitSeconds || 300
-    const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : Date.now()
+    const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : getServerNow()
 
     const updateTimer = () => {
-      const elapsed = Math.floor((Date.now() - startedMs) / 1000)
+      const elapsed = Math.floor((getServerNow() - startedMs) / 1000)
       const remaining = Math.max(0, totalSeconds - elapsed)
       setTimeLeft(remaining)
 

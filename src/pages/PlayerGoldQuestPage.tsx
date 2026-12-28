@@ -304,7 +304,7 @@ export default function PlayerGoldQuestPage() {
     return ''
   })
 
-  const { session } = useGameSession(sessionId ?? null)
+  const { session, getServerNow } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
   const questionSetId = session?.questionSetId ?? ''
   const { questions } = useQuestions(questionSetId, { useCache: true })
@@ -397,11 +397,11 @@ export default function PlayerGoldQuestPage() {
     if (!session || session.status !== 'in_progress') return
     if (session.timeLimitSeconds === 0) return
     const totalSecs = session.timeLimitSeconds || 300
-    const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : Date.now()
+    const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : getServerNow()
     let finishTimer: number | null = null
 
     const updateTimer = () => {
-      const elapsed = Math.floor((Date.now() - startedMs) / 1000)
+      const elapsed = Math.floor((getServerNow() - startedMs) / 1000)
       const remaining = Math.max(0, totalSecs - elapsed)
       setTimeLeft(remaining)
       // 호스트 탭이 백그라운드에서 지연되더라도 타이머 0 도달 시 즉시 결과 화면으로 전환

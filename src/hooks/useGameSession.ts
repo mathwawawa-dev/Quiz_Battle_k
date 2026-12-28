@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   getGameSession,
   subscribeGameSession,
+  subscribeServerTimeOffset,
   updateGameSession,
 } from '../lib/firebase'
 import type { GameSession } from '../types'
@@ -10,6 +11,16 @@ import type { GameSession } from '../types'
 export function useGameSession(sessionId: string | null) {
   const [session, setSession] = useState<GameSession | null>(null)
   const [loading, setLoading] = useState(true)
+  const serverOffsetRef = useRef(0)
+
+  const getServerNow = useCallback(() => Date.now() + serverOffsetRef.current, [])
+
+  useEffect(() => {
+    const unsubscribe = subscribeServerTimeOffset(offset => {
+      serverOffsetRef.current = offset
+    })
+    return () => { unsubscribe() }
+  }, [])
 
   const fetchSession = useCallback(async () => {
     if (!sessionId) return
@@ -32,7 +43,7 @@ export function useGameSession(sessionId: string | null) {
     await updateGameSession(sessionId, {
       status: 'in_progress',
       currentQuestionIndex: 0,
-      startedAt: new Date().toISOString(),
+      startedAt: new Date(getServerNow()).toISOString(),
     })
   }
 
@@ -50,5 +61,5 @@ export function useGameSession(sessionId: string | null) {
     })
   }
 
-  return { session, loading, startGame, nextQuestion, endGame, refetch: fetchSession }
+  return { session, loading, getServerNow, startGame, nextQuestion, endGame, refetch: fetchSession }
 }

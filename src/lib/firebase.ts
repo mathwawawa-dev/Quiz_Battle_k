@@ -296,3 +296,13 @@ export async function getSessionQuestionStats(
   if (!snap.exists()) return {}
   return (snap.val() as SessionQuestionStats) ?? {}
 }
+
+/** Firebase 서버 시각과 기기 로컬 시각의 오프셋(ms)을 실시간 구독 (기기 시계 오차 보정용) */
+export function subscribeServerTimeOffset(
+  callback: (offsetMs: number) => void
+): () => void {
+  const offsetRef = ref(db, '.info/serverTimeOffset')
+  return onValue(offsetRef, snap => {
+    callback(Number(snap.val() ?? 0))
+  })
+}
