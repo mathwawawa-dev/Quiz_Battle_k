@@ -45,16 +45,17 @@ const OX_LABELS = ['O', 'X']
 
 // ── 보물상자 CONFIG ─────────────────────────────────────────
 const CHEST_CONFIG = {
-  SMALL_GOLD:  { prob: 29, min: 20, max: 40 },
-  MEDIUM_GOLD: { prob: 20, min: 50, max: 80 },
-  BIG_GOLD:    { prob: 10, min: 90, max: 130 },
-  DOUBLE:      { prob: 5 },
+  SMALL_GOLD:  { prob: 28, min: 20, max: 40 },
+  MEDIUM_GOLD: { prob: 22, min: 50, max: 80 },
+  BIG_GOLD:    { prob: 12, min: 90, max: 130 },
+  DOUBLE:      { prob: 6 },
   TRIPLE:      { prob: 1 },
-  STEAL:       { prob: 15, pcts: [5, 10, 15, 20, 25, 30] as const },
-  GIFT:        { prob: 5,  give: 30, receive: 10 },
-  TRAP:        { prob: 5,  losePcts: [5, 10, 15] as const },
-  SWAP:        { prob: 5 },
-  NOTHING:     { prob: 5 },
+  STEAL:       { prob: 16, pcts: [5, 10, 15, 20, 25, 30] as const },
+  GIFT:        { prob: 1,  pcts: [7, 8, 9, 10] as const, maxTargets: 7, minPreferredGold: 15 },
+  DARK_SANTA:  { prob: 1,  pct: 10, topCount: 7, minPlayers: 10 },
+  TRAP:        { prob: 7,  losePcts: [5, 10, 15] as const },
+  SWAP:        { prob: 6 },
+  NOTHING:     { prob: 0 },
 } as const
 
 // 상자 개봉 → 타겟 선택 PPT 모핑 타이밍 설정 (타겟전환_모핑_샘플13.html 기준)
@@ -77,7 +78,7 @@ const TARGET_RESULT_CONFIG = {
   easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
 } as const
 
-type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 'triple' | 'steal' | 'gift' | 'trap' | 'swap' | 'nothing'
+type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 'triple' | 'steal' | 'gift' | 'dark_santa' | 'trap' | 'swap' | 'nothing'
 // 이득 타입 집합 (최소 1개 보장 검사용)
 const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'medium_gold', 'big_gold', 'double', 'triple', 'gift', 'steal']
 
@@ -116,6 +117,7 @@ const REWARD_IMAGES: Record<string, string | readonly string[]> = {
   steal_25: ['포켓몬나옹1.webp', '포켓몬나옹2.webp'],
   steal_30: ['포켓몬딜리버드1.webp', '포켓몬딜리버드2.webp', '포켓몬딜리버드3.webp', '포켓몬딜리버드4.webp'],
   gift: '산타.webp',
+  dark_santa: '산타(암흑).webp',
   swap: '지니.webp',
   trap_5: ['포켓몬고오스.webp', '포켓몬고오스2.webp'],
   trap_10: [
@@ -134,9 +136,10 @@ const REWARD_IMAGES: Record<string, string | readonly string[]> = {
 interface RewardInfo {
   type: ChestRewardType
   amount?: number      // 내 골드 변화량 (계산된 값)
-  pct?: number         // 함정 손실 비율 (%)
+  pct?: number         // 함정 손실/산타 비율 (%)
+  affectedCount?: number // 산타·흑화한 산타 대상 인원 수
   imageFile?: string   // 상자 생성 시 1회 확정된 보상 이미지 파일명
-  targetId?: string   // steal/gift/swap 대상 플레이어 ID (미리 결정)
+  targetId?: string   // steal/swap 대상 플레이어 ID (미리 결정)
   targetNickname?: string
   label: string
   desc: string
@@ -179,6 +182,7 @@ function pickRewardImageFile(reward: RewardInfo): string {
       return pickFromEntry(entry)
     }
     case 'gift': return pickFromEntry(REWARD_IMAGES.gift)
+    case 'dark_santa': return pickFromEntry(REWARD_IMAGES.dark_santa)
     case 'swap': return pickFromEntry(REWARD_IMAGES.swap)
     case 'trap': {
       const lossPct = reward.pct ?? 10
@@ -212,7 +216,17 @@ function getRewardCaption(reward: RewardInfo): { title: string; sub: string; ton
     case 'steal':
       return { title: `약탈 ${reward.amount ?? 0}%`, sub: '상대 선택', toneClass: 'text-green-700' }
     case 'gift':
-      return { title: `선물 +${CHEST_CONFIG.GIFT.give}G`, sub: `나도 +${CHEST_CONFIG.GIFT.receive}G`, toneClass: 'text-green-700' }
+      return {
+        title: reward.amount !== undefined ? `+${reward.amount.toLocaleString()}G` : '산타!',
+        sub: reward.affectedCount !== undefined ? `산타 (${reward.affectedCount}명 · ${reward.pct ?? 7}%)` : `랜덤 ${reward.pct ?? 7}% 흡수`,
+        toneClass: 'text-green-700',
+      }
+    case 'dark_santa':
+      return {
+        title: '흑화한 산타!',
+        sub: reward.amount !== undefined ? `총 ${reward.amount.toLocaleString()}G 분배` : `상위 ${CHEST_CONFIG.DARK_SANTA.topCount}명 ${CHEST_CONFIG.DARK_SANTA.pct}%`,
+        toneClass: 'text-purple-700',
+      }
     case 'swap':
       return { title: '맞바꾸기', sub: '지갑 교환', toneClass: 'text-blue-700' }
     case 'trap':
@@ -235,7 +249,9 @@ function getRewardComment(reward: RewardInfo): string {
     case 'steal':
       return '누구의 골드를 가져올까요?'
     case 'gift':
-      return '누구에게 선물할까요?'
+      return '산타가 골드를 모아왔어요!'
+    case 'dark_santa':
+      return '상위 7명의 골드를 모두에게 나눠줬어요!'
     case 'swap':
       return '누구와 지갑을 바꿀까요?'
     case 'trap':
@@ -295,7 +311,7 @@ export default function PlayerGoldQuestPage() {
   const autoTargetTimerRef = useRef<number | null>(null)
   const chestBtnRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null])
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
-  const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | 'gift' | null>(null)
+  const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | null>(null)
   const [targetSelectCountdown, setTargetSelectCountdown] = useState(10)
   const [targetCountdownActive, setTargetCountdownActive] = useState(false)
   const [morphActive, setMorphActive] = useState(false)
@@ -742,7 +758,8 @@ export default function PlayerGoldQuestPage() {
       { type: 'double',      weight: CHEST_CONFIG.DOUBLE.prob },
       { type: 'triple',      weight: CHEST_CONFIG.TRIPLE.prob },
       { type: 'steal',       weight: othersWithGold.length > 0 ? CHEST_CONFIG.STEAL.prob : 0 },
-      { type: 'gift',        weight: otherPlayers.length > 0 ? CHEST_CONFIG.GIFT.prob : 0 },
+      { type: 'gift',        weight: othersWithGold.length > 0 ? CHEST_CONFIG.GIFT.prob : 0 },
+      { type: 'dark_santa',  weight: players.length >= CHEST_CONFIG.DARK_SANTA.minPlayers ? CHEST_CONFIG.DARK_SANTA.prob : 0 },
       { type: 'trap',        weight: CHEST_CONFIG.TRAP.prob },
       { type: 'swap',        weight: otherPlayers.length >= 2 ? CHEST_CONFIG.SWAP.prob : 0 },
       { type: 'nothing',     weight: CHEST_CONFIG.NOTHING.prob },
@@ -792,9 +809,25 @@ export default function PlayerGoldQuestPage() {
           return { type, amount: pct, label: '🏴‍☠️ 약탈!', desc: `상대를 골라 골드의 ${pct}%를 약탈합니다!`, icon: '🦹' }
         }
         case 'gift': {
-          if (otherPlayers.length === 0) return buildReward('small_gold')
-          // 타겟은 target_select UI에서 사용자가 직접 선택
-          return { type, amount: CHEST_CONFIG.GIFT.receive, label: '🎁 선물!', desc: `상대를 골라 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다!`, icon: '🎁' }
+          if (othersWithGold.length === 0) return buildReward('small_gold')
+          const pct = CHEST_CONFIG.GIFT.pcts[Math.floor(Math.random() * CHEST_CONFIG.GIFT.pcts.length)]
+          return {
+            type,
+            pct,
+            label: '산타!',
+            desc: `랜덤 최대 ${CHEST_CONFIG.GIFT.maxTargets}명에게서 골드의 ${pct}%씩 가져옵니다!`,
+            icon: '🎅',
+          }
+        }
+        case 'dark_santa': {
+          if (players.length < CHEST_CONFIG.DARK_SANTA.minPlayers) return buildReward('small_gold')
+          return {
+            type,
+            pct: CHEST_CONFIG.DARK_SANTA.pct,
+            label: '흑화한 산타!',
+            desc: `상위 ${CHEST_CONFIG.DARK_SANTA.topCount}명의 골드 ${CHEST_CONFIG.DARK_SANTA.pct}%를 나머지 모두에게 분배합니다!`,
+            icon: '😈',
+          }
         }
         case 'trap': {
           const losePct = CHEST_CONFIG.TRAP.losePcts[Math.floor(Math.random() * CHEST_CONFIG.TRAP.losePcts.length)]
@@ -880,8 +913,8 @@ export default function PlayerGoldQuestPage() {
       setChestRevealed(true)
       setCurrentReward(reward)
 
-      // steal / swap / gift: 존버 방지 — 보상 확인 대기 후 PPT 모핑으로 target_select 이동
-      if (reward.type === 'steal' || reward.type === 'swap' || reward.type === 'gift') {
+      // steal / swap: 존버 방지 — 보상 확인 대기 후 PPT 모핑으로 target_select 이동
+      if (reward.type === 'steal' || reward.type === 'swap') {
         if (autoTargetTimerRef.current !== null) {
           window.clearTimeout(autoTargetTimerRef.current)
         }
@@ -890,6 +923,103 @@ export default function PlayerGoldQuestPage() {
           autoTargetTimerRef.current = null
           startTargetMorph(chestIdx, actionType, reward)
         }, TARGET_MORPH_CONFIG.holdBeforeMorphMs)
+        return
+      }
+
+      // 산타(구 gift): 즉시 발동 — 15G 이상 1순위 랜덤 최대 7명에게서 7~10% 흡수
+      if (reward.type === 'gift') {
+        const pct = reward.pct ?? 7
+        const shuffle = <T,>(arr: T[]): T[] => {
+          const copy = [...arr]
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1))
+            ;[copy[i], copy[j]] = [copy[j], copy[i]]
+          }
+          return copy
+        }
+        const otherPlayers = players.filter(p => p.id !== activePlayerId)
+        const preferred = shuffle(otherPlayers.filter(p => (p.gold ?? 0) >= CHEST_CONFIG.GIFT.minPreferredGold))
+        const small = shuffle(otherPlayers.filter(p => (p.gold ?? 0) > 0 && (p.gold ?? 0) < CHEST_CONFIG.GIFT.minPreferredGold))
+        const targets = [...preferred, ...small].slice(0, CHEST_CONFIG.GIFT.maxTargets)
+
+        let totalGained = 0
+        if (sessionId && activePlayerId && targets.length > 0) {
+          const results = await Promise.all(
+            targets.map(async (t) => {
+              const prevGold = t.gold ?? 0
+              if (prevGold <= 0) return 0
+              const planned = Math.max(1, Math.floor((prevGold * pct) / 100))
+              const actualTake = Math.min(planned, prevGold)
+              await adjustPlayerGold(sessionId, t.id, -actualTake, { type: 'steal', amount: -actualTake })
+              return actualTake
+            })
+          )
+          totalGained = results.reduce((sum, v) => sum + v, 0)
+          if (totalGained > 0) {
+            await adjustPlayerGold(sessionId, activePlayerId, totalGained)
+          }
+        }
+        setCurrentReward({ ...reward, amount: totalGained, affectedCount: targets.length })
+        playStealSound()
+        const btnEl = chestBtnRefs.current[chestIdx]
+        if (btnEl) {
+          const rect = btnEl.getBoundingClientRect()
+          setShowerOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+        } else {
+          setShowerOrigin(null)
+        }
+        setShowerIntensity(totalGained >= 100 ? 'jackpot' : 'normal')
+        setShowShower(true)
+        return
+      }
+
+      // 흑화한 산타(dark_santa): 즉시 발동 — 본인 제외 상위 7명 10% 걷어 본인·상위7명 제외 전원 분배
+      if (reward.type === 'dark_santa') {
+        const pct = reward.pct ?? CHEST_CONFIG.DARK_SANTA.pct
+        const others = players.filter(p => p.id !== activePlayerId)
+        // 동점자 랜덤 셔플을 위해 먼저 셔플한 뒤 gold 내림차순 정렬 (안정 정렬)
+        for (let i = others.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[others[i], others[j]] = [others[j], others[i]]
+        }
+        others.sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
+
+        const donors = others.slice(0, CHEST_CONFIG.DARK_SANTA.topCount)
+        const receivers = others.slice(CHEST_CONFIG.DARK_SANTA.topCount)
+
+        let totalPool = 0
+        if (sessionId && activePlayerId && donors.length > 0 && receivers.length > 0) {
+          const collected = await Promise.all(
+            donors.map(async (d) => {
+              const prevGold = d.gold ?? 0
+              if (prevGold <= 0) return 0
+              const planned = Math.max(1, Math.floor((prevGold * pct) / 100))
+              const actualTake = Math.min(planned, prevGold)
+              await adjustPlayerGold(sessionId, d.id, -actualTake, { type: 'steal', amount: -actualTake })
+              return actualTake
+            })
+          )
+          totalPool = collected.reduce((sum, v) => sum + v, 0)
+
+          if (totalPool > 0) {
+            const baseShare = Math.floor(totalPool / receivers.length)
+            const remainder = totalPool % receivers.length
+            // 최하위(골드 적은 순)부터 +1G 배분
+            const receiversAsc = [...receivers].sort((a, b) => (a.gold ?? 0) - (b.gold ?? 0))
+            await Promise.all(
+              receiversAsc.map(async (r, idx) => {
+                const share = baseShare + (idx < remainder ? 1 : 0)
+                if (share <= 0) return
+                await adjustPlayerGold(sessionId, r.id, share, { type: 'gift', amount: share })
+              })
+            )
+          }
+        }
+        setCurrentReward({ ...reward, amount: totalPool, affectedCount: donors.length })
+        playSwapSound()
+        setShowerOrigin(null)
+        setShowerIntensity('normal')
+        setShowShower(true)
         return
       }
 
@@ -933,7 +1063,7 @@ export default function PlayerGoldQuestPage() {
   // 공개된 상자 이미지를 우측 상단 슬롯으로 이동시키며 타겟 선택 화면 진입
   const startTargetMorph = useCallback((
     chestIdx: number,
-    actionType: 'steal' | 'swap' | 'gift',
+    actionType: 'steal' | 'swap',
     reward: RewardInfo,
   ) => {
     clearMorphFx()
@@ -970,7 +1100,7 @@ export default function PlayerGoldQuestPage() {
       window.clearTimeout(autoTargetTimerRef.current)
       autoTargetTimerRef.current = null
     }
-    if (currentReward.type === 'steal' || currentReward.type === 'swap' || currentReward.type === 'gift') {
+    if (currentReward.type === 'steal' || currentReward.type === 'swap') {
       startTargetMorph(openedChestIndex ?? 0, currentReward.type, currentReward)
       return
     }
@@ -998,7 +1128,7 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, chestRevealed, targetResult?.stage, handleChestContinue, nextQuestion])
 
-  // 타겟 선택 실행 (steal / swap / gift) — B안 인플레이스 결과 피드백 전환
+  // 타겟 선택 실행 (steal / swap) — B안 인플레이스 결과 피드백 전환
   const handleExecuteTargetAction = async (targetPlayerId: string) => {
     if (targetResult) return
     const target = players.find(p => p.id === targetPlayerId)
@@ -1050,21 +1180,6 @@ export default function PlayerGoldQuestPage() {
       deltaText = `${myGold.toLocaleString()}G → ${targetGold.toLocaleString()}G`
       comment = `${target.nickname}님과 지갑을 맞바꿨어요!`
       toneClass = 'text-[#1d4ed8]'
-    } else if (pendingAction === 'gift') {
-      // 선물: 선택한 타겟에게 30G, 나에게 10G
-      if (sessionId && activePlayerId) {
-        await adjustPlayerGold(sessionId, target.id, CHEST_CONFIG.GIFT.give, { type: 'gift', amount: CHEST_CONFIG.GIFT.give })
-        await adjustPlayerGold(sessionId, activePlayerId, CHEST_CONFIG.GIFT.receive)
-      }
-
-      playCoinShowerSound()
-      setShowerOrigin(null)
-      setShowerIntensity('normal')
-      setShowShower(true)
-
-      deltaText = `+${CHEST_CONFIG.GIFT.receive}G`
-      comment = `${target.nickname}님에게 ${CHEST_CONFIG.GIFT.give}G를 선물했어요!`
-      toneClass = 'text-[#15803d]'
     }
 
     // 1) 기존 명단·문구 빠르게 제거 (10ms)
@@ -1464,13 +1579,13 @@ export default function PlayerGoldQuestPage() {
           <div className="w-full max-w-[600px] flex items-center justify-center">
             <h2
               className={`text-[24px] font-bold tracking-[0.02em] text-black text-center ${
-                chestRevealed && currentReward?.type !== 'steal' && currentReward?.type !== 'swap' && currentReward?.type !== 'gift'
+                chestRevealed && currentReward?.type !== 'steal' && currentReward?.type !== 'swap'
                   ? 'animate-continue-pulse'
                   : ''
               }`}
             >
               {chestRevealed
-                ? (currentReward?.type === 'steal' || currentReward?.type === 'swap' || currentReward?.type === 'gift'
+                ? (currentReward?.type === 'steal' || currentReward?.type === 'swap'
                   ? '잠시 후 대상을 선택합니다...'
                   : '화면을 눌러 계속합니다.')
                 : '상자를 선택하세요!'}
@@ -1605,8 +1720,6 @@ export default function PlayerGoldQuestPage() {
                   >
                     {pendingAction === 'steal'
                       ? `상대를 선택하여 골드 ${currentReward?.amount ?? ''}%를 빼앗습니다.`
-                      : pendingAction === 'gift'
-                      ? `상대를 선택하여 ${CHEST_CONFIG.GIFT.give}G를 선물하고, 나는 ${CHEST_CONFIG.GIFT.receive}G를 받습니다.`
                       : '상대를 선택하여 골드 전액을 맞바꿉니다.'}
                   </h2>
                   {/* 카운트다운: "남은 시간: N초" (동일 글자 크기, 3초 이하 숫자만 빨간색) */}
@@ -1711,8 +1824,6 @@ export default function PlayerGoldQuestPage() {
                       className={`w-full min-w-0 bg-white border-[1.7px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none rounded-[12px] px-[16px] py-[14px] flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
                         pendingAction === 'steal'
                           ? 'hover:bg-[#fee2e2]'
-                          : pendingAction === 'gift'
-                          ? 'hover:bg-emerald-100'
                           : 'hover:bg-amber-100'
                       }`}
                     >
