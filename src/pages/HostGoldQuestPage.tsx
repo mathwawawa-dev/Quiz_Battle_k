@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Clock, Square, AlertCircle } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Clock, Square, AlertCircle, Infinity as InfinityIcon } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { useGameSession } from '../hooks/useGameSession'
 import { usePlayers } from '../hooks/usePlayers'
 import Button from '../components/ui/Button'
@@ -25,6 +25,7 @@ export default function HostGoldQuestPage() {
   const [ending, setEnding] = useState(false)
   const [confirmEndOpen, setConfirmEndOpen] = useState(false)
   const [timeLeft, setTimeLeft] = useState<number>(300)
+  const [pinCopied, setPinCopied] = useState(false)
 
   // 골드 기준 내림차순 정렬
   const rankedPlayers = [...players].sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
@@ -75,6 +76,16 @@ export default function HostGoldQuestPage() {
     return `${m}:${s < 10 ? '0' : ''}${s}`
   }
 
+  const rawPin = session?.pin || sessionStorage.getItem('gq_host_pin') || ''
+  const formattedPin = rawPin.length === 6 ? `${rawPin.slice(0, 3)} ${rawPin.slice(3)}` : rawPin
+
+  const handleCopyPin = () => {
+    if (!rawPin) return
+    navigator.clipboard?.writeText(rawPin).catch(() => {})
+    setPinCopied(true)
+    setTimeout(() => setPinCopied(false), 1400)
+  }
+
   if (!session) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
@@ -85,16 +96,16 @@ export default function HostGoldQuestPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col text-slate-900">
-      {/* 상단 컨트롤 헤더 */}
-      <header className="border-b border-slate-200 bg-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+      {/* 상단 컨트롤 헤더 (좌: 타이틀 / 중: 타이머 / 우: PIN) */}
+      <header className="border-b border-slate-200 bg-white px-6 py-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sticky top-0 z-10">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
             {/* <Trophy className="w-6 h-6" /> */}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-black text-black tracking-tight">골드 퀘스트 LIVE</h1>
-              <span className="bg-amber-400 text-slate-950 font-black text-xs px-2 py-0.5 rounded-full">
+              <span className="bg-amber-400 text-slate-950 font-black text-xs px-2 py-0.5 rounded-full whitespace-nowrap">
                 {players.length}명 참여 중
               </span>
             </div>
@@ -108,14 +119,42 @@ export default function HostGoldQuestPage() {
           </div>
         </div>
 
-        {/* 타이머 (배경·테두리 투명) */}
-        <div className="flex items-center gap-4">
+        {/* 중앙 타이머 */}
+        <div className="flex items-center justify-center">
           <div className="h-12 flex items-center gap-2 bg-transparent border border-transparent px-2 rounded-xl">
-            <Clock className={`w-5 h-5 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
-            <span className={`font-black font-mono leading-none ${isUnlimited ? 'text-4xl' : 'text-2xl'} ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
-              {isUnlimited ? '∞' : formatTime(timeLeft)}
-            </span>
+            <Clock className={`w-5 h-5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-amber-500'}`} />
+            {isUnlimited ? (
+              <InfinityIcon className="w-8 h-8 text-slate-900" strokeWidth={2.6} aria-label="무제한" />
+            ) : (
+              <span className={`font-black font-mono leading-none text-2xl ${timeLeft <= 30 ? 'text-red-500 animate-pulse' : 'text-slate-900'}`}>
+                {formatTime(timeLeft)}
+              </span>
+            )}
           </div>
+        </div>
+
+        {/* 우측 참여코드 (E안: PIN 태그 + 3자리씩 띄어쓰기) */}
+        <div className="flex items-center justify-end relative">
+          {formattedPin && (
+            <button
+              type="button"
+              onClick={handleCopyPin}
+              title="클릭하여 참여코드 복사"
+              className="inline-flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 active:opacity-70 transition-colors cursor-pointer"
+            >
+              <span className="text-[10px] font-extrabold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded tracking-[0.06em] leading-none">
+                PIN
+              </span>
+              <span className="text-[22px] font-extrabold text-black tracking-[0.08em] tabular-nums leading-none whitespace-nowrap">
+                {formattedPin}
+              </span>
+            </button>
+          )}
+          {pinCopied && (
+            <span className="absolute -bottom-7 right-0 bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap pointer-events-none">
+              복사됨
+            </span>
+          )}
         </div>
       </header>
 

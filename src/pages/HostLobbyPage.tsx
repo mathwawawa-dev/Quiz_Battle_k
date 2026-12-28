@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Users, Coins, UserX } from 'lucide-react' // Trophy 아이콘 임시 숨김
+import { Users, Coins, UserX, ArrowUpDown, ArrowUpAZ } from 'lucide-react' // Trophy 아이콘 임시 숨김
 import { usePlayers } from '../hooks/usePlayers'
 import { useGameSession } from '../hooks/useGameSession'
 import { preloadQuestionSet } from '../hooks/useQuestions'
@@ -17,6 +17,7 @@ export default function HostLobbyPage() {
   const { session, startGame } = useGameSession(sessionId!)
   const [copied, setCopied] = useState(false)
   const [starting, setStarting] = useState(false)
+  const [sortMode, setSortMode] = useState<'joined' | 'asc'>('joined')
 
   // 참가자 관리(닉네임 수정 / 내쫓기) 모달
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null)
@@ -25,6 +26,16 @@ export default function HostLobbyPage() {
   const [managing, setManaging] = useState(false)
 
   const isGoldQuest = session?.gameMode === 'gold_quest'
+
+  // 대기실 참가자 정렬 (디폴트: 입장순, 토글: 닉네임 오름차순)
+  const sortedPlayers = [...players].sort((a, b) => {
+    if (sortMode === 'asc') {
+      return a.nickname.localeCompare(b.nickname, 'ko', { numeric: true })
+    }
+    const ta = a.joinedAt ? new Date(a.joinedAt).getTime() : 0
+    const tb = b.joinedAt ? new Date(b.joinedAt).getTime() : 0
+    return ta - tb
+  })
 
   // 호스트 대기실에서 문제 세트를 미리 내려받아 게임 시작 시 즉시 표시
   useEffect(() => {
@@ -156,17 +167,38 @@ export default function HostLobbyPage() {
 
         {/* 참가자 목록 */}
         <div className="w-full max-w-2xl">
-          <div className="flex items-center gap-2 mb-3">
-            <Users className="w-5 h-5 text-slate-500" />
-            <h2 className="text-slate-900 font-bold">참가자 ({players.length}명)</h2>
-            {players.length === 0 && (
-              <span className="text-slate-500 text-sm ml-1">— 학생들이 참여하기를 기다리는 중...</span>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-slate-500" />
+              <h2 className="text-slate-900 font-bold">참가자 ({players.length}명)</h2>
+              {players.length === 0 && (
+                <span className="text-slate-500 text-sm ml-1">— 학생들이 참여하기를 기다리는 중...</span>
+              )}
+              {/* <span className="text-slate-500 text-xs ml-1">— 닉네임 클릭 시 수정/추방</span> */}
+            </div>
+            {players.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setSortMode(prev => (prev === 'joined' ? 'asc' : 'joined'))}
+                title={sortMode === 'joined' ? '클릭하여 오름차순 정렬' : '클릭하여 입장순 정렬'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold border-[1.5px] border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer select-none ${
+                  sortMode === 'asc'
+                    ? 'bg-amber-300 text-slate-950'
+                    : 'bg-white hover:bg-slate-50 text-slate-800'
+                }`}
+              >
+                {sortMode === 'asc' ? (
+                  <ArrowUpAZ className="w-3.5 h-3.5" />
+                ) : (
+                  <ArrowUpDown className="w-3.5 h-3.5" />
+                )}
+                <span>{sortMode === 'asc' ? '오름차순' : '입장순'}</span>
+              </button>
             )}
-            {/* <span className="text-slate-500 text-xs ml-1">— 닉네임 클릭 시 수정/추방</span> */}
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {players.map(player => (
+            {sortedPlayers.map(player => (
               <button
                 key={player.id}
                 type="button"

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Clock, Flame, Volume2, VolumeX } from 'lucide-react' // Trophy, Sparkles 아이콘 임시 숨김
+import { Clock, Flame, Volume2, VolumeX, Infinity as InfinityIcon } from 'lucide-react' // Trophy, Sparkles 아이콘 임시 숨김
 import { adjustPlayerGold, recordQuestionAttempt, setPlayerGold } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
@@ -1213,9 +1213,13 @@ export default function PlayerGoldQuestPage() {
             }`}
           >
             <Clock className={`w-3.5 h-3.5 shrink-0 ${!isUnlimited && timeLeft <= 30 ? 'text-red-500 animate-spin' : 'text-slate-500'}`} />
-            <span className={`font-bold tabular-nums leading-none whitespace-nowrap ${!isUnlimited && timeLeft <= 30 ? 'text-red-600' : 'text-slate-700'} ${isUnlimited ? 'text-xl' : ''}`}>
-              {isUnlimited ? '∞' : `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
-            </span>
+            {isUnlimited ? (
+              <InfinityIcon className="w-[18px] h-[18px] text-slate-700" strokeWidth={2.5} aria-label="무제한" />
+            ) : (
+              <span className={`font-bold tabular-nums leading-none whitespace-nowrap ${timeLeft <= 30 ? 'text-red-600' : 'text-slate-700'}`}>
+                {`${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}`}
+              </span>
+            )}
           </div>
         )}
 

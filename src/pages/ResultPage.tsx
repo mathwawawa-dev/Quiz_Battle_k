@@ -5,7 +5,7 @@ import { getGameSession, getPlayers, getSessionQuestionStats } from '../lib/fire
 import { getSetFromDrive, saveResultDetailToDrive, saveResultToSheets } from '../lib/gas'
 import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
-import type { DetailedPlayerResult, DetailedQuestionResult, Player, Question, QuestionSet } from '../types'
+import type { DetailedPlayerResult, DetailedQuestionResult, Player, Question, QuestionSet, SessionQuestionStats } from '../types'
 
 const RANK1_MESSAGES = [
   '대단합니다!',
@@ -71,6 +71,10 @@ export default function ResultPage() {
   const [saving, setSaving]       = useState(false)
   const [saved, setSaved]         = useState(false)
   const [showAllRanks, setShowAllRanks] = useState(false)
+  const [hostTab, setHostTab]       = useState<'rank' | 'questions' | 'students'>('rank')
+  const [qSort, setQSort]           = useState<'wrong' | 'num'>('wrong')
+  const [expandedPlayerIds, setExpandedPlayerIds] = useState<Record<string, boolean>>({})
+  const [sessionQStats, setSessionQStats] = useState<SessionQuestionStats>({})
   const [msgSeed]                 = useState(() => Math.random())
   const autoSavedRef              = useRef(false)
 
@@ -112,9 +116,18 @@ export default function ResultPage() {
       }
       setPlayers(mapped)
 
+      if (isHost) {
+        try {
+          const stats = await getSessionQuestionStats(sessionId)
+          setSessionQStats(stats)
+        } catch {
+          // 통계 조회 실패 시에도 순위 화면은 정상 표시
+        }
+      }
+
       setLoading(false)
     })()
-  }, [sessionId])
+  }, [sessionId, isHost])
 
   const handleSaveToSheets = useCallback(async () => {
     if (!sessionId || !questionSet) return
@@ -322,6 +335,49 @@ export default function ResultPage() {
     )
   }
 
+  // 호스트 문항별·학생별 세부 통계 집계
+  const sortedQuestions = [...questions].sort((a, b) => a.orderIndex - b.orderIndex)
+  const questionStatsList = sortedQuestions.map((q, idx) => {
+    let c = 0
+    let t = 0
+    players.forEach(p => {
+      const st = sessionQStats[p.id]?.[q.id]
+      if (st) {
+        c += st.c
+        t += st.t
+      }
+    })
+    const pct = t > 0 ? Math.round((c / t) * 100) : 0
+    return { id: q.id, num: idx + 1, prompt: q.content, c, t, pct }
+  })
+  const displayedQuestionStats = [...questionStatsList].sort((a, b) => {
+    if (qSort === 'wrong') {
+      if (a.t === 0 && b.t === 0) return a.num - b.num
+      if (a.t === 0) return 1
+      if (b.t === 0) return -1
+      return a.pct - b.pct || a.num - b.num
+    }
+    return a.num - b.num
+  })
+  const hasAnyQStats = questionStatsList.some(q => q.t > 0)
+
+  const getAccBadgeClass = (pct: number) =>
+    pct >= 80
+      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+      : pct >= 50
+      ? 'bg-amber-100 text-amber-800 border-amber-300'
+      : 'bg-red-100 text-red-800 border-red-300'
+
+  const getAccBarClass = (pct: number) =>
+    pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'
+
+  const getAccTextClass = (pct: number) =>
+    pct >= 80 ? 'text-emerald-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600'
+
+  const togglePlayerExpand = (playerId: string) => {
+    setExpandedPlayerIds(prev => ({ ...prev, [playerId]: !prev[playerId] }))
+  }
+
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* 헤더 */}
@@ -355,32 +411,188 @@ export default function ResultPage() {
         </div>
       </header>
 
-      {/* 리더보드 */}
+      {/* 리더보드 / 호스트 세부 결과 탭 */}
       <main className="flex-1 max-w-xl mx-auto w-full px-4 pt-3 pb-6 space-y-3">
-        <div className="space-y-2">
-          {visibleEntries.map(entry => renderPlayerRow(entry.player, entry.rank))}
+        {isHost && (
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border-[1.5px] border-slate-300 mb-1">
+            {([
+              { id: 'rank', label: '최종 순위' },
+              { id: 'questions', label: '문항별 정답률' },
+              { id: 'students', label: '학생별 상세' },
+            ] as const).map(tab => {
+              const active = hostTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setHostTab(tab.id)}
+                  className={`py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer select-none whitespace-nowrap ${
+                    active
+                      ? 'bg-amber-300 text-slate-950 border-[1.5px] border-black shadow-[2px_2px_0_#000000]'
+                      : 'bg-transparent text-slate-600 border-[1.5px] border-transparent hover:text-slate-950 hover:bg-white/70'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
-          {showEllipsis && (
-            <div className="flex flex-col items-center gap-1 py-1.5" aria-hidden="true">
-              <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
-              <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
-              <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
+        {(!isHost || hostTab === 'rank') && (
+          <>
+            <div className="space-y-2">
+              {visibleEntries.map(entry => renderPlayerRow(entry.player, entry.rank))}
+
+              {showEllipsis && (
+                <div className="flex flex-col items-center gap-1 py-1.5" aria-hidden="true">
+                  <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
+                  <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
+                  <span className="w-[3px] h-[3px] rounded-full bg-slate-400" />
+                </div>
+              )}
+
+              {extraMyEntry && renderPlayerRow(extraMyEntry.player, extraMyEntry.rank)}
             </div>
-          )}
 
-          {extraMyEntry && renderPlayerRow(extraMyEntry.player, extraMyEntry.rank)}
-        </div>
+            {/* 호스트 나머지 순위 보기 토글 (추천 1: 텍스트 링크 + 꺾쇠) */}
+            {isHost && remainingCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAllRanks(prev => !prev)}
+                className="mt-1 w-full py-2 flex items-center justify-center gap-1.5 bg-transparent text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+              >
+                <span>{showAllRanks ? '상위 순위만 보기' : `나머지 순위 보기 (${remainingCount}명)`}</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showAllRanks ? 'rotate-180' : ''}`} />
+              </button>
+            )}
+          </>
+        )}
 
-        {/* 호스트 나머지 순위 보기 토글 (추천 1: 텍스트 링크 + 꺾쇠) */}
-        {isHost && remainingCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowAllRanks(prev => !prev)}
-            className="mt-1 w-full py-2 flex items-center justify-center gap-1.5 bg-transparent text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-          >
-            <span>{showAllRanks ? '상위 순위만 보기' : `나머지 순위 보기 (${remainingCount}명)`}</span>
-            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showAllRanks ? 'rotate-180' : ''}`} />
-          </button>
+        {/* 호스트: 문항별 정답률 탭 */}
+        {isHost && hostTab === 'questions' && (
+          <div className="space-y-2.5">
+            {!hasAnyQStats ? (
+              <div className="py-10 text-center text-sm text-slate-500 border-[1.5px] border-dashed border-slate-300 rounded-xl bg-slate-50">
+                집계된 문항별 풀이 기록이 없습니다.
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-0.5">
+                  <span>전체 {sortedQuestions.length}문항</span>
+                  <button
+                    type="button"
+                    onClick={() => setQSort(prev => (prev === 'wrong' ? 'num' : 'wrong'))}
+                    className="px-2.5 py-1 rounded-lg bg-white border-[1.5px] border-slate-300 hover:border-black text-slate-800 cursor-pointer transition-colors"
+                  >
+                    정렬: {qSort === 'wrong' ? '오답률 높은 순' : '번호순'}
+                  </button>
+                </div>
+                {displayedQuestionStats.map(q => (
+                  <div
+                    key={q.id}
+                    className="rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-3 space-y-1.5"
+                  >
+                    <div className="flex items-start justify-between gap-2 text-sm">
+                      <span className="font-bold text-slate-900 leading-snug">
+                        {q.num}번. {q.prompt}
+                      </span>
+                      <span className={`font-black tabular-nums shrink-0 ${q.t > 0 ? getAccTextClass(q.pct) : 'text-slate-400'}`}>
+                        {q.t > 0 ? `${q.pct}%` : '-'}
+                      </span>
+                    </div>
+                    <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all ${q.t > 0 ? getAccBarClass(q.pct) : 'bg-slate-300'}`}
+                        style={{ width: q.t > 0 ? `${q.pct}%` : '0%' }}
+                      />
+                    </div>
+                    <p className="text-[11px] font-semibold text-slate-500 tabular-nums">
+                      {q.t > 0 ? `총 ${q.t}번 시도 중 ${q.c}번 정답` : '풀이 기록 없음'}
+                    </p>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        )}
+
+        {/* 호스트: 학생별 상세 탭 */}
+        {isHost && hostTab === 'students' && (
+          <div className="space-y-2">
+            {rankedEntries.map(({ player, rank, value }) => {
+              const pStats = sessionQStats[player.id] ?? {}
+              let totalC = 0
+              let totalT = 0
+              sortedQuestions.forEach(q => {
+                const st = pStats[q.id]
+                if (st) {
+                  totalC += st.c
+                  totalT += st.t
+                }
+              })
+              const avgPct = totalT > 0 ? Math.round((totalC / totalT) * 100) : 0
+              const expanded = !!expandedPlayerIds[player.id]
+              return (
+                <div
+                  key={player.id}
+                  className="rounded-xl border-[1.5px] border-slate-400 bg-white overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => togglePlayerExpand(player.id)}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-amber-50/60 transition-colors cursor-pointer"
+                  >
+                    <OrdinalBadge rank={rank} isMine={false} />
+                    <span className="flex-1 text-base font-bold text-slate-900 truncate tracking-[0.02em]">
+                      {player.nickname}
+                    </span>
+                    <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 tabular-nums ${
+                      totalT > 0 ? getAccBadgeClass(avgPct) : 'bg-slate-100 text-slate-500 border-slate-300'
+                    }`}>
+                      {totalT > 0 ? `${avgPct}%` : '-'}
+                    </span>
+                    <span className="text-base font-bold text-black tabular-nums shrink-0 inline-flex items-baseline">
+                      {value.toLocaleString()}
+                      <span className="ml-[0.12em]">G</span>
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`} />
+                  </button>
+                  {expanded && (
+                    <div className="border-t border-dashed border-slate-300 bg-slate-50 px-3.5 py-3 space-y-2">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                        <span>총 정답/시도: <strong className="text-slate-900 tabular-nums">{totalC} / {totalT}</strong></span>
+                        <span>평균 정답률: <strong className={`tabular-nums ${totalT > 0 ? getAccTextClass(avgPct) : 'text-slate-500'}`}>{totalT > 0 ? `${avgPct}%` : '-'}</strong></span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                        {sortedQuestions.map((q, qIdx) => {
+                          const st = pStats[q.id]
+                          if (!st || st.t === 0) {
+                            return (
+                              <div key={q.id} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs flex items-center justify-between text-slate-400">
+                                <span className="font-bold text-slate-500">{qIdx + 1}번</span>
+                                <span>-</span>
+                              </div>
+                            )
+                          }
+                          const pct = Math.round((st.c / st.t) * 100)
+                          return (
+                            <div
+                              key={q.id}
+                              className={`rounded-lg border px-2.5 py-1.5 text-xs flex items-center justify-between tabular-nums font-bold ${getAccBadgeClass(pct)}`}
+                            >
+                              <span>{qIdx + 1}번</span>
+                              <span>{st.c}/{st.t} ({pct}%)</span>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
         )}
 
         {/* 학생 정답률 요약 (C-5) */}
