@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { BookOpen, Lock, MessageCircle } from 'lucide-react' // Trophy·Zap 아이콘 임시 숨김
+import { BarChart3, BookOpen, Lock, MessageCircle } from 'lucide-react' // Trophy·Zap 아이콘 임시 숨김
 import { useNavigate } from 'react-router-dom'
 import { verifyTeacherPin } from '../lib/gas'
 import { isTeacherUnlocked, setTeacherUnlocked } from '../utils/teacherAuth'
@@ -85,13 +85,22 @@ export default function HomePage() {
       {/* 메인 액션 버튼 */}
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         {teacherMode && (
-          <button
-            className="btn-shimmer-soft flex items-center gap-2 bg-amber-300 hover:bg-amber-400 text-slate-950 font-black text-lg px-8 py-4 rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
-            onClick={() => navigate('/sets')}
-          >
-            <BookOpen className="w-5 h-5" />
-            문제 세트 만들기
-          </button>
+          <>
+            <button
+              className="btn-shimmer-soft flex items-center gap-2 bg-amber-300 hover:bg-amber-400 text-slate-950 font-black text-lg px-8 py-4 rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
+              onClick={() => navigate('/sets')}
+            >
+              <BookOpen className="w-5 h-5" />
+              문제 세트 만들기
+            </button>
+            <button
+              className="btn-shimmer-soft flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-950 font-black text-lg px-8 py-4 rounded-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
+              onClick={() => navigate('/results')}
+            >
+              <BarChart3 className="w-5 h-5" />
+              지난 결과 보기
+            </button>
+          </>
         )}
         <button
           className="btn-shimmer-soft bg-amber-300 hover:bg-amber-400 text-slate-950 font-black px-10 py-4 rounded-lg text-lg border-2 border-black shadow-[3px_3px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_#000000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all cursor-pointer"
@@ -115,7 +124,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.205_20261228_2223_Drive결과JSON저장연동
+        v1.11.206_20261228_2232_교사지난결과보기페이지추가
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

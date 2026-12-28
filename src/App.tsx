@@ -9,6 +9,7 @@ import PlayerJoinPage from './pages/PlayerJoinPage'
 import PlayerGamePage from './pages/PlayerGamePage'
 import PlayerGoldQuestPage from './pages/PlayerGoldQuestPage'
 import ResultPage from './pages/ResultPage'
+import ResultsHistoryPage from './pages/ResultsHistoryPage'
 import TeacherRouteGuard from './components/auth/TeacherRouteGuard'
 
 function App() {
@@ -47,6 +48,14 @@ function App() {
 
         {/* 결과 */}
         <Route path="/result/:sessionId"        element={<ResultPage />} />
+        <Route
+          path="/results"
+          element={
+            <TeacherRouteGuard>
+              <ResultsHistoryPage />
+            </TeacherRouteGuard>
+          }
+        />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
