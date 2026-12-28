@@ -153,7 +153,7 @@ export default function PlayerJoinPage() {
 
   // ── Step 2: 닉네임 입력 → 신규 등록 또는 재접속 ──────
   const handleJoin = async () => {
-    const name = nickname.trim()
+    const name = nickname.replace(/\s+/g, '')
     if (!name) { setError('닉네임을 입력해주세요.'); return }
     if (!sessionRef.current) return
     setLoading(true)
@@ -358,14 +358,14 @@ export default function PlayerJoinPage() {
                 maxLength={8}
                 value={nickname}
                 onChange={e => {
-                  const next = e.target.value.slice(0, 8)
-                  if (e.target.value.length > 8) e.target.value = next
+                  const next = e.target.value.replace(/\s+/g, '').slice(0, 8)
+                  if (e.target.value !== next) e.target.value = next
                   setNickname(next)
                   setError('')
                 }}
                 onCompositionEnd={e => {
-                  const next = e.currentTarget.value.slice(0, 8)
-                  if (e.currentTarget.value.length > 8) e.currentTarget.value = next
+                  const next = e.currentTarget.value.replace(/\s+/g, '').slice(0, 8)
+                  if (e.currentTarget.value !== next) e.currentTarget.value = next
                   setNickname(next)
                 }}
                 onKeyDown={e => e.key === 'Enter' && handleJoin()}

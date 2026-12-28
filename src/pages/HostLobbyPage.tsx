@@ -58,7 +58,7 @@ export default function HostLobbyPage() {
 
   const handleRenamePlayer = async () => {
     if (!sessionId || !selectedPlayer) return
-    const nextName = editNickname.trim()
+    const nextName = editNickname.replace(/\s+/g, '')
     if (!nextName) { setManageError('닉네임을 입력해주세요.'); return }
     if (nextName === selectedPlayer.nickname) { handleClosePlayerModal(); return }
     const duplicate = players.some(p => p.id !== selectedPlayer.id && p.nickname === nextName)
@@ -247,14 +247,14 @@ export default function HostLobbyPage() {
                 maxLength={8}
                 value={editNickname}
                 onChange={e => {
-                  const next = e.target.value.slice(0, 8)
-                  if (e.target.value.length > 8) e.target.value = next
+                  const next = e.target.value.replace(/\s+/g, '').slice(0, 8)
+                  if (e.target.value !== next) e.target.value = next
                   setEditNickname(next)
                   setManageError('')
                 }}
                 onCompositionEnd={e => {
-                  const next = e.currentTarget.value.slice(0, 8)
-                  if (e.currentTarget.value.length > 8) e.currentTarget.value = next
+                  const next = e.currentTarget.value.replace(/\s+/g, '').slice(0, 8)
+                  if (e.currentTarget.value !== next) e.currentTarget.value = next
                   setEditNickname(next)
                 }}
                 onKeyDown={e => e.key === 'Enter' && handleRenamePlayer()}
