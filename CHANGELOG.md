@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.204_20261228_2218_문항별정답통계Firebase기록 | 1·2단계 구현: `src/types/index.ts`에 `QuestionStat`·`DetailedResultPayload`·`ResultSummaryItem` 타입 추가, `src/lib/firebase.ts`에 별도 경로(`qStats/{sessionId}/{playerId}/{questionId}`) 누적·조회 함수(`recordQuestionAttempt`, `getSessionQuestionStats`) 추가, `PlayerGoldQuestPage` 채점 직후 비동기 누적 기록 연동 |
 | v1.11.203_20261228_1350_Vercel배포 | `v1.11.202`까지의 변경 사항을 `[skip ci]` 없이 푸시하여 Vercel 배포 트리거 |
 | v1.11.202_20261228_0009_타임아웃안내문구수정 | `PlayerGoldQuestPage` 타겟 선택 제한시간 안내 문구 `"카운트가 지나면 다음 문제로 넘어갑니다."` → `"시간이 지나면 다음 문제로 넘어갑니다."` 변경 |
 | v1.11.201_20261227_2308_계속문구투명도펄스적용 | `index.css`에 `.animate-continue-pulse`(`opacity: 1 → 0.45`, `1.9s ease-in-out infinite`) 추가, `PlayerGoldQuestPage` 상자 공개 화면 및 타겟 결과 피드백 화면의 `"화면을 눌러 계속합니다."` 문구에 적용 |

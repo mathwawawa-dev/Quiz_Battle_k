@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Clock, Flame, Volume2, VolumeX } from 'lucide-react' // Trophy, Sparkles 아이콘 임시 숨김
-import { adjustPlayerGold, setPlayerGold } from '../lib/firebase'
+import { adjustPlayerGold, recordQuestionAttempt, setPlayerGold } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePlayers } from '../hooks/usePlayers'
@@ -844,6 +844,9 @@ export default function PlayerGoldQuestPage() {
 
     const correct = checkAnswer(currentQuestion, answer)
     setIsCorrect(correct)
+    if (sessionId) {
+      void recordQuestionAttempt(sessionId, activePlayerId, currentQuestion.id, correct).catch(() => {})
+    }
 
     if (correct) {
       playCorrectSound()
@@ -1086,6 +1089,9 @@ export default function PlayerGoldQuestPage() {
 
     const correct = checkAnswer(currentQuestion, id)
     setIsCorrect(correct)
+    if (sessionId) {
+      void recordQuestionAttempt(sessionId, activePlayerId, currentQuestion.id, correct).catch(() => {})
+    }
 
     if (correct) {
       playCorrectSound()

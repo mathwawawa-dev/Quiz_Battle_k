@@ -10,7 +10,7 @@ import {
   runTransaction,
   type Database,
 } from 'firebase/database'
-import type { GameMode, GameSession, Player } from '../types'
+import type { GameMode, GameSession, Player, SessionQuestionStats } from '../types'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
@@ -268,4 +268,31 @@ export async function adjustPlayerGold(
   })
   const val = result.snapshot.val() as Record<string, unknown> | null
   return Number(val?.gold ?? 0)
+}
+
+/** 문항별 정답/시도 횟수를 별도 경로(qStats)에 원자적 누적 (기존 players 구독 영향 없음) */
+export async function recordQuestionAttempt(
+  sessionId: string,
+  playerId: string,
+  questionId: string,
+  isCorrect: boolean
+): Promise<void> {
+  if (!sessionId || !playerId || !questionId) return
+  const statRef = ref(db, `qStats/${sessionId}/${playerId}/${questionId}`)
+  await runTransaction(statRef, current => {
+    const prev = (current ?? {}) as { c?: number; t?: number }
+    return {
+      c: Number(prev.c ?? 0) + (isCorrect ? 1 : 0),
+      t: Number(prev.t ?? 0) + 1,
+    }
+  })
+}
+
+/** 세션 전체의 문항별 통계 1회 조회 */
+export async function getSessionQuestionStats(
+  sessionId: string
+): Promise<SessionQuestionStats> {
+  const snap = await get(ref(db, `qStats/${sessionId}`))
+  if (!snap.exists()) return {}
+  return (snap.val() as SessionQuestionStats) ?? {}
 }

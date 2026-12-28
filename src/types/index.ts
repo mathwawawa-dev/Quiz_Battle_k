@@ -74,6 +74,67 @@ export interface Player {
   lastGoldEvent?: GoldEvent
 }
 
+// ─── 문항별 상세 통계 / Drive 결과 저장 ────────────────────────────────────
+
+/** 문항 1개에 대한 누적 통계 (c: 정답 수, t: 시도 수) */
+export interface QuestionStat {
+  c: number
+  t: number
+}
+
+/** 플레이어 1명의 문항별 통계 (key: questionId) */
+export type PlayerQuestionStats = Record<string, QuestionStat>
+
+/** 세션 전체의 문항별 통계 (key: playerId) */
+export type SessionQuestionStats = Record<string, PlayerQuestionStats>
+
+export interface DetailedQuestionResult {
+  qNo: number
+  questionId: string
+  content: string
+  type: QuestionType
+  correct: number
+  total: number
+  rate: number | null
+}
+
+export interface DetailedPlayerResult {
+  rank: number
+  playerId: string
+  nickname: string
+  score: number
+  gold: number
+  totalCorrect: number
+  totalAttempts: number
+  accuracy: number | null
+  stats: Record<string, QuestionStat>
+}
+
+export interface DetailedResultPayload {
+  sessionId: string
+  questionSetId: string
+  questionSetTitle: string
+  gameMode: GameMode | string
+  savedAt: string
+  questionCount: number
+  playerCount: number
+  avgAccuracy: number | null
+  questions: DetailedQuestionResult[]
+  players: DetailedPlayerResult[]
+}
+
+export interface ResultSummaryItem {
+  fileId: string
+  fileName: string
+  sessionId: string
+  questionSetTitle: string
+  gameMode: string
+  savedAt: string
+  questionCount: number
+  playerCount: number
+  avgAccuracy: number | null
+}
+
 // ─── 유틸리티 타입 ──────────────────────────────────────────────────────────
 
 export type NewQuestion = Omit<Question, 'id' | 'questionSetId' | 'orderIndex'>
