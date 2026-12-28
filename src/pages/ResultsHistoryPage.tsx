@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, BarChart3, Download, RefreshCw, Trash2, Users } from 'lucide-react'
 import { deleteResultFromDrive, getResultFromDrive, listResultsFromDrive } from '../lib/gas'
+import MathText from '../components/ui/MathText'
 import type { DetailedResultPayload, ResultSummaryItem } from '../types'
 
 function formatDate(iso: string): string {
@@ -356,7 +357,9 @@ export default function ResultsHistoryPage() {
                             <span className="inline-block text-[11px] font-black bg-slate-900 text-white px-2 py-0.5 rounded-md mr-2">
                               {q.qNo}번
                             </span>
-                            <span className="text-sm font-semibold text-slate-900 break-words">{q.content}</span>
+                            <span className="text-sm font-semibold text-slate-900 break-words">
+                              <MathText text={q.content} />
+                            </span>
                           </div>
                           <span className="text-sm font-black tabular-nums shrink-0 whitespace-nowrap">
                             {q.total > 0 ? `${q.correct}/${q.total} (${rate}%)` : '미응답'}
