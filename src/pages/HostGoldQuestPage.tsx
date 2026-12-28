@@ -53,7 +53,11 @@ export default function HostGoldQuestPage() {
 
     updateTimer()
     const interval = setInterval(updateTimer, 1000)
-    return () => clearInterval(interval)
+    document.addEventListener('visibilitychange', updateTimer)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', updateTimer)
+    }
   }, [session?.startedAt, session?.timeLimitSeconds, session?.status])
 
   // 게임 종료 감지

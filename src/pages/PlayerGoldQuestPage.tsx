@@ -393,17 +393,33 @@ export default function PlayerGoldQuestPage() {
     if (session.timeLimitSeconds === 0) return
     const totalSecs = session.timeLimitSeconds || 300
     const startedMs = session.startedAt ? new Date(session.startedAt).getTime() : Date.now()
+    let finishTimer: number | null = null
 
     const updateTimer = () => {
       const elapsed = Math.floor((Date.now() - startedMs) / 1000)
       const remaining = Math.max(0, totalSecs - elapsed)
       setTimeLeft(remaining)
+      // 호스트 탭이 백그라운드에서 지연되더라도 타이머 0 도달 시 즉시 결과 화면으로 전환
+      if (remaining <= 0 && sessionId && finishTimer === null) {
+        finishTimer = window.setTimeout(() => {
+          clearMorphFx()
+          clearTargetResultTimers()
+          if (chestRevealTimerRef.current !== null) window.clearTimeout(chestRevealTimerRef.current)
+          if (autoTargetTimerRef.current !== null) window.clearTimeout(autoTargetTimerRef.current)
+          navigate(`/result/${sessionId}`, { replace: true })
+        }, 600)
+      }
     }
 
     updateTimer()
     const timer = setInterval(updateTimer, 1000)
-    return () => clearInterval(timer)
-  }, [session?.startedAt, session?.timeLimitSeconds, session?.status])
+    document.addEventListener('visibilitychange', updateTimer)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', updateTimer)
+      if (finishTimer !== null) window.clearTimeout(finishTimer)
+    }
+  }, [session?.startedAt, session?.timeLimitSeconds, session?.status, sessionId, navigate, clearMorphFx, clearTargetResultTimers])
 
   // 상대방이 골드 건드렸을 때 알림 토스트 (헤더 중앙, 잔여시간 대체)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
@@ -592,12 +608,22 @@ export default function PlayerGoldQuestPage() {
     }
   }, [clearMorphFx, clearTargetResultTimers])
 
-  // 게임 종료 시 결과 페이지로
+  // 게임 종료 시 진행 중 타이머·모핑 고스트 즉시 정리 후 결과 페이지로 이동
   useEffect(() => {
     if (session?.status === 'finished') {
+      if (chestRevealTimerRef.current !== null) {
+        window.clearTimeout(chestRevealTimerRef.current)
+        chestRevealTimerRef.current = null
+      }
+      if (autoTargetTimerRef.current !== null) {
+        window.clearTimeout(autoTargetTimerRef.current)
+        autoTargetTimerRef.current = null
+      }
+      clearMorphFx()
+      clearTargetResultTimers()
       navigate(`/result/${sessionId}`, { replace: true })
     }
-  }, [session?.status, sessionId, navigate])
+  }, [session?.status, sessionId, navigate, clearMorphFx, clearTargetResultTimers])
 
   // 문제 변경 시 상태 초기화
   const nextQuestion = useCallback(() => {
