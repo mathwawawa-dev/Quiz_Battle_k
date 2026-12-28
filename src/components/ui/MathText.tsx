@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { renderMath } from '../../utils/math'
 
 interface MathTextProps {
@@ -9,7 +10,7 @@ interface MathTextProps {
 /**
  * 텍스트 안의 LaTeX 수식을 KaTeX로 렌더링하는 컴포넌트
  */
-export default function MathText({ text, className = '' }: MathTextProps) {
+function MathText({ text, className = '' }: MathTextProps) {
   const html = renderMath(text)
   return (
     <span
@@ -18,3 +19,5 @@ export default function MathText({ text, className = '' }: MathTextProps) {
     />
   )
 }
+
+export default memo(MathText)
