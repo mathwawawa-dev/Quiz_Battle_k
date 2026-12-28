@@ -17,6 +17,8 @@
 var DEFAULT_ROOT_FOLDER_ID = '1pSDQWLRiEzoNH9Ur7GtmIzEfyOxs8Vrm';
 var SETS_FOLDER_NAME = 'sets';
 var IMAGES_FOLDER_NAME = 'images';
+var RESULTS_FOLDER_NAME = 'results';
+var RESULTS_INDEX_FILE = '_index.json';
 var MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
 
 // ─── 유틸리티 ────────────────────────────────────────────────────────────────
@@ -40,6 +42,7 @@ function getDataFolders_() {
     root: root,
     sets: getOrCreateSubFolder_(root, SETS_FOLDER_NAME),
     images: getOrCreateSubFolder_(root, IMAGES_FOLDER_NAME),
+    results: getOrCreateSubFolder_(root, RESULTS_FOLDER_NAME),
   };
 }
 
@@ -140,6 +143,18 @@ function doGet(e) {
       return jsonResponse_(getSet_(setId));
     }
 
+    if (action === 'list_results') {
+      return jsonResponse_(listResults_());
+    }
+
+    if (action === 'get_result') {
+      var fileId = sanitizeId_(params.fileId);
+      if (!fileId) {
+        return jsonResponse_({ ok: false, error: 'fileId 파라미터가 필요합니다.' });
+      }
+      return jsonResponse_(getResult_(fileId));
+    }
+
     return jsonResponse_({ ok: false, error: '알 수 없는 action: ' + action });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
@@ -175,6 +190,14 @@ function doPost(e) {
 
     if (action === 'save_result') {
       return jsonResponse_(saveResultToSheet_(body));
+    }
+
+    if (action === 'save_result_detail') {
+      return jsonResponse_(saveResultDetail_(body));
+    }
+
+    if (action === 'delete_result') {
+      return jsonResponse_(deleteResult_(body));
     }
 
     if (action === 'save_question_set') {
@@ -447,4 +470,120 @@ function saveQuestionSetToSheet_(body) {
   });
 
   return { ok: true, rows: questions.length };
+}
+
+// ─── Drive JSON 상세 게임 결과 (results/ 하위 폴더 + _index.json) ───────────
+
+function findResultsIndexFile_(resultsFolder) {
+  var iter = resultsFolder.getFilesByName(RESULTS_INDEX_FILE);
+  while (iter.hasNext()) {
+    var f = iter.next();
+    if (!f.isTrashed()) return f;
+  }
+  return null;
+}
+
+function readResultsIndex_(resultsFolder) {
+  var file = findResultsIndexFile_(resultsFolder);
+  if (!file) return [];
+  try {
+    var parsed = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function writeResultsIndex_(resultsFolder, items) {
+  var file = findResultsIndexFile_(resultsFolder);
+  var json = JSON.stringify(items);
+  if (file) {
+    file.setContent(json);
+  } else {
+    resultsFolder.createFile(RESULTS_INDEX_FILE, json, MimeType.PLAIN_TEXT);
+  }
+}
+
+function saveResultDetail_(body) {
+  var folders = getDataFolders_();
+  var title = String(body.questionSetTitle || '문제세트');
+  var savedAt = body.savedAt || new Date().toISOString();
+  var fileName = buildSetFileName_(title);
+
+  var payload = {
+    sessionId: String(body.sessionId || ''),
+    questionSetId: String(body.questionSetId || ''),
+    questionSetTitle: title,
+    gameMode: String(body.gameMode || 'classic'),
+    savedAt: savedAt,
+    questionCount: Number(body.questionCount || 0),
+    playerCount: Number(body.playerCount || 0),
+    avgAccuracy: (body.avgAccuracy === null || body.avgAccuracy === undefined) ? null : Number(body.avgAccuracy),
+    questions: Array.isArray(body.questions) ? body.questions : [],
+    players: Array.isArray(body.players) ? body.players : [],
+  };
+
+  var file = folders.results.createFile(fileName, JSON.stringify(payload), MimeType.PLAIN_TEXT);
+  var fileId = file.getId();
+
+  var indexItem = {
+    fileId: fileId,
+    fileName: fileName,
+    sessionId: payload.sessionId,
+    questionSetTitle: payload.questionSetTitle,
+    gameMode: payload.gameMode,
+    savedAt: payload.savedAt,
+    questionCount: payload.questionCount,
+    playerCount: payload.playerCount,
+    avgAccuracy: payload.avgAccuracy,
+  };
+
+  var index = readResultsIndex_(folders.results);
+  // 동일 sessionId 재저장 시 기존 목차 항목 교체
+  index = index.filter(function (item) {
+    return item && item.sessionId !== payload.sessionId;
+  });
+  index.unshift(indexItem);
+  writeResultsIndex_(folders.results, index);
+
+  return { ok: true, fileId: fileId, fileName: fileName };
+}
+
+function listResults_() {
+  var folders = getDataFolders_();
+  var index = readResultsIndex_(folders.results);
+  index.sort(function (a, b) {
+    return String(b.savedAt || '').localeCompare(String(a.savedAt || ''));
+  });
+  return { ok: true, results: index };
+}
+
+function getResult_(safeFileId) {
+  var file = DriveApp.getFileById(safeFileId);
+  if (!file || file.isTrashed()) {
+    return { ok: false, error: '결과 파일을 찾을 수 없습니다.' };
+  }
+  var data = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+  return { ok: true, result: data, fileId: file.getId() };
+}
+
+function deleteResult_(body) {
+  var fileId = sanitizeId_(body.fileId);
+  if (!fileId) {
+    return { ok: false, error: 'fileId가 필요합니다.' };
+  }
+  var folders = getDataFolders_();
+  try {
+    var file = DriveApp.getFileById(fileId);
+    if (file && !file.isTrashed()) {
+      file.setTrashed(true);
+    }
+  } catch (err) {
+    // 이미 삭제된 파일은 목차에서만 제거
+  }
+  var index = readResultsIndex_(folders.results).filter(function (item) {
+    return item && item.fileId !== fileId;
+  });
+  writeResultsIndex_(folders.results, index);
+  return { ok: true, deletedFileId: fileId };
 }

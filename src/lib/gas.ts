@@ -1,4 +1,4 @@
-import type { Question } from '../types'
+import type { DetailedResultPayload, Question, ResultSummaryItem } from '../types'
 
 /**
  * Quiz Battle K — Google Apps Script (GAS) 연동
@@ -209,4 +209,36 @@ export async function saveQuestionSetToSheets(payload: SaveQuestionSetPayload): 
     body: JSON.stringify(bodyData),
     mode: 'no-cors',
   })
+}
+
+// ─── Google Drive JSON 상세 게임 결과 (results/) ─────────────────────────────
+
+export async function saveResultDetailToDrive(
+  payload: DetailedResultPayload
+): Promise<{ fileId: string; fileName: string }> {
+  const res = await gasPost<{ ok: true; fileId: string; fileName: string }>({
+    action: 'save_result_detail',
+    ...payload,
+  })
+  return { fileId: res.fileId, fileName: res.fileName }
+}
+
+export async function listResultsFromDrive(): Promise<ResultSummaryItem[]> {
+  const res = await gasGet<{ ok: true; results: ResultSummaryItem[] }>({
+    action: 'list_results',
+  })
+  return res.results || []
+}
+
+export async function getResultFromDrive(fileId: string): Promise<DetailedResultPayload> {
+  const res = await gasGet<{ ok: true; result: DetailedResultPayload }>({
+    action: 'get_result',
+    fileId,
+  })
+  return res.result
+}
+
+export async function deleteResultFromDrive(fileId: string): Promise<boolean> {
+  await gasPost<{ ok: true }>({ action: 'delete_result', fileId })
+  return true
 }

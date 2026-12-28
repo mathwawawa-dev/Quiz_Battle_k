@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.205_20261228_2223_Drive결과JSON저장연동 | 3·4단계 구현: `gas/Code.gs`에 `results/` 경기별 JSON + `_index.json` 목차(`save_result_detail`, `list_results`, `get_result`, `delete_result`) 추가(기존 `게임결과` 시트 유지), `src/lib/gas.ts` 클라이언트 함수 추가, `ResultPage.tsx` 호스트 진입 시 시트+Drive JSON 병행 자동 저장 |
 | v1.11.204_20261228_2218_문항별정답통계Firebase기록 | 1·2단계 구현: `src/types/index.ts`에 `QuestionStat`·`DetailedResultPayload`·`ResultSummaryItem` 타입 추가, `src/lib/firebase.ts`에 별도 경로(`qStats/{sessionId}/{playerId}/{questionId}`) 누적·조회 함수(`recordQuestionAttempt`, `getSessionQuestionStats`) 추가, `PlayerGoldQuestPage` 채점 직후 비동기 누적 기록 연동 |
 | v1.11.203_20261228_1350_Vercel배포 | `v1.11.202`까지의 변경 사항을 `[skip ci]` 없이 푸시하여 Vercel 배포 트리거 |
 | v1.11.202_20261228_0009_타임아웃안내문구수정 | `PlayerGoldQuestPage` 타겟 선택 제한시간 안내 문구 `"카운트가 지나면 다음 문제로 넘어갑니다."` → `"시간이 지나면 다음 문제로 넘어갑니다."` 변경 |

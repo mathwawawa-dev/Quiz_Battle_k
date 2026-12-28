@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Download, ChevronDown } from 'lucide-react' // Trophy 아이콘 임시 숨김
-import { getGameSession, getPlayers } from '../lib/firebase'
-import { getSetFromDrive, saveResultToSheets } from '../lib/gas'
+import { getGameSession, getPlayers, getSessionQuestionStats } from '../lib/firebase'
+import { getSetFromDrive, saveResultDetailToDrive, saveResultToSheets } from '../lib/gas'
 import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
-import type { Player, Question, QuestionSet } from '../types'
+import type { DetailedPlayerResult, DetailedQuestionResult, Player, Question, QuestionSet } from '../types'
 
 const RANK1_MESSAGES = [
   '대단합니다!',
@@ -121,10 +121,14 @@ export default function ResultPage() {
     const savedKey = `qbk_result_saved_${sessionId}`
     setSaving(true)
     try {
+      const savedAt = new Date().toISOString()
+
+      // 1) 기존 Google Sheets('게임결과') 병행 저장
       await saveResultToSheets({
         sessionId,
         questionSetTitle: questionSet.title,
         gameMode,
+        savedAt,
         players: players.map(p => ({
           nickname: p.nickname,
           score: p.score,
@@ -132,6 +136,79 @@ export default function ResultPage() {
           answers: Object.values(p.answers).map(a => (Array.isArray(a) ? a.join(', ') : String(a))),
         })),
       })
+
+      // 2) Google Drive JSON(results/) 상세 문항별 정답 통계 병행 저장
+      try {
+        const allStats = await getSessionQuestionStats(sessionId)
+        const sortedQuestions = [...questions].sort((a, b) => a.orderIndex - b.orderIndex)
+
+        const detailedPlayers: DetailedPlayerResult[] = players.reduce<DetailedPlayerResult[]>((acc, p, idx) => {
+          const val = gameMode === 'gold_quest' ? p.gold : p.score
+          const prev = acc[idx - 1]
+          const prevVal = prev ? (gameMode === 'gold_quest' ? prev.gold : prev.score) : val
+          const rank = prev && prevVal === val ? prev.rank : idx + 1
+          const pStats = allStats[p.id] ?? {}
+          let totalCorrect = 0
+          let totalAttempts = 0
+          Object.values(pStats).forEach(st => {
+            totalCorrect += Number(st.c ?? 0)
+            totalAttempts += Number(st.t ?? 0)
+          })
+          acc.push({
+            rank,
+            playerId: p.id,
+            nickname: p.nickname,
+            score: p.score,
+            gold: p.gold,
+            totalCorrect,
+            totalAttempts,
+            accuracy: totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null,
+            stats: pStats,
+          })
+          return acc
+        }, [])
+
+        const detailedQuestions: DetailedQuestionResult[] = sortedQuestions.map((q, idx) => {
+          let correct = 0
+          let total = 0
+          players.forEach(p => {
+            const st = allStats[p.id]?.[q.id]
+            if (st) {
+              correct += Number(st.c ?? 0)
+              total += Number(st.t ?? 0)
+            }
+          })
+          return {
+            qNo: idx + 1,
+            questionId: q.id,
+            content: q.content,
+            type: q.type,
+            correct,
+            total,
+            rate: total > 0 ? Math.round((correct / total) * 100) : null,
+          }
+        })
+
+        const sumCorrect = detailedPlayers.reduce((s, p) => s + p.totalCorrect, 0)
+        const sumAttempts = detailedPlayers.reduce((s, p) => s + p.totalAttempts, 0)
+        const avgAccuracy = sumAttempts > 0 ? Math.round((sumCorrect / sumAttempts) * 100) : null
+
+        await saveResultDetailToDrive({
+          sessionId,
+          questionSetId: questionSet.id,
+          questionSetTitle: questionSet.title,
+          gameMode,
+          savedAt,
+          questionCount: sortedQuestions.length,
+          playerCount: players.length,
+          avgAccuracy,
+          questions: detailedQuestions,
+          players: detailedPlayers,
+        })
+      } catch {
+        // GAS 새 버전 배포 전이거나 네트워크 일시 오류 시 시트 저장만 성공 처리
+      }
+
       try {
         sessionStorage.setItem(savedKey, '1')
       } catch {
@@ -143,7 +220,7 @@ export default function ResultPage() {
     } finally {
       setSaving(false)
     }
-  }, [sessionId, questionSet, gameMode, players])
+  }, [sessionId, questionSet, gameMode, players, questions])
 
   // 호스트 결과 화면 진입 시 자동 저장 (세션당 1회)
   useEffect(() => {
