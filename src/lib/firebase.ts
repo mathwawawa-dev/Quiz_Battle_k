@@ -8,6 +8,7 @@ import {
   remove,
   onValue,
   runTransaction,
+  serverTimestamp,
   type Database,
 } from 'firebase/database'
 import type { GameMode, GameSession, Player, SessionQuestionStats } from '../types'
@@ -57,7 +58,10 @@ function mapPlayer(id: string, sessionId: string, raw: Record<string, unknown>):
     score: Number(raw.score ?? 0),
     gold: Number(raw.gold ?? 0),
     answers: (raw.answers as Record<string, string | string[]>) ?? {},
-    joinedAt: String(raw.joinedAt ?? new Date().toISOString()),
+    joinedAt:
+      typeof raw.joinedAt === 'number'
+        ? new Date(raw.joinedAt).toISOString()
+        : String(raw.joinedAt ?? new Date().toISOString()),
   }
 }
 
@@ -168,10 +172,18 @@ export async function addPlayer(sessionId: string, playerId: string, nickname: s
     score: 0,
     gold: 0,
     answers: {},
-    joinedAt: now,
+    joinedAt: serverTimestamp(),
   }
   await set(ref(db, `players/${sessionId}/${playerId}`), payload)
-  return { id: playerId, sessionId, ...payload }
+  return {
+    id: playerId,
+    sessionId,
+    nickname,
+    score: 0,
+    gold: 0,
+    answers: {},
+    joinedAt: now,
+  }
 }
 
 export function subscribePlayer(
