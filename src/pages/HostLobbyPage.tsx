@@ -154,8 +154,15 @@ export default function HostLobbyPage() {
             title="클릭하여 참여코드 복사"
             className="relative bg-white hover:bg-amber-50 border-2 border-black shadow-[4px_4px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000000] rounded-2xl px-10 sm:px-14 py-6 sm:py-7 transition-all cursor-pointer"
           >
-            <p className="text-8xl sm:text-9xl font-black text-black tracking-[0.22em] pl-[0.22em] tabular-nums leading-none">
-              {pin}
+            <p className="text-8xl sm:text-9xl font-black text-black tracking-[0.14em] pl-[0.14em] tabular-nums leading-none">
+              {pin.length === 6 ? (
+                <span className="inline-flex items-center gap-8 sm:gap-12">
+                  <span>{pin.slice(0, 3)}</span>
+                  <span>{pin.slice(3)}</span>
+                </span>
+              ) : (
+                pin
+              )}
             </p>
             {copied && (
               <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-black text-white text-xs font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
@@ -181,10 +188,10 @@ export default function HostLobbyPage() {
                 type="button"
                 onClick={() => setSortMode(prev => (prev === 'joined' ? 'asc' : 'joined'))}
                 title={sortMode === 'joined' ? '클릭하여 오름차순 정렬' : '클릭하여 입장순 정렬'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold border-[1.5px] border-black shadow-[2px_2px_0_#000000] hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer select-none ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer select-none ${
                   sortMode === 'asc'
-                    ? 'bg-amber-300 text-slate-950'
-                    : 'bg-white hover:bg-slate-50 text-slate-800'
+                    ? 'bg-amber-200/80 border-amber-400 text-slate-950 hover:bg-amber-200'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400'
                 }`}
               >
                 {sortMode === 'asc' ? (
