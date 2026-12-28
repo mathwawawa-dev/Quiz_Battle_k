@@ -53,7 +53,17 @@ const CHEST_CONFIG = {
   STEAL:       { prob: 10, pcts: [5, 10, 15, 20, 25, 30] as const },
   GIFT:        { prob: 1,  pcts: [7, 8, 9, 10] as const, maxTargets: 7, minPreferredGold: 15 },
   DARK_SANTA:  { prob: 1,  pct: 10, topCount: 7, minPlayers: 10 },
-  TRAP:        { prob: 7,  losePcts: [5, 10, 15] as const },
+  TRAP:        {
+    prob: 7,
+    outcomes: [
+      { kind: 'pct', value: 5 },
+      { kind: 'pct', value: 10 },
+      { kind: 'flat', value: 50 },
+      { kind: 'flat', value: 100 },
+      { kind: 'flat', value: 200 },
+      { kind: 'flat', value: 500 },
+    ] as const,
+  },
   SWAP:        { prob: 5 },
   NOTHING:     { prob: 0 },
 } as const
@@ -137,6 +147,7 @@ interface RewardInfo {
   type: ChestRewardType
   amount?: number      // 내 골드 변화량 (계산된 값)
   pct?: number         // 함정 손실/산타 비율 (%)
+  flatLoss?: number    // 함정 고정 골드 손실 수치 (G)
   affectedCount?: number // 산타·흑화한 산타 대상 인원 수
   imageFile?: string   // 상자 생성 시 1회 확정된 보상 이미지 파일명
   targetId?: string   // steal/swap 대상 플레이어 ID (미리 결정)
@@ -185,11 +196,10 @@ function pickRewardImageFile(reward: RewardInfo): string {
     case 'dark_santa': return pickFromEntry(REWARD_IMAGES.dark_santa)
     case 'swap': return pickFromEntry(REWARD_IMAGES.swap)
     case 'trap': {
-      const lossPct = reward.pct ?? 10
       const entry =
-        lossPct >= 15 ? REWARD_IMAGES.trap_15
-        : lossPct >= 10 ? REWARD_IMAGES.trap_10
-        : REWARD_IMAGES.trap_5
+        reward.flatLoss !== undefined
+          ? (reward.flatLoss >= 500 ? REWARD_IMAGES.trap_15 : reward.flatLoss >= 100 ? REWARD_IMAGES.trap_10 : REWARD_IMAGES.trap_5)
+          : ((reward.pct ?? 10) >= 10 ? REWARD_IMAGES.trap_10 : REWARD_IMAGES.trap_5)
       return pickFromEntry(entry)
     }
     default: return pickFromEntry(REWARD_IMAGES.nothing)
@@ -230,7 +240,11 @@ function getRewardCaption(reward: RewardInfo): { title: string; sub: string; ton
     case 'swap':
       return { title: '맞바꾸기', sub: '지갑 교환', toneClass: 'text-blue-700' }
     case 'trap':
-      return { title: `-${reward.pct ?? 10}% 손실`, sub: `${Math.abs(reward.amount ?? 0).toLocaleString()}G 감소`, toneClass: 'text-red-600' }
+      return {
+        title: reward.flatLoss !== undefined ? `-${reward.flatLoss.toLocaleString()}G 손실` : `-${reward.pct ?? 10}% 손실`,
+        sub: `${Math.abs(reward.amount ?? 0).toLocaleString()}G 감소`,
+        toneClass: 'text-red-600',
+      }
     default:
       return { title: '빈 상자', sub: '다음 기회에', toneClass: 'text-slate-700' }
   }
@@ -830,9 +844,13 @@ export default function PlayerGoldQuestPage() {
           }
         }
         case 'trap': {
-          const losePct = CHEST_CONFIG.TRAP.losePcts[Math.floor(Math.random() * CHEST_CONFIG.TRAP.losePcts.length)]
-          const loss = Math.max(0, Math.floor(currentGold * losePct / 100))
-          return { type, amount: -loss, pct: losePct, label: '⚠️ 함정!', desc: `보유 골드의 ${losePct}% (${loss.toLocaleString()}G)를 잃었습니다!`, icon: '🕸️' }
+          const outcome = CHEST_CONFIG.TRAP.outcomes[Math.floor(Math.random() * CHEST_CONFIG.TRAP.outcomes.length)]
+          if (outcome.kind === 'pct') {
+            const loss = Math.max(0, Math.floor((currentGold * outcome.value) / 100))
+            return { type, amount: -loss, pct: outcome.value, label: '⚠️ 함정!', desc: `보유 골드의 ${outcome.value}% (${loss.toLocaleString()}G)를 잃었습니다!`, icon: '🕸️' }
+          }
+          const loss = Math.min(currentGold, outcome.value)
+          return { type, amount: -loss, flatLoss: outcome.value, label: '⚠️ 함정!', desc: `${loss.toLocaleString()}G를 잃었습니다!`, icon: '🕸️' }
         }
         case 'swap': {
           const tgt = randomTarget()
