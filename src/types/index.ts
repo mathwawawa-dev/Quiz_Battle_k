@@ -51,6 +51,7 @@ export interface GameSession {
   gameMode: GameMode
   timeLimitSeconds: number
   showCorrectAnswer?: boolean
+  shuffleChoices?: boolean
   startedAt?: string
   createdAt: string
 }

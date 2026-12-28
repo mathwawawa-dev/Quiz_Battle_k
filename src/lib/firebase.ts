@@ -45,6 +45,7 @@ function mapSession(id: string, raw: Record<string, unknown>): GameSession {
     gameMode: (raw.gameMode as GameMode) ?? 'classic',
     timeLimitSeconds: Number(raw.timeLimitSeconds ?? 300),
     showCorrectAnswer: Boolean(raw.showCorrectAnswer ?? false),
+    shuffleChoices: Boolean(raw.shuffleChoices ?? false),
     startedAt: raw.startedAt ? String(raw.startedAt) : undefined,
     createdAt: String(raw.createdAt ?? new Date().toISOString()),
   }
@@ -74,6 +75,7 @@ export async function createGameSession(params: {
   gameMode: GameMode
   timeLimitSeconds: number
   showCorrectAnswer?: boolean
+  shuffleChoices?: boolean
 }): Promise<GameSession> {
   const now = new Date().toISOString()
   const sessionData = {
@@ -84,6 +86,7 @@ export async function createGameSession(params: {
     gameMode: params.gameMode,
     timeLimitSeconds: params.timeLimitSeconds,
     showCorrectAnswer: params.showCorrectAnswer ?? false,
+    shuffleChoices: params.shuffleChoices ?? false,
     createdAt: now,
   }
   await set(ref(db, `sessions/${params.id}`), sessionData)

@@ -29,6 +29,7 @@ export default function QuestionSetsPage() {
   const [chosenMode, setChosenMode] = useState<GameMode>('gold_quest')
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(5)
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false)
+  const [shuffleChoices, setShuffleChoices] = useState(false)
   const [startingGame, setStartingGame] = useState(false)
 
   const handleOpenModeModal = (setId: string, setTitle: string) => {
@@ -36,6 +37,7 @@ export default function QuestionSetsPage() {
     setChosenMode('gold_quest')
     setTimeLimitMinutes(5)
     setShowCorrectAnswer(false)
+    setShuffleChoices(false)
   }
 
   const handleConfirmStartGame = async () => {
@@ -51,6 +53,7 @@ export default function QuestionSetsPage() {
         gameMode: chosenMode,
         timeLimitSeconds: timeLimitMinutes * 60,
         showCorrectAnswer,
+        shuffleChoices,
       })
       sessionStorage.setItem('gq_host_pin', pin)
       setModeModalTarget(null)
@@ -495,6 +498,15 @@ export default function QuestionSetsPage() {
                     className="w-4 h-4 accent-amber-500 cursor-pointer"
                   />
                   <span className="text-sm font-semibold text-slate-800">틀렸을 때 정답 표시</span>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={shuffleChoices}
+                    onChange={e => setShuffleChoices(e.target.checked)}
+                    className="w-4 h-4 accent-amber-500 cursor-pointer"
+                  />
+                  <span className="text-sm font-semibold text-slate-800">선지 순서 섞기</span>
                 </label>
               </div>
             )}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Clock, Flame, Volume2, VolumeX, Infinity as InfinityIcon } from 'lucide-react' // Trophy, Sparkles 아이콘 임시 숨김
 import { adjustPlayerGold, recordQuestionAttempt, setPlayerGold } from '../lib/firebase'
@@ -452,6 +452,22 @@ export default function PlayerGoldQuestPage() {
     questionOrder.length === questions.length && questionOrder.length > 0
       ? questions[questionOrder[qIndex]]
       : undefined
+
+  // 세션 옵션(shuffleChoices)이 켜져 있으면 문항별로 선지 순서를 섞음 (OX는 고정)
+  const displayChoices = useMemo(() => {
+    if (!currentQuestion) return []
+    const choices = currentQuestion.choices ?? []
+    if (!session?.shuffleChoices || currentQuestion.type === 'ox' || choices.length < 2) {
+      return choices
+    }
+    const copy = [...choices]
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[copy[i], copy[j]] = [copy[j], copy[i]]
+    }
+    return copy
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestion?.id, qIndex, session?.shuffleChoices])
 
   // 주관식 문제에선 포커스가 항상 정답 입력창 내부에 있도록 유지
   useEffect(() => {
@@ -1348,7 +1364,7 @@ export default function PlayerGoldQuestPage() {
     }
     if (phase !== 'question' || submitted || !currentQuestion) return
     if (currentQuestion.type === 'short_answer') return
-    const choice = currentQuestion.choices[idx]
+    const choice = displayChoices[idx]
     if (!choice) return
     if (currentQuestion.type === 'multi_select') {
       toggleChoice(choice.id)
@@ -1524,8 +1540,8 @@ export default function PlayerGoldQuestPage() {
               <p className="text-[15px] text-black text-center">
                 선택지를 <span className="text-amber-700 font-bold">정답 순서대로</span> 클릭하세요
               </p>
-              <div className={`grid gap-3 ${shouldUseTwoColumnChoices(currentQuestion.choices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                {currentQuestion.choices.map((choice) => {
+              <div className={`grid gap-3 ${shouldUseTwoColumnChoices(displayChoices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {displayChoices.map((choice) => {
                   const orderIndex = selectedChoices.indexOf(choice.id)
                   const rank = orderIndex + 1
                   const isSelected = orderIndex !== -1
@@ -1597,8 +1613,8 @@ export default function PlayerGoldQuestPage() {
             </div>
           ) : (
             /* 객관식/OX/다지선다 */
-            <div className={`grid gap-3 ${currentQuestion.type === 'ox' || shouldUseTwoColumnChoices(currentQuestion.choices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
-              {currentQuestion.choices.map((choice, i) => {
+            <div className={`grid gap-3 ${currentQuestion.type === 'ox' || shouldUseTwoColumnChoices(displayChoices) ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {displayChoices.map((choice, i) => {
                 const isSelected = selectedChoices.includes(choice.id)
                 const isMultiActive = !submitted && isSelected && currentQuestion.type === 'multi_select'
                 const showCheck = isSelected && currentQuestion.type !== 'ox'
