@@ -244,7 +244,7 @@ function getRewardCaption(reward: RewardInfo): { title: string; sub: string; ton
       if (reward.flatLoss !== undefined) {
         return {
           title: `-${actualLoss.toLocaleString()}G 손실`,
-          sub: actualLoss < reward.flatLoss ? '보유 골드 전액 감소' : `${actualLoss.toLocaleString()}G 감소`,
+          sub: `${actualLoss.toLocaleString()}G 감소`,
           toneClass: 'text-red-600',
         }
       }
@@ -853,9 +853,9 @@ export default function PlayerGoldQuestPage() {
           }
         }
         case 'trap': {
-          // -500G 함정은 보유 골드 500G 이상일 때만 등장 (초반 파산 방지)
+          // 고정 골드 함정(-50/-100/-200/-500G)은 보유 골드가 해당 금액보다 클 때만 등장
           const pool = CHEST_CONFIG.TRAP.outcomes.filter(
-            o => !(o.kind === 'flat' && o.value >= 500 && currentGold < 500)
+            o => o.kind === 'pct' || currentGold > o.value
           )
           const outcome = pool[Math.floor(Math.random() * pool.length)]
           if (outcome.kind === 'pct') {
