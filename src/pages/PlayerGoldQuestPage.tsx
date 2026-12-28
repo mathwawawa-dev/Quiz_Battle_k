@@ -833,8 +833,8 @@ export default function PlayerGoldQuestPage() {
       { type: 'small_gold',  weight: CHEST_CONFIG.SMALL_GOLD.prob },
       { type: 'medium_gold', weight: CHEST_CONFIG.MEDIUM_GOLD.prob },
       { type: 'big_gold',    weight: CHEST_CONFIG.BIG_GOLD.prob },
-      { type: 'double',      weight: CHEST_CONFIG.DOUBLE.prob },
-      { type: 'triple',      weight: CHEST_CONFIG.TRIPLE.prob },
+      { type: 'double',      weight: currentGold > 0 ? CHEST_CONFIG.DOUBLE.prob : 0 },
+      { type: 'triple',      weight: currentGold > 0 ? CHEST_CONFIG.TRIPLE.prob : 0 },
       { type: 'steal',       weight: othersWithGold.length > 0 ? CHEST_CONFIG.STEAL.prob : 0 },
       { type: 'gift',        weight: othersWithGold.length > 0 ? CHEST_CONFIG.GIFT.prob : 0 },
       { type: 'dark_santa',  weight: players.length >= CHEST_CONFIG.DARK_SANTA.minPlayers ? CHEST_CONFIG.DARK_SANTA.prob : 0 },
@@ -873,10 +873,12 @@ export default function PlayerGoldQuestPage() {
           return { type, amount: amt, label: `+${amt}G 대형 보물!`, desc: `${amt} 골드를 획득했습니다!`, icon: '💰' }
         }
         case 'double': {
+          if (currentGold <= 0) return buildReward('medium_gold')
           const bonus = currentGold
           return { type, amount: bonus, label: '골드 2배!', desc: '현재 골드가 2배로 증가합니다!', icon: '✨' }
         }
         case 'triple': {
+          if (currentGold <= 0) return buildReward('big_gold')
           const bonus = currentGold * 2
           return { type, amount: bonus, label: '골드 3배!', desc: '대박! 현재 골드가 3배로 증가합니다!', icon: '🌟' }
         }

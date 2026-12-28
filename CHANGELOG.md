@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.226_20261229_0335_0골드시배수보상대체 | `PlayerGoldQuestPage` 보유 골드 `0G`일 때 `골드 2배`/`골드 3배` 가중치를 `0`으로 제외하고, 안전장치로 `medium_gold`/`big_gold`(+N골드)로 대체되도록 수정 |
 | v1.11.225_20261229_0333_선지순서섞기옵션추가 | 게임 생성 옵션에 `선지 순서 섞기`(`shuffleChoices`) 체크박스 추가(`types/index.ts`, `firebase.ts`, `QuestionSetsPage.tsx`), `PlayerGoldQuestPage.tsx`에서 활성 시 문항별 선지 셔플(OX 고정, 숫자 단축키 동기화) |
 | v1.11.224_20261229_0330_수식선지2열자동배치개선 | `gameUtils.ts` `shouldUseTwoColumnChoices`에 `estimateVisualWidth` 추가(`\frac`·`\sqrt`·기호 명령 등을 실제 화면 폭 기준으로 계산)해 짧은 분수·근호 수식 선지가 2열(`2×2`)로 배치되도록 개선 |
 | v1.11.223_20261229_0308_지난결과수식적용및Vercel배포 | `ResultsHistoryPage` 문항별 정답률 문제 텍스트에 `MathText` 적용 및 `[skip ci]` 없이 푸시하여 Vercel 배포 트리거(`v1.11.204`~`v1.11.223` 일괄 반영) |
