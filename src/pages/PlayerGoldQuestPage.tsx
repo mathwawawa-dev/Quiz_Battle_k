@@ -239,12 +239,21 @@ function getRewardCaption(reward: RewardInfo): { title: string; sub: string; ton
       }
     case 'swap':
       return { title: '맞바꾸기', sub: '지갑 교환', toneClass: 'text-blue-700' }
-    case 'trap':
+    case 'trap': {
+      const actualLoss = Math.abs(reward.amount ?? 0)
+      if (reward.flatLoss !== undefined) {
+        return {
+          title: `-${actualLoss.toLocaleString()}G 손실`,
+          sub: actualLoss < reward.flatLoss ? '보유 골드 전액 감소' : `${actualLoss.toLocaleString()}G 감소`,
+          toneClass: 'text-red-600',
+        }
+      }
       return {
-        title: reward.flatLoss !== undefined ? `-${reward.flatLoss.toLocaleString()}G 손실` : `-${reward.pct ?? 10}% 손실`,
-        sub: `${Math.abs(reward.amount ?? 0).toLocaleString()}G 감소`,
+        title: `-${reward.pct ?? 10}% 손실`,
+        sub: `${actualLoss.toLocaleString()}G 감소`,
         toneClass: 'text-red-600',
       }
+    }
     default:
       return { title: '빈 상자', sub: '다음 기회에', toneClass: 'text-slate-700' }
   }
@@ -844,7 +853,11 @@ export default function PlayerGoldQuestPage() {
           }
         }
         case 'trap': {
-          const outcome = CHEST_CONFIG.TRAP.outcomes[Math.floor(Math.random() * CHEST_CONFIG.TRAP.outcomes.length)]
+          // -500G 함정은 보유 골드 500G 이상일 때만 등장 (초반 파산 방지)
+          const pool = CHEST_CONFIG.TRAP.outcomes.filter(
+            o => !(o.kind === 'flat' && o.value >= 500 && currentGold < 500)
+          )
+          const outcome = pool[Math.floor(Math.random() * pool.length)]
           if (outcome.kind === 'pct') {
             const loss = Math.max(0, Math.floor((currentGold * outcome.value) / 100))
             return { type, amount: -loss, pct: outcome.value, label: '⚠️ 함정!', desc: `보유 골드의 ${outcome.value}% (${loss.toLocaleString()}G)를 잃었습니다!`, icon: '🕸️' }
