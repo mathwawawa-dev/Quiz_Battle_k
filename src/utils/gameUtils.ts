@@ -36,18 +36,39 @@ export function checkAnswer(question: Question, answer: string | string[]): bool
   }
 }
 
+/** LaTeX 수식을 화면에 실제로 보이는 대략적 문자 폭으로 환산 */
+function estimateVisualWidth(text: string): number {
+  let s = text.replace(/\$/g, '').trim()
+  // \left, \right, \mathrm, \text 등 서식 명령 제거
+  s = s.replace(/\\(?:left|right|displaystyle|textstyle|mathrm|text|mathbf|boldsymbol)\b/g, '')
+  // 제곱근 \sqrt{a} → √a (분수 안의 \sqrt{2}도 먼저 단순화)
+  let prev: string
+  do {
+    prev = s
+    s = s.replace(/\\sqrt(?:\[[^\]]*\])?\{([^{}]*)\}/g, '√$1')
+    // 분수 \frac{a}{b}는 상하로 쌓이므로 더 넓은 쪽(a 또는 b)의 폭으로 근사
+    s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a: string, b: string) =>
+      estimateVisualWidth(a) >= estimateVisualWidth(b) ? a : b
+    )
+  } while (s !== prev)
+  // 1글자 기호로 렌더링되는 LaTeX 명령 치환
+  s = s.replace(/\\(?:circ|deg|cdot|times|div|pm|mp|le|leq|ge|geq|neq|ne|approx|pi|alpha|beta|gamma|theta|infty|triangle|angle|perp|parallel)\b/g, '○')
+  // 남은 명령의 역슬래시·중괄호·위아래첨자 기호 제거
+  s = s.replace(/[\\{}^_]/g, '')
+  let width = 0
+  for (const ch of s) {
+    width += ch.charCodeAt(0) > 127 ? 1.7 : 1
+  }
+  return width
+}
+
 /** 선지가 모두 짧으면 OX처럼 2열(grid-cols-2), 하나라도 길면 1열(grid-cols-1) 반환 */
 export function shouldUseTwoColumnChoices(choices: { text: string }[]): boolean {
   if (choices.length < 2) return false
   return choices.every(c => {
     const raw = c.text ?? ''
     if (raw.includes('\n') || raw.includes('$$')) return false
-    const cleaned = raw.replace(/\$/g, '').trim()
-    let width = 0
-    for (const ch of cleaned) {
-      width += ch.charCodeAt(0) > 127 ? 1.7 : 1
-    }
-    return width <= 16
+    return estimateVisualWidth(raw) <= 16
   })
 }
 
