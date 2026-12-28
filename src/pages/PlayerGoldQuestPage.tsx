@@ -324,6 +324,11 @@ export default function PlayerGoldQuestPage() {
   const [shortAnswer, setShortAnswer] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null)
+  const [wrongStreak, setWrongStreak] = useState(0)
+  const [wrongWaitSec, setWrongWaitSec] = useState(0)
+  const [wrongPenaltyPct, setWrongPenaltyPct] = useState<number | null>(null)
+  const wrongTimersRef = useRef<number[]>([])
+  const wrongLossFlagRef = useRef(false)
 
   // 상자 & 보상 상태
   const [preGenChests, setPreGenChests] = useState<RewardInfo[]>([])
@@ -531,8 +536,10 @@ export default function PlayerGoldQuestPage() {
         showToast('지갑이 바뀌었어요!', 'swap')
       } else if (diff < 0) {
         const isTrapLoss = (phase === 'reward' || phase === 'chest') && currentReward?.type === 'trap'
+        const isWrongPenaltyLoss = wrongLossFlagRef.current
+        if (isWrongPenaltyLoss) wrongLossFlagRef.current = false
         showToast(
-          isTrapLoss
+          isTrapLoss || isWrongPenaltyLoss
             ? `${Math.abs(diff).toLocaleString()}G를 잃었습니다`
             : `${Math.abs(diff).toLocaleString()}G를 도둑맞았습니다...`,
           'loss'
@@ -605,6 +612,8 @@ export default function PlayerGoldQuestPage() {
       if (autoTargetTimerRef.current !== null) window.clearTimeout(autoTargetTimerRef.current)
       clearMorphFx()
       clearTargetResultTimers()
+      wrongTimersRef.current.forEach(id => window.clearTimeout(id))
+      wrongTimersRef.current = []
     }
   }, [clearMorphFx, clearTargetResultTimers])
 
@@ -641,6 +650,10 @@ export default function PlayerGoldQuestPage() {
     }
     clearMorphFx()
     clearTargetResultTimers()
+    wrongTimersRef.current.forEach(id => window.clearTimeout(id))
+    wrongTimersRef.current = []
+    setWrongWaitSec(0)
+    setWrongPenaltyPct(null)
     setTargetResult(null)
     setMorphActive(false)
     setMorphLanded(true)
@@ -917,6 +930,43 @@ export default function PlayerGoldQuestPage() {
     return chests
   }
 
+  // 연속 오답 패널티 처리 (1→2초, 2→3초, 3→4초+경고, 4+→5초+골드 1~5% 랜덤 차감)
+  const handleWrongOutcome = () => {
+    playWrongSound()
+    wrongTimersRef.current.forEach(id => window.clearTimeout(id))
+    wrongTimersRef.current = []
+
+    const nextStreak = wrongStreak + 1
+    setWrongStreak(nextStreak)
+    const waitSec = Math.min(5, nextStreak + 1)
+    setWrongWaitSec(waitSec)
+
+    if (nextStreak >= 4) {
+      const pct = Math.floor(Math.random() * 5) + 1 // 1~5%
+      const loss = Math.min(myGold, Math.max(0, Math.floor((myGold * pct) / 100)))
+      setWrongPenaltyPct(pct)
+      if (loss > 0 && sessionId && activePlayerId) {
+        wrongLossFlagRef.current = true
+        void adjustPlayerGold(sessionId, activePlayerId, -loss).catch(() => {
+          wrongLossFlagRef.current = false
+        })
+      }
+    } else {
+      setWrongPenaltyPct(null)
+    }
+
+    for (let s = 1; s < waitSec; s++) {
+      const id = window.setTimeout(() => {
+        setWrongWaitSec(waitSec - s)
+      }, s * 1000)
+      wrongTimersRef.current.push(id)
+    }
+    const endId = window.setTimeout(() => {
+      nextQuestion()
+    }, waitSec * 1000)
+    wrongTimersRef.current.push(endId)
+  }
+
   // 답안 제출 처리 (주관식 / 다지선다)
   const handleSubmitAnswer = async () => {
     if (submitted || !currentQuestion || !activePlayerId) return
@@ -939,14 +989,16 @@ export default function PlayerGoldQuestPage() {
     }
 
     if (correct) {
+      setWrongStreak(0)
+      setWrongWaitSec(0)
+      setWrongPenaltyPct(null)
       playCorrectSound()
       // score = gold 통합: chest 결과에서 gold+score 동시 업데이트
       const chests = generateThreeChests(myGold)
       setPreGenChests(chests)
       setTimeout(() => { setPhase('chest') }, 800)
     } else {
-      playWrongSound()
-      setTimeout(() => { nextQuestion() }, 1600)
+      handleWrongOutcome()
     }
   }
 
@@ -1266,14 +1318,16 @@ export default function PlayerGoldQuestPage() {
     }
 
     if (correct) {
+      setWrongStreak(0)
+      setWrongWaitSec(0)
+      setWrongPenaltyPct(null)
       playCorrectSound()
       // score = gold 통합: chest 결과에서 gold+score 동시 업데이트
       const chests = generateThreeChests(myGold)
       setPreGenChests(chests)
       setTimeout(() => { setPhase('chest') }, 800)
     } else {
-      playWrongSound()
-      setTimeout(() => { nextQuestion() }, 1600)
+      handleWrongOutcome()
     }
   }
 
@@ -1615,10 +1669,25 @@ export default function PlayerGoldQuestPage() {
           )}
 
           {submitted && isCorrect === false && (
-            <div className="p-4 text-center">
+            <div className="p-4 text-center space-y-1.5">
               <p className="text-red-600 font-black text-2xl">
                 오답!
               </p>
+              {wrongPenaltyPct !== null && (
+                <p className="text-[15px] font-extrabold text-red-600 tabular-nums">
+                  {wrongStreak}회 연속 오답! 골드의 {wrongPenaltyPct}%를 잃습니다.
+                </p>
+              )}
+              {wrongWaitSec > 0 && (
+                <p className="text-[15px] font-semibold text-slate-600 tabular-nums">
+                  {wrongWaitSec}초 후 다음 문제로 넘어갑니다.
+                </p>
+              )}
+              {wrongStreak === 3 && (
+                <p className="text-[14px] font-bold text-[#ef4444]">
+                  4회 연속 오답 시 골드를 일부 잃습니다.
+                </p>
+              )}
             </div>
           )}
         </main>
