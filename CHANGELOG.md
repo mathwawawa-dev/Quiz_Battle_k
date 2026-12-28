@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.228_20261229_0338_주관식복수정답인정기능추가 | `gameUtils.ts` `checkAnswer` 주관식(`short_answer`) 쉼표(`,`) 구분 복수 정답 인정 지원(`단군왕검, 단군할아버지, 단군` 등), `ChoiceList.tsx` 복수 정답 입력 안내 문구 추가 |
 | v1.11.227_20261229_0336_선지순서섞기기본켬 | `QuestionSetsPage` 게임 생성 모달의 `선지 순서 섞기` 체크박스 기본값을 ON(`true`)으로 변경 |
 | v1.11.226_20261229_0335_0골드시배수보상대체 | `PlayerGoldQuestPage` 보유 골드 `0G`일 때 `골드 2배`/`골드 3배` 가중치를 `0`으로 제외하고, 안전장치로 `medium_gold`/`big_gold`(+N골드)로 대체되도록 수정 |
 | v1.11.225_20261229_0333_선지순서섞기옵션추가 | 게임 생성 옵션에 `선지 순서 섞기`(`shuffleChoices`) 체크박스 추가(`types/index.ts`, `firebase.ts`, `QuestionSetsPage.tsx`), `PlayerGoldQuestPage.tsx`에서 활성 시 문항별 선지 셔플(OX 고정, 숫자 단축키 동기화) |

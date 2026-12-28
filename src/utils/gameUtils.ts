@@ -20,7 +20,13 @@ export function checkAnswer(question: Question, answer: string | string[]): bool
       return JSON.stringify(correctIds) === JSON.stringify(answerIds)
     }
     case 'short_answer': {
-      return String(answer).trim().toLowerCase() === (question.correctAnswer ?? '').trim().toLowerCase()
+      const normalized = String(answer).trim().toLowerCase()
+      if (!normalized) return false
+      const accepted = (question.correctAnswer ?? '')
+        .split(',')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean)
+      return accepted.includes(normalized)
     }
     case 'ordering': {
       if (!Array.isArray(answer)) return false

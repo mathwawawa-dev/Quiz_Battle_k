@@ -32,10 +32,13 @@ function ChoiceList({
           type="text"
           value={correctAnswer ?? ''}
           onChange={e => onCorrectAnswerChange?.(e.target.value)}
-          placeholder="정답을 입력하세요 (수식 포함 가능: $x^2$)"
+          placeholder="예: 단군왕검, 단군할아버지, 단군"
           className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-black
             placeholder-slate-400 text-sm focus:outline-none focus:border-black"
         />
+        <p className="text-xs text-slate-500">
+          복수 정답을 인정하려면 쉼표(,)로 구분해 입력하세요. (수식 포함 가능: $x^2$)
+        </p>
       </div>
     )
   }
