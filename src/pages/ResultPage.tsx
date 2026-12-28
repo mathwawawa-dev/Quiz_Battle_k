@@ -5,6 +5,7 @@ import { getGameSession, getPlayers, getSessionQuestionStats } from '../lib/fire
 import { getSetFromDrive, saveResultDetailToDrive, saveResultToSheets } from '../lib/gas'
 import { SS, checkAnswer, clearPlayerSession, getSavedPlayerSession } from '../utils/gameUtils'
 import Button from '../components/ui/Button'
+import MathText from '../components/ui/MathText'
 import type { DetailedPlayerResult, DetailedQuestionResult, Player, Question, QuestionSet, SessionQuestionStats } from '../types'
 
 const RANK1_MESSAGES = [
@@ -495,7 +496,7 @@ export default function ResultPage() {
                   >
                     <div className="flex items-start justify-between gap-2 text-sm">
                       <span className="font-bold text-slate-900 leading-snug">
-                        {q.num}번. {q.prompt}
+                        {q.num}번. <MathText text={q.prompt} />
                       </span>
                       <span className={`font-black tabular-nums shrink-0 ${q.t > 0 ? getAccTextClass(q.pct) : 'text-slate-400'}`}>
                         {q.t > 0 ? `${q.pct}%` : '-'}

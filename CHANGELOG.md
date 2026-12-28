@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.222_20261229_0306_결과화면문항별정답률수식적용 | `ResultPage` 호스트 `문항별 정답률` 탭 문제 텍스트에 `MathText`(KaTeX 캐시·메모이제이션 적용) 연동 |
 | v1.11.221_20261229_0305_고정함정10배보유조건반영 | `PlayerGoldQuestPage` 고정 골드 함정(`-50G/-100G/-200G/-500G`) 등장 조건을 보유 골드 `10배 이상`(`currentGold >= o.value * 10`)으로 상향해 모든 함정 최대 손실을 `10%` 이하로 통일 |
 | v1.11.220_20261229_0301_입장시각서버타임스탬프통일 | `firebase.ts` `addPlayer`의 `joinedAt`을 기기 로컬 시각 → `serverTimestamp()`로 변경(`mapPlayer`에서 숫자 타임스탬프 ISO 변환 하위 호환)하여 기기 시계 오차로 인한 대기실 입장순 뒤바뀜 해결 |
 | v1.11.219_20261229_0254_Firebase서버시각기반타이머동기화 | 크롬북·호스트 기기 시계 오차(8초 등) 해결: `firebase.ts`에 `.info/serverTimeOffset` 구독(`subscribeServerTimeOffset`) 추가, `useGameSession` `startedAt` 및 `getServerNow()` 서버 시각 기준 통일, `HostGoldQuestPage`·`PlayerGoldQuestPage` 잔여시간 계산에 적용 |
