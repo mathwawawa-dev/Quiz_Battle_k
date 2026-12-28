@@ -29,7 +29,7 @@ export default function QuestionSetsPage() {
   const [chosenMode, setChosenMode] = useState<GameMode>('gold_quest')
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(5)
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false)
-  const [shuffleChoices, setShuffleChoices] = useState(false)
+  const [shuffleChoices, setShuffleChoices] = useState(true)
   const [startingGame, setStartingGame] = useState(false)
 
   const handleOpenModeModal = (setId: string, setTitle: string) => {
@@ -37,7 +37,7 @@ export default function QuestionSetsPage() {
     setChosenMode('gold_quest')
     setTimeLimitMinutes(5)
     setShowCorrectAnswer(false)
-    setShuffleChoices(false)
+    setShuffleChoices(true)
   }
 
   const handleConfirmStartGame = async () => {
