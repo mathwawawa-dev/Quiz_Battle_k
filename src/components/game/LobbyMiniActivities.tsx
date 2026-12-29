@@ -474,8 +474,8 @@ export default function LobbyMiniActivities() {
         )}
 
         {tab === 'rules' && (
-          <div className="flex flex-col gap-3.5 min-h-[260px] justify-between">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 text-xs text-slate-600">
+          <div className="flex flex-col min-h-[380px] justify-between">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 text-xs text-slate-600 mb-3.5">
               <strong className="text-black text-[13px] font-extrabold">
                 {rulePhase === 'question'
                   ? `${qIdx + 1}번 문제`
@@ -490,125 +490,133 @@ export default function LobbyMiniActivities() {
 
             {rulePhase === 'question' ? (
               <>
-                <div className="bg-white rounded-xl p-5 border-[2.2px] border-black">
-                  <p className="text-black text-lg leading-relaxed text-center font-medium">{pq.q}</p>
+                <div className="flex-1 flex flex-col justify-start gap-3.5">
+                  <div className="bg-white rounded-xl p-5 border-[2.2px] border-black min-h-[76px] flex items-center justify-center">
+                    <p className="text-black text-lg leading-relaxed text-center font-medium">{pq.q}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 min-h-[136px] content-start">
+                    {pq.choices.map((label, i) => {
+                      const isSelected = pickedChoiceIdx === i
+                      let cls = CHOICE_BASE_BG[i % CHOICE_BASE_BG.length]
+                      let shadowCls = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
+
+                      if (isCorrectSolved) {
+                        cls = i === pq.answer ? 'bg-green-200 border-black' : 'bg-slate-100 border-slate-300 opacity-60'
+                        shadowCls = ''
+                      } else if (isSelected) {
+                        cls = 'bg-red-100 border-black'
+                        shadowCls = ''
+                      }
+
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          disabled={isCorrectSolved}
+                          onClick={() => handleChoicePick(i)}
+                          className={`${cls} ${shadowCls} border-[1.7px] text-black font-semibold py-3.5 px-4 rounded-xl text-left transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center gap-3 ${pq.type === 'ox' ? 'min-h-[68px]' : 'min-h-[60px]'}`}
+                        >
+                          {pq.type === 'ox' ? (
+                            <span className="text-3xl w-full text-center font-black">{label}</span>
+                          ) : (
+                            <>
+                              <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${isSelected ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
+                                {isSelected ? '✓' : i + 1}
+                              </span>
+                              <span className="leading-snug">{label}</span>
+                            </>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  {pq.choices.map((label, i) => {
-                    const isSelected = pickedChoiceIdx === i
-                    let cls = CHOICE_BASE_BG[i % CHOICE_BASE_BG.length]
-                    let shadowCls = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
-
-                    if (isCorrectSolved) {
-                      cls = i === pq.answer ? 'bg-green-200 border-black' : 'bg-slate-100 border-slate-300 opacity-60'
-                      shadowCls = ''
-                    } else if (isSelected) {
-                      cls = 'bg-red-100 border-black'
-                      shadowCls = ''
-                    }
-
-                    return (
-                      <button
-                        key={i}
-                        type="button"
-                        disabled={isCorrectSolved}
-                        onClick={() => handleChoicePick(i)}
-                        className={`${cls} ${shadowCls} border-[1.7px] text-black font-semibold py-3.5 px-4 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3`}
-                      >
-                        {pq.type === 'ox' ? (
-                          <span className="text-3xl w-full text-center font-black">{label}</span>
-                        ) : (
-                          <>
-                            <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${isSelected ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
-                              {isSelected ? '✓' : i + 1}
-                            </span>
-                            <span className="leading-snug">{label}</span>
-                          </>
-                        )}
-                      </button>
+                <div className="mt-[34px] min-h-[46px] flex items-center justify-center">
+                  {pickedChoiceIdx === null ? (
+                    pq.type === 'ox' ? (
+                      <div className="lobby-key-banner lobby-banner-pulse w-full">
+                        OX 문제도 키보드 {kbd('1')} (O) · {kbd('2')} (X) 키로 선택할 수 있어요!
+                      </div>
+                    ) : (
+                      <div className="lobby-key-banner lobby-banner-pulse w-full">
+                        키보드 {kbd('1')} ~ {kbd('4')} 키를 직접 눌러 보세요.
+                      </div>
                     )
-                  })}
-                </div>
-
-                {pickedChoiceIdx === null ? (
-                  pq.type === 'ox' ? (
-                    <div className="lobby-key-banner lobby-banner-pulse">
-                      OX 문제도 키보드 {kbd('1')} (O) · {kbd('2')} (X) 키로 선택할 수 있어요!
-                    </div>
+                  ) : isCorrectSolved ? (
+                    <p className="text-center text-blue-600 font-black text-xl">정답!</p>
                   ) : (
-                    <div className="lobby-key-banner lobby-banner-pulse">
-                      키보드 {kbd('1')} ~ {kbd('4')} 키를 직접 눌러 보세요.
-                    </div>
-                  )
-                ) : isCorrectSolved ? (
-                  <p className="text-center text-blue-600 font-black text-xl min-h-[30px]">정답!</p>
-                ) : (
-                  <p className="text-center text-red-600 font-black text-xl min-h-[30px]">오답! 다시 풀어보세요.</p>
-                )}
+                    <p className="text-center text-red-600 font-black text-xl">오답! 다시 풀어보세요.</p>
+                  )}
+                </div>
               </>
             ) : (
               <>
-                <h2 className={`text-lg font-bold text-black text-center tracking-[0.01em] ${openedChestIdx !== null ? 'animate-pulse' : ''}`}>
-                  {openedChestIdx === null ? '상자를 선택하세요!' : '화면을 눌러 계속합니다.'}
-                </h2>
+                <div className="flex-1 flex flex-col justify-center gap-3">
+                  <h2 className={`text-lg font-bold text-black text-center tracking-[0.01em] ${openedChestIdx !== null ? 'animate-pulse' : ''}`}>
+                    {openedChestIdx === null ? '상자를 선택하세요!' : '화면을 눌러 계속합니다.'}
+                  </h2>
 
-                <div
-                  className={`lobby-chest-grid ${shakingChestIdx !== null || openedChestIdx !== null ? 'is-frozen' : ''} ${openedChestIdx !== null ? 'cursor-pointer' : ''}`}
-                  onClick={() => openedChestIdx !== null && handleNextPractice('Enter')}
-                >
-                  {[0, 1, 2].map(i => {
-                    const isShaking = shakingChestIdx === i
-                    const opened = openedChestIdx === i
-                    const isFrozen = shakingChestIdx !== null || openedChestIdx !== null
-                    const isDimmed = isFrozen && !isShaking && !opened
-                    const src = opened ? SAMPLE_REWARDS[i].img : '/img/닫힌상자.webp'
-                    const cap = opened ? SAMPLE_REWARDS[i].label : ''
-                    return (
-                      <div key={i} className="relative flex flex-col items-center">
-                        <button
-                          type="button"
-                          aria-label={`상자 ${i + 1}`}
-                          onClick={e => {
-                            e.stopPropagation()
-                            if (openedChestIdx !== null) {
-                              handleNextPractice('Enter')
-                            } else {
-                              handleChestPick(i)
-                            }
-                          }}
-                          className={`lobby-chest-btn ${opened ? 'is-chosen' : ''} ${isShaking ? 'is-shaking' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
-                        >
-                          <span className="lobby-chest-float" style={{ animationDelay: `${i * 0.4}s` }}>
-                            <span className="lobby-chest-hover">
-                              <img
-                                src={src}
-                                alt={opened ? cap : `상자 ${i + 1}`}
-                                draggable={false}
-                                className={`lobby-chest-img ${opened ? 'is-revealed' : ''}`}
-                              />
+                  <div
+                    className={`lobby-chest-grid ${shakingChestIdx !== null || openedChestIdx !== null ? 'is-frozen' : ''} ${openedChestIdx !== null ? 'cursor-pointer' : ''}`}
+                    onClick={() => openedChestIdx !== null && handleNextPractice('Enter')}
+                  >
+                    {[0, 1, 2].map(i => {
+                      const isShaking = shakingChestIdx === i
+                      const opened = openedChestIdx === i
+                      const isFrozen = shakingChestIdx !== null || openedChestIdx !== null
+                      const isDimmed = isFrozen && !isShaking && !opened
+                      const src = opened ? SAMPLE_REWARDS[i].img : '/img/닫힌상자.webp'
+                      const cap = opened ? SAMPLE_REWARDS[i].label : ''
+                      return (
+                        <div key={i} className="relative flex flex-col items-center">
+                          <button
+                            type="button"
+                            aria-label={`상자 ${i + 1}`}
+                            onClick={e => {
+                              e.stopPropagation()
+                              if (openedChestIdx !== null) {
+                                handleNextPractice('Enter')
+                              } else {
+                                handleChestPick(i)
+                              }
+                            }}
+                            className={`lobby-chest-btn ${opened ? 'is-chosen' : ''} ${isShaking ? 'is-shaking' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+                          >
+                            <span className="lobby-chest-float" style={{ animationDelay: `${i * 0.4}s` }}>
+                              <span className="lobby-chest-hover">
+                                <img
+                                  src={src}
+                                  alt={opened ? cap : `상자 ${i + 1}`}
+                                  draggable={false}
+                                  className={`lobby-chest-img ${opened ? 'is-revealed' : ''}`}
+                                />
+                              </span>
                             </span>
-                          </span>
-                        </button>
-                        {cap && (
-                          <span className="absolute top-[calc(100%+4px)] left-1/2 -translate-x-1/2 text-base font-extrabold text-black whitespace-nowrap">
-                            {cap}
-                          </span>
-                        )}
-                      </div>
-                    )
-                  })}
+                          </button>
+                          {cap && (
+                            <span className="absolute top-[calc(100%+4px)] left-1/2 -translate-x-1/2 text-base font-extrabold text-black whitespace-nowrap">
+                              {cap}
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
 
-                {openedChestIdx === null ? (
-                  <div className="lobby-key-banner lobby-banner-pulse">
-                    키보드 {kbd('1')} ~ {kbd('3')} 키로 상자를 열어 보세요.
-                  </div>
-                ) : (
-                  <div className="lobby-key-banner lobby-banner-pulse">
-                    {kbd('Space')} 또는 {kbd('Enter')} 키로 {nextNum}번 문제로 넘어갑니다.
-                  </div>
-                )}
+                <div className="mt-[34px] min-h-[46px] flex items-center justify-center">
+                  {openedChestIdx === null ? (
+                    <div className="lobby-key-banner lobby-banner-pulse w-full">
+                      키보드 {kbd('1')} ~ {kbd('3')} 키로 상자를 열어 보세요.
+                    </div>
+                  ) : (
+                    <div className="lobby-key-banner lobby-banner-pulse w-full">
+                      {kbd('Space')} 또는 {kbd('Enter')} 키로 {nextNum}번 문제로 넘어갑니다.
+                    </div>
+                  )}
+                </div>
               </>
             )}
           </div>
@@ -731,7 +739,6 @@ export default function LobbyMiniActivities() {
           justify-content: center;
           flex-wrap: wrap;
           gap: 5px;
-          margin-top: 34px;
           padding: 10px 14px;
           border-radius: 10px;
           background: #eff6ff;

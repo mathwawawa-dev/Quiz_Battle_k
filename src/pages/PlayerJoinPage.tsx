@@ -279,15 +279,28 @@ export default function PlayerJoinPage() {
   // ── 렌더 ─────────────────────────────────────────────
   return (
     <div
-      className="min-h-screen bg-white flex flex-col items-center justify-center p-6"
+      className={`min-h-screen bg-white flex flex-col items-center ${
+        step === 'waiting' ? 'justify-start px-5 py-5 sm:px-8 sm:py-6' : 'justify-center p-6'
+      }`}
       onMouseDown={handleKeepInputFocus}
     >
+      {/* 대기실: 좌측 상단 로고 */}
+      {step === 'waiting' && (
+        <header className="w-full max-w-5xl flex items-center justify-start mb-4">
+          <span className="text-2xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">
+            Quiz Battle K
+          </span>
+        </header>
+      )}
+
       <div className={`w-full ${step === 'waiting' ? 'max-w-2xl' : 'max-w-sm'}`}>
-        {/* 로고 */}
-        <div className={`flex items-center justify-center gap-2 ${step === 'waiting' ? 'mb-5' : 'mb-10'}`}>
-          {/* <Trophy className="w-8 h-8 text-amber-400" /> */}
-          <span className="text-3xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
-        </div>
+        {/* 로고 (PIN / 닉네임 단계) */}
+        {step !== 'waiting' && (
+          <div className="flex items-center justify-center gap-2 mb-10">
+            {/* <Trophy className="w-8 h-8 text-amber-400" /> */}
+            <span className="text-3xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
+          </div>
+        )}
 
         {/* ── PIN 입력 단계 ── */}
         {step === 'pin' && (
@@ -408,19 +421,13 @@ export default function PlayerJoinPage() {
 
         {/* ── 대기실 단계 ── */}
         {step === 'waiting' && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-500">참여 완료</span>
-                <span className="text-lg font-black text-black">
-                  {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-                <span>선생님이 시작하기를 기다리는 중...</span>
-              </div>
-            </div>
+          <div className="space-y-4">
+            <p className="text-sm sm:text-base font-bold text-slate-700 text-center px-2 break-keep">
+              <span className="font-black text-black">
+                {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}님
+              </span>{' '}
+              반갑습니다. 다른 학생들이 입장하면 시작하겠습니다.
+            </p>
 
             <LobbyMiniActivities />
           </div>
