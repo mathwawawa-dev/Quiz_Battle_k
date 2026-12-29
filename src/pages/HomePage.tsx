@@ -124,7 +124,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.238_20261230_0027_산타흑화산타약탈통합코인이펙트반영
+        v1.11.239_20261230_0039_오답패널티C안및4회대기시간반영
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

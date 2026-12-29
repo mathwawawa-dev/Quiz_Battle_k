@@ -1008,7 +1008,7 @@ export default function PlayerGoldQuestPage() {
     return chests
   }
 
-  // 연속 오답 패널티 처리 (1→2초, 2→3초, 3→4초+경고, 4+→5초+골드 1~5% 랜덤 차감)
+  // 연속 오답 패널티 처리 (C안: 1회부터 보유 골드 2→4→6→8→10% 차감, 대기시간은 4회부터 3→4→5초)
   const handleWrongOutcome = () => {
     playWrongSound()
     wrongTimersRef.current.forEach(id => window.clearTimeout(id))
@@ -1016,32 +1016,34 @@ export default function PlayerGoldQuestPage() {
 
     const nextStreak = wrongStreak + 1
     setWrongStreak(nextStreak)
-    const waitSec = Math.min(5, nextStreak + 1)
-    setWrongWaitSec(waitSec)
 
-    if (nextStreak >= 4) {
-      const pct = Math.floor(Math.random() * 5) + 1 // 1~5%
-      const loss = Math.min(myGold, Math.max(0, Math.floor((myGold * pct) / 100)))
+    const pct = Math.min(10, nextStreak * 2) // 2%, 4%, 6%, 8%, 10%(상한)
+    const loss = Math.min(myGold, Math.max(0, Math.floor((myGold * pct) / 100)))
+    if (loss > 0 && sessionId && activePlayerId) {
       setWrongPenaltyPct(pct)
-      if (loss > 0 && sessionId && activePlayerId) {
-        wrongLossFlagRef.current = true
-        void adjustPlayerGold(sessionId, activePlayerId, -loss).catch(() => {
-          wrongLossFlagRef.current = false
-        })
-      }
+      wrongLossFlagRef.current = true
+      void adjustPlayerGold(sessionId, activePlayerId, -loss).catch(() => {
+        wrongLossFlagRef.current = false
+      })
     } else {
       setWrongPenaltyPct(null)
     }
 
-    for (let s = 1; s < waitSec; s++) {
-      const id = window.setTimeout(() => {
-        setWrongWaitSec(waitSec - s)
-      }, s * 1000)
-      wrongTimersRef.current.push(id)
+    const waitSec = nextStreak >= 4 ? Math.min(5, nextStreak - 1) : 0 // 4→3s, 5→4s, 6+→5s
+    setWrongWaitSec(waitSec)
+
+    if (waitSec > 0) {
+      for (let s = 1; s < waitSec; s++) {
+        const id = window.setTimeout(() => {
+          setWrongWaitSec(waitSec - s)
+        }, s * 1000)
+        wrongTimersRef.current.push(id)
+      }
     }
+    const nextDelayMs = waitSec > 0 ? waitSec * 1000 : 1000
     const endId = window.setTimeout(() => {
       nextQuestion()
-    }, waitSec * 1000)
+    }, nextDelayMs)
     wrongTimersRef.current.push(endId)
   }
 
@@ -1898,7 +1900,9 @@ export default function PlayerGoldQuestPage() {
               </p>
               {wrongPenaltyPct !== null && (
                 <p className="text-[15px] font-extrabold text-red-600 tabular-nums">
-                  {wrongStreak}회 연속 오답! 골드의 {wrongPenaltyPct}%를 잃습니다.
+                  {wrongStreak >= 4
+                    ? `${wrongStreak}회 연속 오답! 보유 골드의 ${wrongPenaltyPct}%를 잃었습니다.`
+                    : `보유 골드의 ${wrongPenaltyPct}%를 잃었습니다.`}
                 </p>
               )}
               {wrongWaitSec > 0 && (
@@ -1908,7 +1912,7 @@ export default function PlayerGoldQuestPage() {
               )}
               {wrongStreak === 3 && (
                 <p className="text-[14px] font-bold text-[#ef4444]">
-                  4회 연속 오답 시 골드를 일부 잃습니다.
+                  4회 연속 오답부터 대기 시간이 생깁니다.
                 </p>
               )}
             </div>
