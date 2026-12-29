@@ -395,7 +395,7 @@ export default function PlayerJoinPage() {
         {/* ── 대기실 단계 ── */}
         {step === 'waiting' && (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-white border-[1.7px] border-black shadow-[3px_3px_0_#000000] rounded-xl px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-500">참여 완료</span>
                 <span className="text-lg font-black text-black">

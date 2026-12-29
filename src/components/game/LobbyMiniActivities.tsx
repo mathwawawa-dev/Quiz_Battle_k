@@ -427,15 +427,12 @@ export default function LobbyMiniActivities() {
       <div className="grid grid-cols-3 gap-1.5 bg-slate-100 border-[1.7px] border-black rounded-xl p-1 mb-4">
         <button
           type="button"
-          onClick={() => setTab('avatar')}
-          className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
-            tab === 'avatar'
-              ? 'bg-amber-300 text-black border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000]'
-              : 'text-slate-600 hover:bg-white/70 border-[1.5px] border-transparent'
-          }`}
+          disabled
+          aria-disabled="true"
+          className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-400 border-[1.5px] border-transparent opacity-70 cursor-not-allowed"
         >
           <span>아바타</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 leading-none">
+          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-500 leading-none">
             준비중
           </span>
         </button>
