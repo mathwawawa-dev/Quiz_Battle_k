@@ -20,6 +20,7 @@ import {
 } from '../utils/soundEffects'
 import CoinShower from '../components/game/CoinShower'
 import AnimatedCounter from '../components/game/AnimatedCounter'
+import SantaBatchView, { type SantaBatchPlayer, type SantaBatchTarget } from '../components/game/SantaBatchView'
 import MathText from '../components/ui/MathText'
 import Button from '../components/ui/Button'
 import type { Question } from '../types'
@@ -51,7 +52,7 @@ const CHEST_CONFIG = {
   DOUBLE:      { prob: 5 },
   TRIPLE:      { prob: 1 },
   STEAL:       { prob: 10, pcts: [5, 10, 15, 20, 25, 30] as const },
-  GIFT:        { prob: 1,  pcts: [7, 8, 9, 10] as const, maxTargets: 7, minPreferredGold: 15 },
+  GIFT:        { prob: 1,  pcts: [10, 11, 12, 13, 14, 15] as const, maxTargets: 7, minPreferredGold: 15 },
   DARK_SANTA:  { prob: 1,  pct: 10, topCount: 7, minPlayers: 10 },
   TRAP:        {
     prob: 7,
@@ -92,7 +93,7 @@ type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 't
 // 이득 타입 집합 (최소 1개 보장 검사용)
 const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'medium_gold', 'big_gold', 'double', 'triple', 'gift', 'steal']
 
-type GamePhase = 'question' | 'chest' | 'reward' | 'target_select'
+type GamePhase = 'question' | 'chest' | 'reward' | 'target_select' | 'santa_batch'
 
 /** Fisher-Yates 셔플로 문제 출제 순서 배열 생성 (직전 문제와 첫 문제 중복 방지) */
 function createShuffledOrder(length: number, lastIndex?: number): number[] {
@@ -272,7 +273,7 @@ function getRewardComment(reward: RewardInfo): string {
     case 'steal':
       return '누구의 골드를 가져올까요?'
     case 'gift':
-      return '산타가 골드를 모아왔어요!'
+      return '산타가 골드를 모아옵니다.'
     case 'dark_santa':
       return '상위 7명의 골드를 모두에게 나눠줬어요!'
     case 'swap':
@@ -337,7 +338,13 @@ export default function PlayerGoldQuestPage() {
   const [chestRevealed, setChestRevealed] = useState(false)
   const chestRevealTimerRef = useRef<number | null>(null)
   const autoTargetTimerRef = useRef<number | null>(null)
+  const autoSantaTimerRef = useRef<number | null>(null)
   const chestBtnRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null])
+  const [santaBatchData, setSantaBatchData] = useState<{
+    pct: number
+    others: SantaBatchPlayer[]
+    targets: SantaBatchTarget[]
+  } | null>(null)
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | null>(null)
   const [targetSelectCountdown, setTargetSelectCountdown] = useState(10)
@@ -626,6 +633,7 @@ export default function PlayerGoldQuestPage() {
       toastTimersRef.current.forEach(id => window.clearTimeout(id))
       if (chestRevealTimerRef.current !== null) window.clearTimeout(chestRevealTimerRef.current)
       if (autoTargetTimerRef.current !== null) window.clearTimeout(autoTargetTimerRef.current)
+      if (autoSantaTimerRef.current !== null) window.clearTimeout(autoSantaTimerRef.current)
       clearMorphFx()
       clearTargetResultTimers()
       wrongTimersRef.current.forEach(id => window.clearTimeout(id))
@@ -643,6 +651,10 @@ export default function PlayerGoldQuestPage() {
       if (autoTargetTimerRef.current !== null) {
         window.clearTimeout(autoTargetTimerRef.current)
         autoTargetTimerRef.current = null
+      }
+      if (autoSantaTimerRef.current !== null) {
+        window.clearTimeout(autoSantaTimerRef.current)
+        autoSantaTimerRef.current = null
       }
       clearMorphFx()
       clearTargetResultTimers()
@@ -664,10 +676,15 @@ export default function PlayerGoldQuestPage() {
       window.clearTimeout(autoTargetTimerRef.current)
       autoTargetTimerRef.current = null
     }
+    if (autoSantaTimerRef.current !== null) {
+      window.clearTimeout(autoSantaTimerRef.current)
+      autoSantaTimerRef.current = null
+    }
     clearMorphFx()
     clearTargetResultTimers()
     wrongTimersRef.current.forEach(id => window.clearTimeout(id))
     wrongTimersRef.current = []
+    setSantaBatchData(null)
     setWrongWaitSec(0)
     setWrongPenaltyPct(null)
     setTargetResult(null)
@@ -1053,9 +1070,9 @@ export default function PlayerGoldQuestPage() {
         return
       }
 
-      // 산타(구 gift): 즉시 발동 — 15G 이상 1순위 랜덤 최대 7명에게서 7~10% 흡수
+      // 산타(구 gift): 15G 이상 1순위 랜덤 최대 7명에게서 10~15% 흡수 → 학생 배지 순차 회수 연출(B-2)
       if (reward.type === 'gift') {
-        const pct = reward.pct ?? 7
+        const pct = reward.pct ?? 10
         const shuffle = <T,>(arr: T[]): T[] => {
           const copy = [...arr]
           for (let i = copy.length - 1; i > 0; i--) {
@@ -1067,36 +1084,38 @@ export default function PlayerGoldQuestPage() {
         const otherPlayers = players.filter(p => p.id !== activePlayerId)
         const preferred = shuffle(otherPlayers.filter(p => (p.gold ?? 0) >= CHEST_CONFIG.GIFT.minPreferredGold))
         const small = shuffle(otherPlayers.filter(p => (p.gold ?? 0) > 0 && (p.gold ?? 0) < CHEST_CONFIG.GIFT.minPreferredGold))
-        const targets = [...preferred, ...small].slice(0, CHEST_CONFIG.GIFT.maxTargets)
+        const pickedTargets = [...preferred, ...small].slice(0, CHEST_CONFIG.GIFT.maxTargets)
 
-        let totalGained = 0
-        if (sessionId && activePlayerId && targets.length > 0) {
-          const results = await Promise.all(
-            targets.map(async (t) => {
+        const batchTargets: SantaBatchTarget[] = []
+        if (sessionId && activePlayerId && pickedTargets.length > 0) {
+          await Promise.all(
+            pickedTargets.map(async (t) => {
               const prevGold = t.gold ?? 0
-              if (prevGold <= 0) return 0
+              if (prevGold <= 0) return
               const planned = Math.max(1, Math.floor((prevGold * pct) / 100))
               const actualTake = Math.min(planned, prevGold)
+              batchTargets.push({ id: t.id, nickname: t.nickname, prevGold, take: actualTake })
               await adjustPlayerGold(sessionId, t.id, -actualTake, { type: 'steal', amount: -actualTake })
-              return actualTake
             })
           )
-          totalGained = results.reduce((sum, v) => sum + v, 0)
-          if (totalGained > 0) {
-            await adjustPlayerGold(sessionId, activePlayerId, totalGained)
-          }
         }
-        setCurrentReward({ ...reward, amount: totalGained, affectedCount: targets.length })
+        const totalGained = batchTargets.reduce((sum, t) => sum + t.take, 0)
+        const othersSorted: SantaBatchPlayer[] = otherPlayers
+          .map(p => ({ id: p.id, nickname: p.nickname, gold: p.gold ?? 0 }))
+          .sort((a, b) => b.gold - a.gold)
+
+        setCurrentReward({ ...reward, pct, amount: totalGained, affectedCount: batchTargets.length })
         playStealSound()
-        const btnEl = chestBtnRefs.current[chestIdx]
-        if (btnEl) {
-          const rect = btnEl.getBoundingClientRect()
-          setShowerOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
-        } else {
-          setShowerOrigin(null)
+        if (batchTargets.length > 0) {
+          setSantaBatchData({ pct, others: othersSorted, targets: batchTargets })
+          if (autoSantaTimerRef.current !== null) window.clearTimeout(autoSantaTimerRef.current)
+          autoSantaTimerRef.current = window.setTimeout(() => {
+            autoSantaTimerRef.current = null
+            setPhase('santa_batch')
+          }, 650)
+        } else if (totalGained > 0 && sessionId && activePlayerId) {
+          await adjustPlayerGold(sessionId, activePlayerId, totalGained)
         }
-        setShowerIntensity(totalGained >= 100 ? 'jackpot' : 'normal')
-        setShowShower(true)
         return
       }
 
@@ -1231,8 +1250,16 @@ export default function PlayerGoldQuestPage() {
       startTargetMorph(openedChestIndex ?? 0, currentReward.type, currentReward)
       return
     }
+    if (currentReward.type === 'gift' && santaBatchData) {
+      if (autoSantaTimerRef.current !== null) {
+        window.clearTimeout(autoSantaTimerRef.current)
+        autoSantaTimerRef.current = null
+      }
+      setPhase('santa_batch')
+      return
+    }
     nextQuestion()
-  }, [phase, chestRevealed, currentReward, openedChestIndex, startTargetMorph, nextQuestion])
+  }, [phase, chestRevealed, currentReward, openedChestIndex, santaBatchData, startTargetMorph, nextQuestion])
 
   // reward 단계, 상자 공개 후, 타겟 결과 표시 후 Space / Enter / NumpadEnter → 계속 진행
   useEffect(() => {
@@ -1745,7 +1772,9 @@ export default function PlayerGoldQuestPage() {
               {chestRevealed
                 ? (currentReward?.type === 'steal' || currentReward?.type === 'swap'
                   ? '잠시 후 대상을 선택합니다...'
-                  : '화면을 눌러 계속합니다.')
+                  : currentReward?.type === 'gift' && santaBatchData
+                    ? '잠시 후 골드를 모읍니다...'
+                    : '화면을 눌러 계속합니다.')
                 : '상자를 선택하세요!'}
             </h2>
           </div>
@@ -1844,6 +1873,21 @@ export default function PlayerGoldQuestPage() {
             .chest-float-btn.is-dimmed{opacity:0.32;pointer-events:none;cursor:default;}
           `}</style>
         </main>
+      )}
+
+      {/* ── 2-1. 산타 학생 시점 순차 회수 단계 (C안 태그 + B-2 촘촘한 연속 아크) ── */}
+      {phase === 'santa_batch' && santaBatchData && (
+        <SantaBatchView
+          pct={santaBatchData.pct}
+          others={santaBatchData.others}
+          targets={santaBatchData.targets}
+          onFinish={totalGained => {
+            if (totalGained > 0 && sessionId && activePlayerId) {
+              void adjustPlayerGold(sessionId, activePlayerId, totalGained)
+            }
+          }}
+          onContinue={nextQuestion}
+        />
       )}
 
       {/* ── 3. 약탈/맞바꾸기/선물 타겟 선택 단계 (+ B안 인플레이스 결과 피드백) ── */}

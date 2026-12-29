@@ -10,6 +10,7 @@
 | btnResumeSession | 세션 복구 "바로 이어하기" 버튼 | 버튼 | src/pages/PlayerJoinPage.tsx |
 | inProgressNotice | 게임 진행 중 재접속 안내 배너 | 패널 | src/pages/PlayerJoinPage.tsx |
 | lobbyMiniActivities | 대기실 미니활동 탭(아바타 준비중/규칙 미리보기/지뢰찾기) | 패널 | src/components/game/LobbyMiniActivities.tsx |
+| santaBatchView | 산타 학생 시점 배지 순차 회수 화면(C안 태그 + B-2 연속 아크) | 패널 | src/components/game/SantaBatchView.tsx |
 | gameModeSelectModal | 게임 모드(골드 퀘스트/클래식) 선택 모달 | 모달 | src/pages/QuestionSetsPage.tsx |
 | btnEditSetInfo | 문제 세트 카드 "세트 제목·설명 수정" 버튼 | 버튼 | src/pages/QuestionSetsPage.tsx |
 | editSetInfoModal | 문제 세트 제목·설명 수정 모달 | 모달 | src/pages/QuestionSetsPage.tsx |
