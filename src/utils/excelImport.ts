@@ -132,6 +132,7 @@ function parseRow(row: Record<string, string>, rowNum: number): ImportRow {
       const filledChoices = choiceTexts.filter(Boolean)
       if (filledChoices.length < 2) { error = '순서배열은 항목이 최소 2개 필요합니다.'; break }
       choices = filledChoices.map(text => ({ id: nanoid(6), text, isCorrect: false }))
+      correctAnswer = JSON.stringify(choices.map(c => c.id))
       break
     }
   }

@@ -5,6 +5,15 @@ export function generatePin(): string {
   return Math.floor(100000 + Math.random() * 900000).toString()
 }
 
+/** 순서 배열 문제의 정답 ID 순서 반환 (correctAnswer 누락 시 원본 choices 순서 사용) */
+export function getOrderingCorrectOrder(question: Question): string[] {
+  try {
+    const parsed = JSON.parse(question.correctAnswer ?? '[]')
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(String)
+  } catch { /* fallback below */ }
+  return (question.choices ?? []).map(c => c.id)
+}
+
 /** 정답 여부 판별 */
 export function checkAnswer(question: Question, answer: string | string[]): boolean {
   switch (question.type) {
@@ -30,14 +39,10 @@ export function checkAnswer(question: Question, answer: string | string[]): bool
     }
     case 'ordering': {
       if (!Array.isArray(answer)) return false
-      try {
-        const correctOrder: string[] = JSON.parse(question.correctAnswer ?? '[]')
-        // 길이 불일치 → 오답
-        if (answer.length !== correctOrder.length) return false
-        return answer.every((id, i) => id === correctOrder[i])
-      } catch {
-        return false
-      }
+      const correctOrder = getOrderingCorrectOrder(question)
+      // 길이 불일치 → 오답
+      if (answer.length !== correctOrder.length) return false
+      return answer.every((id, i) => id === correctOrder[i])
     }
   }
 }

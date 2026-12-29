@@ -6,7 +6,7 @@ import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePlayers } from '../hooks/usePlayers'
 import { usePreventGameExit } from '../hooks/usePreventGameExit'
-import { checkAnswer, SS, getSavedPlayerSession, shouldUseTwoColumnChoices } from '../utils/gameUtils'
+import { checkAnswer, getOrderingCorrectOrder, SS, getSavedPlayerSession, shouldUseTwoColumnChoices } from '../utils/gameUtils'
 import {
   playCorrectSound,
   playWrongSound,
@@ -307,7 +307,7 @@ export default function PlayerGoldQuestPage() {
   const { session, getServerNow } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
   const questionSetId = session?.questionSetId ?? ''
-  const { questions } = useQuestions(questionSetId, { useCache: true })
+  const { questions, loading: questionsLoading, error: questionsError, refetch: refetchQuestions } = useQuestions(questionSetId, { useCache: true })
   const { players, loading: playersLoading } = usePlayers(sessionId ?? null)
 
   // 현재 나의 플레이어 정보
@@ -1416,6 +1416,23 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, submitted, openedChestIndex, openingChestIdx])
 
+  if (session && questionSetId && !questionsLoading && questionsError) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-4 p-6 text-slate-900">
+        <p className="text-red-600 font-bold text-base text-center">
+          {questionsError}
+        </p>
+        <button
+          type="button"
+          onClick={() => void refetchQuestions()}
+          className="bg-amber-300 hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl border-[1.7px] border-black shadow-[2px_2px_0_#000] cursor-pointer"
+        >
+          다시 불러오기
+        </button>
+      </div>
+    )
+  }
+
   if (!session || playersLoading || questions.length === 0 || !currentQuestion) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center text-slate-900">
@@ -1552,14 +1569,12 @@ export default function PlayerGoldQuestPage() {
                   let shadowClass = 'shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
                   if (submitted && isCorrect !== null) {
                     if (isCorrect === true || Boolean(session?.showCorrectAnswer)) {
-                      try {
-                        const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
-                        const correctPos = correctOrder.indexOf(choice.id)
-                        const isCorrectPos = selectedChoices[correctPos] === choice.id
-                        itemClass = isCorrectPos
-                          ? 'border-green-600 bg-green-100'
-                          : 'border-red-400 bg-red-100'
-                      } catch { /* no-op */ }
+                      const correctOrder = getOrderingCorrectOrder(currentQuestion)
+                      const correctPos = correctOrder.indexOf(choice.id)
+                      const isCorrectPos = selectedChoices[correctPos] === choice.id
+                      itemClass = isCorrectPos
+                        ? 'border-green-600 bg-green-100'
+                        : 'border-red-400 bg-red-100'
                     } else {
                       itemClass = 'border-slate-300 bg-slate-100 opacity-70'
                     }
@@ -1599,18 +1614,17 @@ export default function PlayerGoldQuestPage() {
               )}
               {/* 오답 시 정답 순서 힌트 (호스트가 정답 표시 옵션을 켠 경우에만) */}
               {submitted && isCorrect === false && session?.showCorrectAnswer && (() => {
-                try {
-                  const correctOrder: string[] = JSON.parse(currentQuestion.correctAnswer ?? '[]')
-                  return (
-                    <div className="bg-slate-100 border border-slate-300 rounded-xl p-3 text-xs text-slate-700">
-                      <p className="font-bold text-amber-700 mb-1">정답 순서:</p>
-                      <p>{correctOrder.map((id, i) => {
-                        const c = currentQuestion.choices.find(ch => ch.id === id)
-                        return `${i + 1}. ${c?.text ?? id}`
-                      }).join(' → ')}</p>
-                    </div>
-                  )
-                } catch { return null }
+                const correctOrder = getOrderingCorrectOrder(currentQuestion)
+                if (correctOrder.length === 0) return null
+                return (
+                  <div className="bg-slate-100 border border-slate-300 rounded-xl p-3 text-xs text-slate-700">
+                    <p className="font-bold text-amber-700 mb-1">정답 순서:</p>
+                    <p>{correctOrder.map((id, i) => {
+                      const c = currentQuestion.choices.find(ch => ch.id === id)
+                      return `${i + 1}. ${c?.text ?? id}`
+                    }).join(' → ')}</p>
+                  </div>
+                )
               })()}
             </div>
           ) : (

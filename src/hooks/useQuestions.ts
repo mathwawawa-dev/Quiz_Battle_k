@@ -5,6 +5,7 @@ import { patchCachedQuestionSetMeta } from './useQuestionSets'
 import type { Question, NewQuestion } from '../types'
 
 const QUESTIONS_CACHE_PREFIX = 'qbk_questions_cache_v1_'
+const inFlightSetRequests = new Map<string, Promise<DriveSetData>>()
 
 function readQuestionSetCache(questionSetId: string): DriveSetData | null {
   if (!questionSetId) return null
@@ -12,14 +13,14 @@ function readQuestionSetCache(questionSetId: string): DriveSetData | null {
     const raw = sessionStorage.getItem(QUESTIONS_CACHE_PREFIX + questionSetId)
     if (!raw) return null
     const parsed = JSON.parse(raw) as DriveSetData
-    return Array.isArray(parsed?.questions) ? parsed : null
+    return Array.isArray(parsed?.questions) && parsed.questions.length > 0 ? parsed : null
   } catch {
     return null
   }
 }
 
 function writeQuestionSetCache(questionSetId: string, data: DriveSetData) {
-  if (!questionSetId) return
+  if (!questionSetId || !Array.isArray(data?.questions) || data.questions.length === 0) return
   try {
     sessionStorage.setItem(QUESTIONS_CACHE_PREFIX + questionSetId, JSON.stringify(data))
   } catch {
@@ -27,12 +28,22 @@ function writeQuestionSetCache(questionSetId: string, data: DriveSetData) {
   }
 }
 
+function fetchSetDeduplicated(questionSetId: string): Promise<DriveSetData> {
+  const existing = inFlightSetRequests.get(questionSetId)
+  if (existing) return existing
+  const promise = getSetFromDrive(questionSetId).finally(() => {
+    inFlightSetRequests.delete(questionSetId)
+  })
+  inFlightSetRequests.set(questionSetId, promise)
+  return promise
+}
+
 /** 대기실에서 게임 시작 전에 문제 세트를 미리 내려받아 sessionStorage에 캐시 */
 export async function preloadQuestionSet(questionSetId: string): Promise<void> {
   if (!questionSetId) return
   if (readQuestionSetCache(questionSetId)) return
   try {
-    const data = await getSetFromDrive(questionSetId)
+    const data = await fetchSetDeduplicated(questionSetId)
     writeQuestionSetCache(questionSetId, data)
   } catch {
     // 사전 로딩 실패 시 게임 진입 시점에 정상 재시도
@@ -80,7 +91,7 @@ export function useQuestions(questionSetId: string, options?: { useCache?: boole
     setLoading(true)
     setError(null)
     try {
-      const data = await getSetFromDrive(questionSetId)
+      const data = await fetchSetDeduplicated(questionSetId)
       writeQuestionSetCache(questionSetId, data)
       applyDriveData(data)
     } catch (err) {
