@@ -15,6 +15,7 @@ export interface SantaBatchTarget {
 
 interface SantaBatchViewProps {
   pct: number
+  myNickname: string
   others: SantaBatchPlayer[]
   targets: SantaBatchTarget[]
   onFinish: (totalGained: number) => void
@@ -33,35 +34,76 @@ interface ArcParticle {
   dur: number
 }
 
-const STREAM_INTERVAL_MS = 130
-const FLIGHT_DURATION_MS = 680
-const STEP_DELAY_MS = 340
+// 공통 확정 규격 (산타 · 흑화한 산타 · 약탈 통일)
+const START_DELAY_MS = 200
+const WAVES = 5
+const STEP_MS = 85
+const FLIGHT_DUR_MS = 480
+const SEQ_BADGE_STEP_MS = 150
+const HEADER_LEAD_MS = 260
+const COLLECT_FLIGHT_TOTAL_MS = (WAVES - 1) * STEP_MS + FLIGHT_DUR_MS // 820ms
 
 export default function SantaBatchView({
   pct,
+  myNickname,
   others,
   targets,
   onFinish,
   onContinue,
 }: SantaBatchViewProps) {
   const [hitMap, setHitMap] = useState<Record<string, { take: number; afterGold: number }>>({})
-  const [liveSum, setLiveSum] = useState(0)
   const [done, setDone] = useState(false)
   const [heroBump, setHeroBump] = useState(false)
 
+  const heroTitleRef = useRef<HTMLParagraphElement>(null)
   const heroSlotRef = useRef<HTMLDivElement>(null)
   const fxLayerRef = useRef<HTMLDivElement>(null)
   const badgeRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const onFinishRef = useRef(onFinish)
   onFinishRef.current = onFinish
 
-  // 순차 회수 + B-2(촘촘한 연속 아크, GPU translate3d 단일 rAF 루프)
+  // 순차 150ms 회수 + 5연발 · 85ms · 480ms 상단 포물선(단일 rAF) + 연속 롤업 + -260ms 헤더 동기화
   useEffect(() => {
     const timers: number[] = []
     const particles: ArcParticle[] = []
-    const activeBadgeEls: HTMLDivElement[] = []
     let rafId: number | null = null
+    let sumRafId: number | null = null
+    let displayedSum = 0
     let disposed = false
+
+    const setSumText = (val: number) => {
+      displayedSum = val
+      const el = heroTitleRef.current
+      if (el) {
+        el.innerHTML = `+${val.toLocaleString()}<span style="margin-left:0.12em">G</span>`
+      }
+    }
+
+    const animateSumTo = (target: number, dur: number) => {
+      if (sumRafId !== null) {
+        window.cancelAnimationFrame(sumRafId)
+        sumRafId = null
+      }
+      const from = displayedSum
+      if (target === from || dur <= 0) {
+        setSumText(target)
+        return
+      }
+      const t0 = performance.now()
+      const step = (now: number) => {
+        if (disposed) return
+        const p = Math.min(1, (now - t0) / dur)
+        const eased = 1 - Math.pow(1 - p, 3)
+        setSumText(Math.round(from + (target - from) * eased))
+        if (p < 1) {
+          sumRafId = window.requestAnimationFrame(step)
+        } else {
+          setSumText(target)
+          sumRafId = null
+        }
+      }
+      sumRafId = window.requestAnimationFrame(step)
+    }
 
     const ensureRaf = () => {
       if (rafId !== null || disposed) return
@@ -69,7 +111,9 @@ export default function SantaBatchView({
         if (disposed) return
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i]
-          const raw = (now - p.start) / p.dur
+          const elapsed = now - p.start
+          if (elapsed < 0) continue
+          const raw = elapsed / p.dur
           if (raw >= 1) {
             p.el.remove()
             particles.splice(i, 1)
@@ -80,8 +124,8 @@ export default function SantaBatchView({
           const x = inv * inv * p.sx + 2 * inv * t * p.cx + t * t * p.ex
           const y = inv * inv * p.sy + 2 * inv * t * p.cy + t * t * p.ey
           const scale = 0.78 + 0.22 * (1 - raw)
-          p.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`
-          p.el.style.opacity = raw > 0.8 ? String((1 - raw) / 0.2) : (raw < 0.08 ? String(raw / 0.08) : '1')
+          p.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale3d(${scale}, ${scale}, 1)`
+          p.el.style.opacity = raw > 0.82 ? String((1 - raw) / 0.18) : (raw < 0.1 ? String(raw / 0.1) : '1')
         }
         if (particles.length > 0) rafId = window.requestAnimationFrame(tick)
         else rafId = null
@@ -89,81 +133,93 @@ export default function SantaBatchView({
       rafId = window.requestAnimationFrame(tick)
     }
 
-    const emitArc = (badgeEl: HTMLDivElement) => {
-      const heroEl = heroSlotRef.current
+    const queueCoinStream = (sx: number, sy: number, ex: number, ey: number) => {
       const layerEl = fxLayerRef.current
-      if (!heroEl || !layerEl) return
-      const fr = badgeEl.getBoundingClientRect()
-      const tr = heroEl.getBoundingClientRect()
-      const sx = fr.left + fr.width / 2
-      const sy = fr.top + fr.height / 2
-      const ex = tr.left + tr.width / 2
-      const ey = tr.top + tr.height / 2
-      const lift = Math.min(185, Math.abs(sx - ex) * 0.34 + 72)
+      if (!layerEl) return
+      const baseNow = performance.now()
+      const frag = document.createDocumentFragment()
+      const lift = Math.min(180, Math.abs(sx - ex) * 0.32 + 68)
       const cx = (sx + ex) / 2
       const cy = Math.min(sy, ey) - lift
 
-      const el = document.createElement('div')
-      el.className = 'santa-arc-coin'
-      el.textContent = 'G'
-      el.style.opacity = '0'
-      el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`
-      layerEl.appendChild(el)
-
-      particles.push({
-        el,
-        sx,
-        sy,
-        cx,
-        cy,
-        ex,
-        ey,
-        start: performance.now(),
-        dur: FLIGHT_DURATION_MS,
-      })
+      for (let w = 0; w < WAVES; w++) {
+        const el = document.createElement('div')
+        el.className = 'santa-arc-coin'
+        el.textContent = 'G'
+        el.style.opacity = '0'
+        frag.appendChild(el)
+        particles.push({
+          el,
+          sx,
+          sy,
+          cx,
+          cy,
+          ex,
+          ey,
+          start: baseNow + w * STEP_MS,
+          dur: FLIGHT_DUR_MS,
+        })
+      }
+      layerEl.appendChild(frag)
       ensureRaf()
     }
 
-    const streamId = window.setInterval(() => {
-      activeBadgeEls.forEach(emitArc)
-    }, STREAM_INTERVAL_MS)
-
+    setSumText(0)
     let runningSum = 0
+    const totalGained = targets.reduce((sum, t) => sum + t.take, 0)
+
     targets.forEach((t, idx) => {
       const tid = window.setTimeout(() => {
         if (disposed) return
         runningSum += t.take
-        setLiveSum(runningSum)
         setHitMap(prev => ({
           ...prev,
           [t.id]: { take: t.take, afterGold: Math.max(0, t.prevGold - t.take) },
         }))
         setHeroBump(true)
-        const bumpReset = window.setTimeout(() => setHeroBump(false), 120)
-        timers.push(bumpReset)
+        timers.push(window.setTimeout(() => setHeroBump(false), 120))
 
         const badgeEl = badgeRefs.current[t.id]
-        if (badgeEl) {
-          emitArc(badgeEl)
-          activeBadgeEls.push(badgeEl)
+        const heroEl = heroSlotRef.current
+        if (badgeEl && heroEl) {
+          const fr = badgeEl.getBoundingClientRect()
+          const tr = heroEl.getBoundingClientRect()
+          queueCoinStream(
+            fr.left + fr.width / 2,
+            fr.top + fr.height / 2,
+            tr.left + tr.width / 2,
+            tr.top + tr.height / 2
+          )
         }
-      }, 240 + idx * STEP_DELAY_MS)
+        animateSumTo(runningSum, COLLECT_FLIGHT_TOTAL_MS)
+      }, START_DELAY_MS + idx * SEQ_BADGE_STEP_MS)
       timers.push(tid)
     })
 
-    const finishId = window.setTimeout(() => {
-      if (disposed) return
-      window.clearInterval(streamId)
-      setDone(true)
-      onFinishRef.current(runningSum)
-    }, 240 + targets.length * STEP_DELAY_MS + 420)
-    timers.push(finishId)
+    const sumDoneAt =
+      targets.length > 0
+        ? START_DELAY_MS + (targets.length - 1) * SEQ_BADGE_STEP_MS + COLLECT_FLIGHT_TOTAL_MS
+        : START_DELAY_MS
+
+    timers.push(
+      window.setTimeout(() => {
+        if (disposed) return
+        onFinishRef.current(totalGained)
+      }, Math.max(0, sumDoneAt - HEADER_LEAD_MS))
+    )
+
+    timers.push(
+      window.setTimeout(() => {
+        if (disposed) return
+        setDone(true)
+      }, sumDoneAt)
+    )
 
     return () => {
       disposed = true
-      window.clearInterval(streamId)
       timers.forEach(window.clearTimeout)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
+      if (sumRafId !== null) window.cancelAnimationFrame(sumRafId)
       particles.forEach(p => p.el.remove())
     }
   }, [targets])
@@ -191,12 +247,14 @@ export default function SantaBatchView({
       <div className="max-w-[850px] mx-auto w-full flex flex-col">
         <div className="w-full flex items-center justify-between gap-6">
           <div className="flex-1 min-w-0 flex flex-col justify-center items-start gap-2 text-left">
-            <p className="text-[32px] font-black tracking-[0.01em] leading-tight text-green-700 tabular-nums">
-              +{liveSum.toLocaleString()}
-              <span className="ml-[0.12em]">G</span>
+            <p
+              ref={heroTitleRef}
+              className="text-[32px] font-black tracking-[0.01em] leading-tight text-green-700 tabular-nums"
+            >
+              +0<span className="ml-[0.12em]">G</span>
             </p>
             <p className="text-[16px] font-semibold text-[#3c6eaf] leading-snug break-keep">
-              산타가 {targets.length}명의 골드를 {pct}%씩 모아옵니다.
+              산타가 {targets.length}명의 골드를 {pct}%씩 모아 {myNickname}님께 선물합니다.
             </p>
           </div>
 
@@ -290,7 +348,7 @@ export default function SantaBatchView({
           white-space: nowrap;
           pointer-events: none;
           z-index: 5;
-          animation: santaFloatUp 0.38s cubic-bezier(.22, 1, .36, 1) forwards;
+          animation: santaFloatUp 0.34s cubic-bezier(.22, 1, .36, 1) forwards;
         }
         @keyframes santaFloatUp {
           from { opacity: 0; transform: translateY(8px) scale(0.8); }
@@ -311,10 +369,10 @@ export default function SantaBatchView({
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
           pointer-events: none;
           will-change: transform, opacity;
           backface-visibility: hidden;
+          opacity: 0;
         }
       `}</style>
     </main>

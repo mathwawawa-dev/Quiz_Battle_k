@@ -21,6 +21,11 @@ import {
 import CoinShower from '../components/game/CoinShower'
 import AnimatedCounter from '../components/game/AnimatedCounter'
 import SantaBatchView, { type SantaBatchPlayer, type SantaBatchTarget } from '../components/game/SantaBatchView'
+import DarkSantaBatchView, {
+  type DarkSantaBatchPlayer,
+  type DarkSantaDonor,
+  type DarkSantaReceiver,
+} from '../components/game/DarkSantaBatchView'
 import MathText from '../components/ui/MathText'
 import Button from '../components/ui/Button'
 import type { Question } from '../types'
@@ -93,7 +98,7 @@ type ChestRewardType = 'small_gold' | 'medium_gold' | 'big_gold' | 'double' | 't
 // 이득 타입 집합 (최소 1개 보장 검사용)
 const BENEFIT_TYPES: ChestRewardType[] = ['small_gold', 'medium_gold', 'big_gold', 'double', 'triple', 'gift', 'steal']
 
-type GamePhase = 'question' | 'chest' | 'reward' | 'target_select' | 'santa_batch'
+type GamePhase = 'question' | 'chest' | 'reward' | 'target_select' | 'santa_batch' | 'dark_santa_batch'
 
 /** Fisher-Yates 셔플로 문제 출제 순서 배열 생성 (직전 문제와 첫 문제 중복 방지) */
 function createShuffledOrder(length: number, lastIndex?: number): number[] {
@@ -345,6 +350,12 @@ export default function PlayerGoldQuestPage() {
     others: SantaBatchPlayer[]
     targets: SantaBatchTarget[]
   } | null>(null)
+  const [darkSantaBatchData, setDarkSantaBatchData] = useState<{
+    others: DarkSantaBatchPlayer[]
+    donors: DarkSantaDonor[]
+    receivers: DarkSantaReceiver[]
+    totalPool: number
+  } | null>(null)
   const [currentReward, setCurrentReward] = useState<RewardInfo | null>(null)
   const [pendingAction, setPendingAction] = useState<'steal' | 'swap' | null>(null)
   const [targetSelectCountdown, setTargetSelectCountdown] = useState(10)
@@ -357,9 +368,30 @@ export default function PlayerGoldQuestPage() {
     comment: string
     toneClass: string
     stage: 'out' | 'result' | 'ready'
+    actionType: 'steal' | 'swap'
+    targetId?: string
+    stealAmt?: number
+    afterGold?: number
   } | null>(null)
   const targetResultTimersRef = useRef<number[]>([])
   const targetHeroSlotRef = useRef<HTMLDivElement | null>(null)
+  const targetBadgeRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const stealFxLayerRef = useRef<HTMLDivElement | null>(null)
+  const stealSumRef = useRef<HTMLParagraphElement | null>(null)
+  const stealSumRafRef = useRef<number | null>(null)
+  const stealParticleRafRef = useRef<number | null>(null)
+  const stealParticlesRef = useRef<Array<{
+    el: HTMLDivElement
+    sx: number
+    sy: number
+    cx: number
+    cy: number
+    ex: number
+    ey: number
+    start: number
+    dur: number
+  }>>([])
+  const [stealHeroBump, setStealHeroBump] = useState(false)
   const morphFromRectRef = useRef<{ left: number; top: number; width: number; height: number; src: string } | null>(null)
   const morphTimersRef = useRef<number[]>([])
   const morphGhostRef = useRef<HTMLDivElement | null>(null)
@@ -367,6 +399,17 @@ export default function PlayerGoldQuestPage() {
   const clearTargetResultTimers = useCallback(() => {
     targetResultTimersRef.current.forEach(id => window.clearTimeout(id))
     targetResultTimersRef.current = []
+    if (stealSumRafRef.current !== null) {
+      window.cancelAnimationFrame(stealSumRafRef.current)
+      stealSumRafRef.current = null
+    }
+    if (stealParticleRafRef.current !== null) {
+      window.cancelAnimationFrame(stealParticleRafRef.current)
+      stealParticleRafRef.current = null
+    }
+    stealParticlesRef.current.forEach(p => p.el.remove())
+    stealParticlesRef.current = []
+    setStealHeroBump(false)
   }, [])
 
   const clearMorphFx = useCallback(() => {
@@ -596,9 +639,8 @@ export default function PlayerGoldQuestPage() {
         const sign = diff >= 0 ? '+' : ''
         el.innerHTML = `${sign}${diff.toLocaleString()}<span style="margin-left:0.12em">G</span>`
         el.animate([
-          { offset: 0, opacity: 0, transform: 'translate(0px, -50%) scale(0.65)' },
-          { offset: popOff, opacity: 1, transform: 'translate(0px, -50%) scale(1.08)', easing: 'ease-out' },
-          { offset: Math.min(holdOff, popOff + 0.06), opacity: 1, transform: 'translate(0px, -50%) scale(1)' },
+          { offset: 0, opacity: 0, transform: 'translate(0px, -50%) scale(0.85)' },
+          { offset: popOff, opacity: 1, transform: 'translate(0px, -50%) scale(1)', easing: 'ease-out' },
           { offset: holdOff, opacity: 1, transform: 'translate(0px, -50%) scale(1)', easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },
           { offset: 1, opacity: 0, transform: 'translate(28px, -50%) scale(0.45)' },
         ], { duration: totalMs, fill: 'forwards' })
@@ -685,6 +727,7 @@ export default function PlayerGoldQuestPage() {
     wrongTimersRef.current.forEach(id => window.clearTimeout(id))
     wrongTimersRef.current = []
     setSantaBatchData(null)
+    setDarkSantaBatchData(null)
     setWrongWaitSec(0)
     setWrongPenaltyPct(null)
     setTargetResult(null)
@@ -1119,53 +1162,89 @@ export default function PlayerGoldQuestPage() {
         return
       }
 
-      // 흑화한 산타(dark_santa): 즉시 발동 — 본인 제외 상위 7명 10% 걷어 본인·상위7명 제외 전원 분배
+      // 흑화한 산타(dark_santa): 본인 제외 상위 7명 10% 회수 → 나머지 참가자(본인 포함) 분배 + 통합 코인 연출
       if (reward.type === 'dark_santa') {
         const pct = reward.pct ?? CHEST_CONFIG.DARK_SANTA.pct
         const others = players.filter(p => p.id !== activePlayerId)
-        // 동점자 랜덤 셔플을 위해 먼저 셔플한 뒤 gold 내림차순 정렬 (안정 정렬)
         for (let i = others.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1))
           ;[others[i], others[j]] = [others[j], others[i]]
         }
         others.sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
 
-        const donors = others.slice(0, CHEST_CONFIG.DARK_SANTA.topCount)
-        const receivers = others.slice(CHEST_CONFIG.DARK_SANTA.topCount)
+        const donorsRaw = others.slice(0, CHEST_CONFIG.DARK_SANTA.topCount)
+        const receiversRaw = [...others.slice(CHEST_CONFIG.DARK_SANTA.topCount)]
+        const selfPlayer = players.find(p => p.id === activePlayerId)
+        if (selfPlayer) receiversRaw.push(selfPlayer)
 
+        const donorItems: DarkSantaDonor[] = []
         let totalPool = 0
-        if (sessionId && activePlayerId && donors.length > 0 && receivers.length > 0) {
+        if (sessionId && activePlayerId && donorsRaw.length > 0 && receiversRaw.length > 0) {
           const collected = await Promise.all(
-            donors.map(async (d) => {
+            donorsRaw.map(async (d) => {
               const prevGold = d.gold ?? 0
-              if (prevGold <= 0) return 0
+              if (prevGold <= 0) return null
               const planned = Math.max(1, Math.floor((prevGold * pct) / 100))
               const actualTake = Math.min(planned, prevGold)
               await adjustPlayerGold(sessionId, d.id, -actualTake, { type: 'steal', amount: -actualTake })
-              return actualTake
+              return { id: d.id, nickname: d.nickname, prevGold, take: actualTake }
             })
           )
-          totalPool = collected.reduce((sum, v) => sum + v, 0)
+          collected.forEach(item => {
+            if (item) {
+              donorItems.push(item)
+              totalPool += item.take
+            }
+          })
+        }
 
-          if (totalPool > 0) {
-            const baseShare = Math.floor(totalPool / receivers.length)
-            const remainder = totalPool % receivers.length
-            // 최하위(골드 적은 순)부터 +1G 배분
-            const receiversAsc = [...receivers].sort((a, b) => (a.gold ?? 0) - (b.gold ?? 0))
-            await Promise.all(
-              receiversAsc.map(async (r, idx) => {
-                const share = baseShare + (idx < remainder ? 1 : 0)
-                if (share <= 0) return
-                await adjustPlayerGold(sessionId, r.id, share, { type: 'gift', amount: share })
-              })
-            )
+        const receiverItems: DarkSantaReceiver[] = []
+        if (totalPool > 0 && receiversRaw.length > 0) {
+          const baseShare = Math.floor(totalPool / receiversRaw.length)
+          const remainder = totalPool % receiversRaw.length
+          const receiversAsc = [...receiversRaw].sort((a, b) => (a.gold ?? 0) - (b.gold ?? 0))
+          const otherAdjustments: Array<Promise<void>> = []
+
+          receiversAsc.forEach((r, idx) => {
+            const share = baseShare + (idx < remainder ? 1 : 0)
+            const isMe = r.id === activePlayerId
+            receiverItems.push({ id: r.id, nickname: r.nickname, prevGold: r.gold ?? 0, share, isMe })
+            if (!isMe && share > 0 && sessionId) {
+              otherAdjustments.push(
+                adjustPlayerGold(sessionId, r.id, share, { type: 'gift', amount: share }).then(() => undefined)
+              )
+            }
+          })
+          if (otherAdjustments.length > 0) {
+            await Promise.all(otherAdjustments)
           }
         }
-        setCurrentReward({ ...reward, amount: totalPool, affectedCount: donors.length })
+
+        const othersSorted: DarkSantaBatchPlayer[] = others.map(p => ({
+          id: p.id,
+          nickname: p.nickname,
+          gold: p.gold ?? 0,
+        }))
+
+        setCurrentReward({ ...reward, amount: totalPool, affectedCount: donorItems.length })
         playSwapSound()
-        setShowerOrigin(null)
-        setShowerIntensity('normal')
-        setShowShower(true)
+        if (donorItems.length > 0 && totalPool > 0) {
+          setDarkSantaBatchData({
+            others: othersSorted,
+            donors: donorItems,
+            receivers: receiverItems,
+            totalPool,
+          })
+          if (autoSantaTimerRef.current !== null) window.clearTimeout(autoSantaTimerRef.current)
+          autoSantaTimerRef.current = window.setTimeout(() => {
+            autoSantaTimerRef.current = null
+            setPhase('dark_santa_batch')
+          }, 650)
+        } else {
+          setShowerOrigin(null)
+          setShowerIntensity('normal')
+          setShowShower(true)
+        }
         return
       }
 
@@ -1282,7 +1361,7 @@ export default function PlayerGoldQuestPage() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [phase, chestRevealed, targetResult?.stage, handleChestContinue, nextQuestion])
 
-  // 타겟 선택 실행 (steal / swap) — B안 인플레이스 결과 피드백 전환
+  // 타겟 선택 실행 (steal: 공통 포물선 코인 엔진 + C안 태그 + -260ms 헤더 동기화 / swap: 인플레이스 결과 피드백)
   const handleExecuteTargetAction = async (targetPlayerId: string) => {
     if (targetResult) return
     const target = players.find(p => p.id === targetPlayerId)
@@ -1291,60 +1370,142 @@ export default function PlayerGoldQuestPage() {
     setTargetCountdownActive(false)
     clearTargetResultTimers()
 
-    let deltaText = ''
-    let comment = ''
-    let toneClass = 'text-[#15803d]'
-
     if (pendingAction === 'steal') {
-      // 약탈: 상대 골드의 reward.amount% 빼앗기 (amount에 pct 비율 저장됨)
       const pct = currentReward?.amount ?? CHEST_CONFIG.STEAL.pcts[0]
       const targetGold = target.gold ?? 0
-      const stealAmt = Math.max(1, Math.floor(targetGold * pct / 100))
-
-      // score = gold 동기화 (트랜잭션으로 동시 약탈 경합 방지)
-      if (sessionId && activePlayerId) {
-        await adjustPlayerGold(sessionId, target.id, -stealAmt, { type: 'steal', amount: -stealAmt })
-        await adjustPlayerGold(sessionId, activePlayerId, stealAmt)
-      }
+      const stealAmt = Math.min(Math.max(1, Math.floor(targetGold * pct / 100)), Math.max(0, targetGold))
+      const afterGold = Math.max(0, targetGold - stealAmt)
 
       playStealSound()
-      setShowerOrigin(null)
-      setShowerIntensity('normal')
-      setShowShower(true)
 
-      deltaText = `+${stealAmt.toLocaleString()}G`
-      comment = `${target.nickname}님에게서 ${pct}%를 가져왔어요!`
-      toneClass = 'text-[#15803d]'
-    } else if (pendingAction === 'swap') {
-      const targetGold = target.gold ?? 0
-      const myNewGold = targetGold
-      const targetNewGold = myGold
+      setTargetResult({
+        deltaText: `+${stealAmt.toLocaleString()}G`,
+        comment: `${target.nickname}님에게서 ${pct}%를 빼앗았습니다.`,
+        toneClass: 'text-[#15803d]',
+        stage: 'result',
+        actionType: 'steal',
+        targetId: target.id,
+        stealAmt,
+        afterGold,
+      })
 
-      // score = gold 동기화 (트랜잭션)
-      if (sessionId && activePlayerId) {
-        await setPlayerGold(sessionId, target.id, targetNewGold, { type: 'swap', amount: targetNewGold })
-        await setPlayerGold(sessionId, activePlayerId, myNewGold)
+      // 상대 골드 차감은 즉시 실행(동시 약탈 경합 방지), 본인 가산은 560ms(헤더 팝인 동기화)에 실행
+      if (sessionId && activePlayerId && stealAmt > 0) {
+        void adjustPlayerGold(sessionId, target.id, -stealAmt, { type: 'steal', amount: -stealAmt })
       }
 
-      playSwapSound()
-      setShowerOrigin(null)
-      setShowerIntensity('normal')
-      setShowShower(true)
+      const WAVES = 5
+      const STEP_MS = 85
+      const FLIGHT_DUR_MS = 480
+      const HEADER_LEAD_MS = 260
+      const flightTotal = (WAVES - 1) * STEP_MS + FLIGHT_DUR_MS // 820ms
 
-      deltaText = `${myGold.toLocaleString()}G → ${targetGold.toLocaleString()}G`
-      comment = `${target.nickname}님과 지갑을 맞바꿨어요!`
-      toneClass = 'text-[#1d4ed8]'
+      // 공통 상단 포물선 코인 스트림 (배지 → 일러스트)
+      const badgeEl = targetBadgeRefs.current[target.id]
+      const heroEl = targetHeroSlotRef.current
+      const layerEl = stealFxLayerRef.current
+      if (badgeEl && heroEl && layerEl) {
+        const fr = badgeEl.getBoundingClientRect()
+        const tr = heroEl.getBoundingClientRect()
+        const sx = fr.left + fr.width / 2
+        const sy = fr.top + fr.height / 2
+        const ex = tr.left + tr.width / 2
+        const ey = tr.top + tr.height / 2
+        const lift = Math.min(180, Math.abs(sx - ex) * 0.32 + 68)
+        const cx = (sx + ex) / 2
+        const cy = Math.min(sy, ey) - lift
+        const baseNow = performance.now()
+        const frag = document.createDocumentFragment()
+
+        for (let w = 0; w < WAVES; w++) {
+          const el = document.createElement('div')
+          el.className = 'steal-arc-coin'
+          el.textContent = 'G'
+          el.style.opacity = '0'
+          frag.appendChild(el)
+          stealParticlesRef.current.push({
+            el, sx, sy, cx, cy, ex, ey, start: baseNow + w * STEP_MS, dur: FLIGHT_DUR_MS,
+          })
+        }
+        layerEl.appendChild(frag)
+
+        const tick = (now: number) => {
+          const arr = stealParticlesRef.current
+          for (let i = arr.length - 1; i >= 0; i--) {
+            const p = arr[i]
+            const elapsed = now - p.start
+            if (elapsed < 0) continue
+            const raw = elapsed / p.dur
+            if (raw >= 1) { p.el.remove(); arr.splice(i, 1); continue }
+            const t = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2
+            const inv = 1 - t
+            const x = inv * inv * p.sx + 2 * inv * t * p.cx + t * t * p.ex
+            const y = inv * inv * p.sy + 2 * inv * t * p.cy + t * t * p.ey
+            const scale = 0.78 + 0.22 * (1 - raw)
+            p.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale3d(${scale}, ${scale}, 1)`
+            p.el.style.opacity = raw > 0.82 ? String((1 - raw) / 0.18) : (raw < 0.1 ? String(raw / 0.1) : '1')
+          }
+          if (arr.length > 0) stealParticleRafRef.current = window.requestAnimationFrame(tick)
+          else stealParticleRafRef.current = null
+        }
+        stealParticleRafRef.current = window.requestAnimationFrame(tick)
+      }
+
+      setStealHeroBump(true)
+      targetResultTimersRef.current.push(window.setTimeout(() => setStealHeroBump(false), 120))
+
+      // 좌측 초록 총액 연속 롤업 (0 → stealAmt, 820ms)
+      const sumStart = performance.now()
+      const stepSum = (now: number) => {
+        const p = Math.min(1, (now - sumStart) / flightTotal)
+        const v = Math.round(stealAmt * (1 - Math.pow(1 - p, 3)))
+        if (stealSumRef.current) {
+          stealSumRef.current.innerHTML = `+${v.toLocaleString()}<span style="margin-left:0.12em">G</span>`
+        }
+        if (p < 1) {
+          stealSumRafRef.current = window.requestAnimationFrame(stepSum)
+        } else {
+          stealSumRafRef.current = null
+        }
+      }
+      stealSumRafRef.current = window.requestAnimationFrame(stepSum)
+
+      // 헤더 +XG 동기화: 클릭 후 560ms (820 - 260) → 완성 740ms
+      targetResultTimersRef.current.push(window.setTimeout(() => {
+        if (sessionId && activePlayerId && stealAmt > 0) {
+          void adjustPlayerGold(sessionId, activePlayerId, stealAmt)
+        }
+      }, Math.max(0, flightTotal - HEADER_LEAD_MS)))
+
+      targetResultTimersRef.current.push(window.setTimeout(() => {
+        setTargetResult(prev => (prev ? { ...prev, stage: 'ready' } : null))
+      }, flightTotal))
+      return
     }
 
-    // 1) 기존 명단·문구 빠르게 제거 (10ms)
-    setTargetResult({ deltaText, comment, toneClass, stage: 'out' })
+    // swap: 기존 인플레이스 결과 피드백
+    const targetGold = target.gold ?? 0
+    const myNewGold = targetGold
+    const targetNewGold = myGold
 
-    // 2) 결과 수치 + 코멘트 동시 등장 (160ms 페이드)
+    if (sessionId && activePlayerId) {
+      await setPlayerGold(sessionId, target.id, targetNewGold, { type: 'swap', amount: targetNewGold })
+      await setPlayerGold(sessionId, activePlayerId, myNewGold)
+    }
+
+    playSwapSound()
+    setShowerOrigin(null)
+    setShowerIntensity('normal')
+    setShowShower(true)
+
+    const deltaText = `${myGold.toLocaleString()}G → ${targetGold.toLocaleString()}G`
+    const comment = `${target.nickname}님과 지갑을 맞바꿨어요!`
+    const toneClass = 'text-[#1d4ed8]'
+
+    setTargetResult({ deltaText, comment, toneClass, stage: 'out', actionType: 'swap' })
     targetResultTimersRef.current.push(window.setTimeout(() => {
       setTargetResult(prev => (prev ? { ...prev, stage: 'result' } : null))
     }, TARGET_RESULT_CONFIG.listFadeOutMs))
-
-    // 3) 400ms 후 "화면을 눌러 계속합니다." 등장
     targetResultTimersRef.current.push(window.setTimeout(() => {
       setTargetResult(prev => (prev ? { ...prev, stage: 'ready' } : null))
     }, TARGET_RESULT_CONFIG.listFadeOutMs + TARGET_RESULT_CONFIG.continueDelayMs))
@@ -1512,7 +1673,10 @@ export default function PlayerGoldQuestPage() {
         )}
 
         {/* 내 골드 표시 (우측 + E6 정지 후 흡수 이펙트) */}
-        <div className="justify-self-end relative inline-flex items-baseline">
+        <div
+          id="player-header-gold-anchor"
+          className="justify-self-end relative inline-flex items-baseline"
+        >
           <span
             className={`text-[22px] font-extrabold tabular-nums tracking-tight leading-none inline-flex items-baseline whitespace-nowrap transition-colors duration-150 ${
               goldHit === 'plus' ? 'text-green-600' : goldHit === 'minus' ? 'text-red-600' : 'text-slate-900'
@@ -1524,7 +1688,7 @@ export default function PlayerGoldQuestPage() {
           <span
             ref={deltaElRef}
             aria-hidden="true"
-            className="absolute top-1/2 right-[calc(100%+10px)] text-xl font-extrabold tabular-nums tracking-tight whitespace-nowrap pointer-events-none opacity-0 z-10"
+            className="absolute top-1/2 right-[calc(100%+10px)] origin-right text-xl font-extrabold tabular-nums tracking-tight whitespace-nowrap pointer-events-none opacity-0 z-10"
             style={{ paintOrder: 'stroke fill', WebkitTextStroke: '3px #ffffff' }}
           />
         </div>
@@ -1853,7 +2017,7 @@ export default function PlayerGoldQuestPage() {
             </p>
           </div>
           <style>{`
-            @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(4px) rotate(3deg)}}
+            @keyframes shake{0%,100%{transform:scale(1.12) translateX(0) rotate(0)}20%{transform:scale(1.12) translateX(-6px) rotate(-4deg)}40%{transform:scale(1.12) translateX(6px) rotate(4deg)}60%{transform:scale(1.12) translateX(-4px) rotate(-3deg)}80%{transform:scale(1.12) translateX(4px) rotate(3deg)}}
             @keyframes chestFloat{0%,100%{transform:translateY(0);animation-timing-function:ease-out}25%{transform:translateY(-2.25px);animation-timing-function:ease-in-out}75%{transform:translateY(2.25px);animation-timing-function:ease-in}}
             @keyframes revealPop{0%{transform:translateY(-4%) scale(1.14);opacity:0.4}65%{transform:translateY(-4%) scale(1.67);opacity:1}100%{transform:translateY(-4%) scale(1.58);opacity:1}}
             .chest-float-btn{background:transparent!important;border:0!important;box-shadow:none!important;mix-blend-mode:multiply;-webkit-tap-highlight-color:transparent;transition:transform 0.18s ease,opacity 0.22s ease;}
@@ -1875,15 +2039,32 @@ export default function PlayerGoldQuestPage() {
         </main>
       )}
 
-      {/* ── 2-1. 산타 학생 시점 순차 회수 단계 (C안 태그 + B-2 촘촘한 연속 아크) ── */}
+      {/* ── 2-1. 산타 학생 시점 순차 회수 단계 (공통 포물선 코인 엔진 · 순차 150ms) ── */}
       {phase === 'santa_batch' && santaBatchData && (
         <SantaBatchView
           pct={santaBatchData.pct}
+          myNickname={me?.nickname ?? ''}
           others={santaBatchData.others}
           targets={santaBatchData.targets}
           onFinish={totalGained => {
             if (totalGained > 0 && sessionId && activePlayerId) {
               void adjustPlayerGold(sessionId, activePlayerId, totalGained)
+            }
+          }}
+          onContinue={nextQuestion}
+        />
+      )}
+
+      {/* ── 2-2. 흑화한 산타 학생 시점 동시 회수/분배 단계 (공통 포물선 코인 엔진) ── */}
+      {phase === 'dark_santa_batch' && darkSantaBatchData && (
+        <DarkSantaBatchView
+          others={darkSantaBatchData.others}
+          donors={darkSantaBatchData.donors}
+          receivers={darkSantaBatchData.receivers}
+          totalPool={darkSantaBatchData.totalPool}
+          onDistributeMyShare={myShare => {
+            if (myShare > 0 && sessionId && activePlayerId) {
+              void adjustPlayerGold(sessionId, activePlayerId, myShare, { type: 'gift', amount: myShare })
             }
           }}
           onContinue={nextQuestion}
@@ -1955,17 +2136,24 @@ export default function PlayerGoldQuestPage() {
                   </p>
                 </div>
 
-                {/* 결과 피드백 문구 (플레이어 선택 후 수치 + 코멘트 동시 등장) */}
+                {/* 결과 피드백 문구 (약탈: 연속 롤업 / 맞바꾸기: 수치 + 코멘트 동시 등장) */}
                 {targetResult && (
                   <div className="absolute inset-0 flex flex-col justify-center items-start gap-2 text-left pointer-events-none">
                     <p
-                      className={`text-[32px] font-extrabold tracking-[0.01em] leading-tight whitespace-nowrap ${targetResult.toneClass}`}
+                      ref={targetResult.actionType === 'steal' ? stealSumRef : undefined}
+                      className={`text-[32px] font-extrabold tracking-[0.01em] leading-tight whitespace-nowrap tabular-nums ${targetResult.toneClass}`}
                       style={{
                         opacity: targetResult.stage === 'result' || targetResult.stage === 'ready' ? 1 : 0,
                         transition: `opacity ${TARGET_RESULT_CONFIG.resultFadeInMs}ms ${TARGET_RESULT_CONFIG.easing}`,
                       }}
                     >
-                      {targetResult.deltaText}
+                      {targetResult.actionType === 'steal' ? (
+                        <>
+                          +0<span className="ml-[0.12em]">G</span>
+                        </>
+                      ) : (
+                        targetResult.deltaText
+                      )}
                     </p>
                     <p
                       className="text-[16px] font-semibold text-[#3c6eaf] leading-snug break-keep"
@@ -1989,9 +2177,9 @@ export default function PlayerGoldQuestPage() {
                     src={getRewardImageUrl(currentReward)}
                     alt={currentReward.label}
                     draggable={false}
-                    className="w-full h-full object-contain block pointer-events-none"
+                    className="w-full h-full object-contain block pointer-events-none transition-transform duration-150"
                     style={{
-                      transform: 'translateY(-4%) scale(1.58)',
+                      transform: stealHeroBump ? 'translateY(-4%) scale(1.68)' : 'translateY(-4%) scale(1.58)',
                       opacity: morphLanded ? 1 : 0,
                     }}
                   />
@@ -2001,11 +2189,11 @@ export default function PlayerGoldQuestPage() {
 
             <div className="relative w-full mt-[32px]">
               <div
-                className={`grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-[10px] ${
+                className={`grid grid-cols-1 min-[420px]:grid-cols-2 min-[640px]:grid-cols-3 min-[860px]:grid-cols-4 gap-x-[10px] gap-y-[20px] ${
                   morphSeq.list && !targetResult ? '' : 'pointer-events-none'
                 }`}
                 style={
-                  targetResult
+                  targetResult && targetResult.actionType === 'swap'
                     ? {
                         opacity: 0,
                         transition: `opacity ${TARGET_RESULT_CONFIG.listFadeOutMs}ms ${TARGET_RESULT_CONFIG.easing}`,
@@ -2019,28 +2207,54 @@ export default function PlayerGoldQuestPage() {
                 {players
                   .filter(p => p.id !== activePlayerId && (pendingAction === 'steal' ? (p.gold ?? 0) > 0 : true))
                   .sort((a, b) => (b.gold ?? 0) - (a.gold ?? 0))
-                  .map(target => (
-                    <button
-                      key={target.id}
-                      onClick={() => handleExecuteTargetAction(target.id)}
-                      className={`w-full min-w-0 bg-white border-[1.7px] border-black shadow-[1.5px_1.5px_0_#000000] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none rounded-[12px] px-[16px] py-[14px] flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
-                        pendingAction === 'steal'
-                          ? 'hover:bg-[#fee2e2]'
-                          : 'hover:bg-amber-100'
-                      }`}
-                    >
-                      <p className="font-bold text-black text-[16px] leading-tight truncate flex-1 min-w-0">
-                        {target.nickname}
-                      </p>
-                      <p className="text-right text-[16px] font-extrabold tabular-nums text-[#0000ff] shrink-0 whitespace-nowrap">
-                        {target.gold?.toLocaleString()}
-                        <span className="ml-[0.12em]">G</span>
-                      </p>
-                    </button>
-                  ))}
+                  .map(target => {
+                    const isStealTarget = targetResult?.actionType === 'steal' && targetResult.targetId === target.id
+                    const isStealDim = targetResult?.actionType === 'steal' && !isStealTarget
+                    const shownGold = isStealTarget && targetResult.afterGold !== undefined
+                      ? targetResult.afterGold
+                      : (target.gold ?? 0)
+                    return (
+                      <button
+                        key={target.id}
+                        ref={el => { targetBadgeRefs.current[target.id] = el }}
+                        onClick={() => handleExecuteTargetAction(target.id)}
+                        className={`relative w-full min-w-0 border-[1.7px] rounded-[12px] px-[16px] py-[14px] flex items-center justify-between gap-2 text-left transition-all ${
+                          targetResult ? 'cursor-default' : 'cursor-pointer active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
+                        } ${
+                          isStealTarget
+                            ? 'bg-[#fee2e2] border-[#dc2626] shadow-[1.5px_1.5px_0_#dc2626] z-[4]'
+                            : `bg-white border-black shadow-[1.5px_1.5px_0_#000000] ${
+                                !targetResult
+                                  ? pendingAction === 'steal'
+                                    ? 'hover:bg-[#fee2e2]'
+                                    : 'hover:bg-amber-100'
+                                  : ''
+                              }`
+                        } ${isStealDim ? 'opacity-35' : ''}`}
+                      >
+                        {isStealTarget && targetResult.stealAmt !== undefined && (
+                          <span className="steal-float-tag">
+                            -{targetResult.stealAmt.toLocaleString()}
+                            <span className="ml-[0.12em]">G</span>
+                          </span>
+                        )}
+                        <p className="font-bold text-black text-[16px] leading-tight truncate flex-1 min-w-0">
+                          {target.nickname}
+                        </p>
+                        <p
+                          className={`text-right text-[16px] font-extrabold tabular-nums shrink-0 whitespace-nowrap inline-flex items-baseline ${
+                            isStealTarget ? 'text-[#dc2626]' : 'text-[#0000ff]'
+                          }`}
+                        >
+                          {shownGold.toLocaleString()}
+                          <span className="ml-[0.12em]">G</span>
+                        </p>
+                      </button>
+                    )
+                  })}
               </div>
 
-              {targetResult && (
+              {targetResult && targetResult.actionType === 'swap' && (
                 <div className="absolute inset-x-0 top-0 flex justify-center pt-[28px] pointer-events-none">
                   <p
                     className="text-[24px] font-bold tracking-[0.02em] text-black leading-[1.3]"
@@ -2055,8 +2269,73 @@ export default function PlayerGoldQuestPage() {
                   </p>
                 </div>
               )}
+
+              {targetResult && targetResult.actionType === 'steal' && (
+                <div className="mt-[28px] min-h-[36px] flex items-center justify-center pointer-events-none">
+                  <p
+                    className={`text-[22px] font-bold tracking-[0.02em] text-black transition-opacity duration-200 ${
+                      targetResult.stage === 'ready' ? 'opacity-100 animate-continue-pulse' : 'opacity-0'
+                    }`}
+                  >
+                    화면을 눌러 계속합니다.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
+
+          <div
+            ref={stealFxLayerRef}
+            className="fixed inset-0 pointer-events-none z-50 overflow-hidden"
+            style={{ contain: 'layout style size' }}
+          />
+          <style>{`
+            .steal-float-tag {
+              position: absolute;
+              top: -16px;
+              right: 6.4px;
+              font-size: 16px;
+              font-weight: 800;
+              line-height: 1.1;
+              padding: 2px 8px;
+              border-radius: 7px;
+              background: #fff;
+              color: #dc2626;
+              border: 1.6px solid #dc2626;
+              box-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.18);
+              font-variant-numeric: tabular-nums;
+              display: inline-flex;
+              align-items: baseline;
+              white-space: nowrap;
+              pointer-events: none;
+              z-index: 5;
+              animation: stealFloatUp 0.34s cubic-bezier(.22, 1, .36, 1) forwards;
+            }
+            @keyframes stealFloatUp {
+              from { opacity: 0; transform: translateY(8px) scale(0.8); }
+              to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            .steal-arc-coin {
+              position: fixed;
+              top: 0;
+              left: 0;
+              width: 17px;
+              height: 17px;
+              border-radius: 9999px;
+              background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b);
+              border: 1.5px solid #92400e;
+              color: #78350f;
+              font-size: 10px;
+              font-weight: 900;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              pointer-events: none;
+              will-change: transform, opacity;
+              backface-visibility: hidden;
+              opacity: 0;
+            }
+          `}</style>
         </main>
       )}
 

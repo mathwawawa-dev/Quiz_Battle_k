@@ -19,6 +19,10 @@
     --color-secondary: #1e293b;
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-white text-slate-900 font-sans antialiased;
     user-select: none;
