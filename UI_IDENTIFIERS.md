@@ -9,6 +9,7 @@
 | resumeSessionBanner | 게임 참여 화면 세션 복구 배너 | 카드 | src/pages/PlayerJoinPage.tsx |
 | btnResumeSession | 세션 복구 "바로 이어하기" 버튼 | 버튼 | src/pages/PlayerJoinPage.tsx |
 | inProgressNotice | 게임 진행 중 재접속 안내 배너 | 패널 | src/pages/PlayerJoinPage.tsx |
+| lobbyMiniActivities | 대기실 미니활동 탭(아바타 준비중/규칙 미리보기/지뢰찾기) | 패널 | src/components/game/LobbyMiniActivities.tsx |
 | gameModeSelectModal | 게임 모드(골드 퀘스트/클래식) 선택 모달 | 모달 | src/pages/QuestionSetsPage.tsx |
 | btnEditSetInfo | 문제 세트 카드 "세트 제목·설명 수정" 버튼 | 버튼 | src/pages/QuestionSetsPage.tsx |
 | editSetInfoModal | 문제 세트 제목·설명 수정 모달 | 모달 | src/pages/QuestionSetsPage.tsx |

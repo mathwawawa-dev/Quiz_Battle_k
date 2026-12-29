@@ -14,6 +14,7 @@ import {
 import { getSavedPlayerSession, savePlayerSession, clearPlayerSession, SS, type SavedPlayerSession } from '../utils/gameUtils'
 import { preloadQuestionSet } from '../hooks/useQuestions'
 import Button from '../components/ui/Button'
+import LobbyMiniActivities from '../components/game/LobbyMiniActivities'
 
 type Step = 'pin' | 'nickname' | 'waiting'
 
@@ -269,9 +270,9 @@ export default function PlayerJoinPage() {
       className="min-h-screen bg-white flex flex-col items-center justify-center p-6"
       onMouseDown={handleKeepInputFocus}
     >
-      <div className="w-full max-w-sm">
+      <div className={`w-full ${step === 'waiting' ? 'max-w-2xl' : 'max-w-sm'}`}>
         {/* 로고 */}
-        <div className="flex items-center justify-center gap-2 mb-10">
+        <div className={`flex items-center justify-center gap-2 ${step === 'waiting' ? 'mb-5' : 'mb-10'}`}>
           {/* <Trophy className="w-8 h-8 text-amber-400" /> */}
           <span className="text-3xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">Quiz Battle K</span>
         </div>
@@ -393,26 +394,21 @@ export default function PlayerJoinPage() {
 
         {/* ── 대기실 단계 ── */}
         {step === 'waiting' && (
-          <div className="text-center space-y-6">
-            <div className="bg-white border-[1.7px] border-black shadow-[3px_3px_0_#000000] rounded-xl p-8">
-              <p className="text-slate-600 text-sm mb-2">참여 완료!</p>
-              <p className="text-3xl font-black text-black mb-1">
-                {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}
-              </p>
-              <p className="text-slate-600 text-xs">선생님이 게임을 시작할 때까지 기다려주세요.</p>
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white border-[1.7px] border-black shadow-[3px_3px_0_#000000] rounded-xl px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-500">참여 완료</span>
+                <span className="text-lg font-black text-black">
+                  {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
+                <span>선생님이 시작하기를 기다리는 중...</span>
+              </div>
             </div>
 
-            {/* 대기 애니메이션 */}
-            <div className="flex justify-center gap-1.5">
-              {[0, 1, 2, 3].map(i => (
-                <div
-                  key={i}
-                  className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-bounce"
-                  style={{ animationDelay: `${i * 0.15}s` }}
-                />
-              ))}
-            </div>
-            <p className="text-slate-500 text-sm">게임 시작을 기다리는 중...</p>
+            <LobbyMiniActivities />
           </div>
         )}
       </div>
