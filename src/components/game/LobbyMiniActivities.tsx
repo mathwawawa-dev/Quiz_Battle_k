@@ -423,13 +423,13 @@ export default function LobbyMiniActivities() {
 
   return (
     <div className="w-full max-w-[600px] mx-auto">
-      {/* 탭 바 */}
-      <div className="grid grid-cols-3 gap-1.5 bg-slate-100 border-[1.7px] border-black rounded-xl p-1 mb-4">
+      {/* 탭 바 (글자형 + 활성 탭 밑줄) */}
+      <div className="flex items-center justify-center gap-6 border-b border-slate-200 mb-5">
         <button
           type="button"
           disabled
           aria-disabled="true"
-          className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-400 border-[1.5px] border-transparent opacity-70 cursor-not-allowed"
+          className="flex items-center justify-center gap-1.5 pt-2 pb-2.5 px-1 text-xs sm:text-sm font-extrabold text-slate-400 border-b-[2.5px] border-transparent opacity-70 cursor-not-allowed"
         >
           <span>아바타</span>
           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-500 leading-none">
@@ -439,10 +439,10 @@ export default function LobbyMiniActivities() {
         <button
           type="button"
           onClick={() => setTab('rules')}
-          className={`py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
+          className={`pt-2 pb-2.5 px-1 text-xs sm:text-sm border-b-[2.5px] transition-colors cursor-pointer ${
             tab === 'rules'
-              ? 'bg-amber-300 text-black border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000]'
-              : 'text-slate-600 hover:bg-white/70 border-[1.5px] border-transparent'
+              ? 'text-black font-black border-black'
+              : 'text-slate-500 font-bold border-transparent hover:text-slate-800'
           }`}
         >
           규칙 미리보기
@@ -450,18 +450,18 @@ export default function LobbyMiniActivities() {
         <button
           type="button"
           onClick={() => setTab('mines')}
-          className={`py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition-colors cursor-pointer ${
+          className={`pt-2 pb-2.5 px-1 text-xs sm:text-sm border-b-[2.5px] transition-colors cursor-pointer ${
             tab === 'mines'
-              ? 'bg-amber-300 text-black border-[1.5px] border-black shadow-[1.5px_1.5px_0_#000]'
-              : 'text-slate-600 hover:bg-white/70 border-[1.5px] border-transparent'
+              ? 'text-black font-black border-black'
+              : 'text-slate-500 font-bold border-transparent hover:text-slate-800'
           }`}
         >
           지뢰찾기
         </button>
       </div>
 
-      {/* 본문 패널 */}
-      <div className="bg-white border-[1.7px] border-black rounded-2xl shadow-[3px_3px_0_#000] p-4 sm:p-5">
+      {/* 본문 패널 (외곽 테두리·그림자 투명) */}
+      <div className="bg-transparent p-2 sm:p-3">
         {tab === 'avatar' && (
           <div className="py-12 text-center space-y-2">
             <span className="inline-block text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-600">
@@ -718,6 +718,7 @@ export default function LobbyMiniActivities() {
           justify-content: center;
           flex-wrap: wrap;
           gap: 5px;
+          margin-top: 34px;
           padding: 10px 14px;
           border-radius: 10px;
           background: #eff6ff;
