@@ -124,7 +124,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.234_20261229_1340_대기실탭바및외곽박스정리및Vercel배포
+        v1.11.235_20261229_1505_규칙미리보기2번OX퀴즈변경
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

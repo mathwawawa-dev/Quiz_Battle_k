@@ -4,8 +4,8 @@ type ActivityTab = 'avatar' | 'rules' | 'mines'
 
 // ── 규칙 미리보기 상수 ─────────────────────────────────────────
 const PRACTICE_QUESTIONS = [
-  { q: '12 ÷ 3 의 값은?', choices: ['2', '4', '6', '9'], answer: 1 },
-  { q: '7 × 8 의 값은?', choices: ['54', '56', '58', '64'], answer: 1 },
+  { type: 'choice' as const, q: '12 ÷ 3 의 값은?', choices: ['2', '4', '6', '9'], answer: 1 },
+  { type: 'ox' as const, q: '지구는 태양의 둘레를 돈다.', choices: ['O', 'X'], answer: 0 },
 ]
 
 const SAMPLE_REWARDS = [
@@ -248,7 +248,8 @@ export default function LobbyMiniActivities() {
       const match = /^(?:Digit|Numpad)([1-4])$/.exec(e.code)
       const digit = match ? Number(match[1]) : (/^[1-4]$/.test(e.key) ? Number(e.key) : 0)
 
-      if (rulePhase === 'question' && !isCorrectSolved && digit >= 1 && digit <= 4) {
+      const maxChoiceDigit = PRACTICE_QUESTIONS[qIdx].choices.length
+      if (rulePhase === 'question' && !isCorrectSolved && digit >= 1 && digit <= maxChoiceDigit) {
         e.preventDefault()
         handleChoicePick(digit - 1)
       } else if (rulePhase === 'chest' && openedChestIdx === null && shakingChestIdx === null && digit >= 1 && digit <= 3) {
@@ -261,7 +262,7 @@ export default function LobbyMiniActivities() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [tab, rulePhase, isCorrectSolved, openedChestIdx, shakingChestIdx, handleChoicePick, handleChestPick, handleNextPractice])
+  }, [tab, rulePhase, qIdx, isCorrectSolved, openedChestIdx, shakingChestIdx, handleChoicePick, handleChestPick, handleNextPractice])
 
   // ── 지뢰찾기 상태 ──
   const [board, setBoard] = useState<MsCell[]>(() => createEmptyBoard())
@@ -515,19 +516,31 @@ export default function LobbyMiniActivities() {
                         onClick={() => handleChoicePick(i)}
                         className={`${cls} ${shadowCls} border-[1.7px] text-black font-semibold py-3.5 px-4 rounded-xl text-left transition-all cursor-pointer disabled:cursor-not-allowed flex items-center gap-3`}
                       >
-                        <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${isSelected ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
-                          {isSelected ? '✓' : i + 1}
-                        </span>
-                        <span className="leading-snug">{label}</span>
+                        {pq.type === 'ox' ? (
+                          <span className="text-3xl w-full text-center font-black">{label}</span>
+                        ) : (
+                          <>
+                            <span className={`rounded-lg w-7 h-7 flex items-center justify-center shrink-0 text-sm font-bold ${isSelected ? 'bg-black text-white' : 'bg-black/10 text-black'}`}>
+                              {isSelected ? '✓' : i + 1}
+                            </span>
+                            <span className="leading-snug">{label}</span>
+                          </>
+                        )}
                       </button>
                     )
                   })}
                 </div>
 
                 {pickedChoiceIdx === null ? (
-                  <div className="lobby-key-banner lobby-banner-pulse">
-                    키보드 {kbd('1')} ~ {kbd('4')} 키를 직접 눌러 보세요.
-                  </div>
+                  pq.type === 'ox' ? (
+                    <div className="lobby-key-banner lobby-banner-pulse">
+                      OX 문제도 키보드 {kbd('1')} (O) · {kbd('2')} (X) 키로 선택할 수 있어요!
+                    </div>
+                  ) : (
+                    <div className="lobby-key-banner lobby-banner-pulse">
+                      키보드 {kbd('1')} ~ {kbd('4')} 키를 직접 눌러 보세요.
+                    </div>
+                  )
                 ) : isCorrectSolved ? (
                   <p className="text-center text-blue-600 font-black text-xl min-h-[30px]">정답!</p>
                 ) : (
