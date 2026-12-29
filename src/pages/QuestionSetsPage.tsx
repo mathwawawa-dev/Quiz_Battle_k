@@ -30,6 +30,7 @@ export default function QuestionSetsPage() {
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(5)
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false)
   const [shuffleChoices, setShuffleChoices] = useState(true)
+  const [allowLateJoin, setAllowLateJoin] = useState(true)
   const [startingGame, setStartingGame] = useState(false)
 
   const handleOpenModeModal = (setId: string, setTitle: string) => {
@@ -38,6 +39,7 @@ export default function QuestionSetsPage() {
     setTimeLimitMinutes(5)
     setShowCorrectAnswer(false)
     setShuffleChoices(true)
+    setAllowLateJoin(true)
   }
 
   const handleConfirmStartGame = async () => {
@@ -54,6 +56,7 @@ export default function QuestionSetsPage() {
         timeLimitSeconds: timeLimitMinutes * 60,
         showCorrectAnswer,
         shuffleChoices,
+        allowLateJoin,
       })
       sessionStorage.setItem('gq_host_pin', pin)
       setModeModalTarget(null)
@@ -507,6 +510,15 @@ export default function QuestionSetsPage() {
                     className="w-4 h-4 accent-amber-500 cursor-pointer"
                   />
                   <span className="text-sm font-semibold text-slate-800">선지 순서 섞기</span>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={allowLateJoin}
+                    onChange={e => setAllowLateJoin(e.target.checked)}
+                    className="w-4 h-4 accent-amber-500 cursor-pointer"
+                  />
+                  <span className="text-sm font-semibold text-slate-800">게임 중 뒤늦은 입장 허용</span>
                 </label>
               </div>
             )}

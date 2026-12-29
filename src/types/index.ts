@@ -52,6 +52,7 @@ export interface GameSession {
   timeLimitSeconds: number
   showCorrectAnswer?: boolean
   shuffleChoices?: boolean
+  allowLateJoin?: boolean
   startedAt?: string
   createdAt: string
 }

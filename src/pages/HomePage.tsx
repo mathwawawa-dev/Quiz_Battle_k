@@ -124,7 +124,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.230_20261229_1155_대기실아바타비활성및상단테두리제거
+        v1.11.231_20261229_1235_게임중뒤늦은입장허용옵션추가
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

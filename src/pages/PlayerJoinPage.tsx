@@ -27,12 +27,13 @@ export default function PlayerJoinPage() {
   const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [sessionStatus, setSessionStatus] = useState<string>('waiting')
+  const [allowLateJoin, setAllowLateJoin] = useState(true)
 
   // 복구 가능한 저장된 세션 정보
   const [savedSession, setSavedSession] = useState<SavedPlayerSession | null>(null)
 
   // 세션 정보 (PIN 확인 후 채워짐)
-  const sessionRef = useRef<{ id: string; status: string; pin: string; gameMode: string; questionSetId?: string } | null>(null)
+  const sessionRef = useRef<{ id: string; status: string; pin: string; gameMode: string; questionSetId?: string; allowLateJoin: boolean } | null>(null)
   const pinInputRef = useRef<HTMLInputElement>(null)
   const nicknameInputRef = useRef<HTMLInputElement>(null)
 
@@ -117,6 +118,7 @@ export default function PlayerJoinPage() {
         pin: savedSession.pin ?? '',
         gameMode: session.gameMode ?? 'classic',
         questionSetId: session.questionSetId,
+        allowLateJoin: session.allowLateJoin !== false,
       }
       setStep('waiting')
     }
@@ -141,14 +143,17 @@ export default function PlayerJoinPage() {
     if (!data) { setError('해당 PIN의 게임을 찾을 수 없습니다.'); return }
     if (data.status === 'finished') { setError('이미 종료된 게임입니다.'); return }
 
+    const lateJoinAllowed = data.allowLateJoin !== false
     sessionRef.current = {
       id: data.id,
       status: data.status,
       pin: data.pin,
       gameMode: data.gameMode ?? 'classic',
       questionSetId: data.questionSetId,
+      allowLateJoin: lateJoinAllowed,
     }
     setSessionStatus(data.status)
+    setAllowLateJoin(lateJoinAllowed)
     setStep('nickname')
   }
 
@@ -184,14 +189,14 @@ export default function PlayerJoinPage() {
       }
     }
 
-    // 2) 신규 참여인데 이미 게임이 시작된 경우
-    if (sessionRef.current.status === 'in_progress') {
+    // 2) 신규 참여인데 이미 게임이 시작된 경우 (옵션으로 막힌 경우에만 차단)
+    if (sessionRef.current.status === 'in_progress' && !sessionRef.current.allowLateJoin) {
       setLoading(false)
-      setError('게임이 이미 진행 중입니다. 이전에 참여했던 닉네임을 입력하여 재접속하세요.')
+      setError('게임이 이미 진행 중입니다. (뒤늦은 입장이 차단되었습니다.)')
       return
     }
 
-    // 3) 대기실 상태에서 신규 플레이어 등록
+    // 3) 신규 플레이어 등록 (대기실 또는 진행 중 뒤늦은 입장 허용)
     let player
     try {
       player = await addPlayer(sessionRef.current.id, nanoid(12), name)
@@ -209,6 +214,13 @@ export default function PlayerJoinPage() {
       sessionId: sessionRef.current.id,
       pin: sessionRef.current.pin,
     })
+    if (sessionRef.current.status === 'in_progress') {
+      const path = sessionRef.current.gameMode === 'gold_quest'
+        ? `/play/goldquest/${sessionRef.current.id}`
+        : `/play/game/${sessionRef.current.id}`
+      navigate(path, { replace: true })
+      return
+    }
     setStep('waiting')
   }
 
@@ -347,7 +359,9 @@ export default function PlayerJoinPage() {
 
             {sessionStatus === 'in_progress' && (
               <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-800 leading-relaxed">
-                ⚡ 게임이 이미 진행 중입니다. 참여했던 본인의 닉네임을 입력하시면 기존 점수를 유지한 채 즉시 게임에 재접속합니다.
+                {allowLateJoin
+                  ? '⚡ 게임이 이미 진행 중입니다. 새 닉네임으로 바로 참여하거나, 기존 닉네임으로 재접속할 수 있습니다.'
+                  : '⚡ 게임이 이미 진행 중입니다. 참여했던 본인의 닉네임을 입력하시면 기존 점수를 유지한 채 즉시 게임에 재접속합니다.'}
               </div>
             )}
 
