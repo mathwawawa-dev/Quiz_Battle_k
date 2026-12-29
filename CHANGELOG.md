@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.233_20261229_1331_Vercel배포 | `[skip ci]` 없이 푸시하여 Vercel 배포 트리거 (`v1.11.231` 뒤늦은 입장 옵션, `v1.11.232` 순서배열 정답 누락·재게임 로딩 수정 반영) |
 | v1.11.232_20261229_1239_순서배열정답누락및재게임로딩수정 | ① 엑셀 업로드(`excelImport.ts`) 순서배열(`ordering`) 문항의 `correctAnswer`(정답 ID 순서 JSON) 누락 수정 + `gameUtils.ts` `getOrderingCorrectOrder` fallback 추가(기 업로드 세트도 원본 순서로 정상 채점·힌트 표시), ② `useQuestions.ts` 빈 배열 캐시 차단·동시 요청 중복 제거(`inFlightSetRequests`), `PlayerGoldQuestPage.tsx` 문제 로딩 실패 시 오류 문구 및 `다시 불러오기` 버튼 표시 |
 | v1.11.231_20261229_1235_게임중뒤늦은입장허용옵션추가 | 게임 진행 중 신규 학생 뒤늦은 입장을 기본 허용하고 옵션(`allowLateJoin`, 기본 ON)으로 차단 가능하도록 개선(`types/index.ts`, `firebase.ts`, `QuestionSetsPage.tsx` 체크박스, `PlayerJoinPage.tsx` 등록·즉시 진입 및 안내 문구 분기). 기존 동일 닉네임 재입장은 항상 허용 |
 | v1.11.230_20261229_1155_대기실아바타비활성및상단테두리제거 | `LobbyMiniActivities` `아바타(준비중)` 탭 클릭 완전 비활성화(`disabled`, 기본 탭 `규칙 미리보기`), `PlayerJoinPage` 대기실 상단 `참여 완료` 영역 박스 테두리·그림자 제거 및 Vercel 배포 |
