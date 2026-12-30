@@ -52,11 +52,11 @@ const OX_LABELS = ['O', 'X']
 // ── 보물상자 CONFIG ─────────────────────────────────────────
 const CHEST_CONFIG = {
   SMALL_GOLD:  { prob: 27, min: 20, max: 40 },
-  MEDIUM_GOLD: { prob: 22, min: 50, max: 80 },
+  MEDIUM_GOLD: { prob: 27, min: 50, max: 80 },
   BIG_GOLD:    { prob: 14, min: 90, max: 130 },
   DOUBLE:      { prob: 5 },
   TRIPLE:      { prob: 1 },
-  STEAL:       { prob: 10, pcts: [5, 10, 15, 20, 25, 30] as const },
+  STEAL:       { prob: 5,  pcts: [5, 10, 15, 20, 25, 30] as const },
   GIFT:        { prob: 1,  pcts: [10, 11, 12, 13, 14, 15] as const, maxTargets: 7, minPreferredGold: 15 },
   DARK_SANTA:  { prob: 1,  pct: 10, topCount: 7, minPlayers: 10 },
   TRAP:        {
