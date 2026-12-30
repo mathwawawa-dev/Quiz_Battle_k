@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.246_20261230_1553_자동새로고침홈대기실제한 | `useAutoUpdate.ts` 자동 새로고침 대상을 홈(`/`)·대기실(`/play`) 화면으로만 제한(`isSafeReloadPath`)하여 게임 진행·연출 중 강제 새로고침 및 보상 누락 방지 |
 | v1.11.245_20261230_1514_새배포자동새로고침감지및Vercel배포 | `vite.config.ts` 빌드 시 `version.json` 생성 및 `useAutoUpdate.ts` 훅(`App.tsx` 연결) 추가로 새 배포 감지 시 열린 탭 1회 자동 새로고침 지원(`30초` 주기·탭 복귀 시 체크, 무한 루프 방지 가드 포함) 및 `[skip ci]` 없이 푸시해 Vercel 배포 트리거 |
 | v1.11.244_20261230_1509_탭이탈10초정지패널티및Vercel배포 | 게임 진행 중 탭 전환·다른 창 이동 감지 시 복귀 시점부터 **10초 화면·키보드 정지 패널티** 적용(`useTabLeavePenalty.ts`, `TabPenaltyOverlay.tsx` 추가 및 `PlayerGoldQuestPage`·`PlayerGamePage` 연동) 및 `[skip ci]` 없이 푸시해 Vercel 프로덕션 배포 트리거 |
 | v1.11.243_20261230_1432_약탈확률감소및중급금화증가및Vercel배포 | `PlayerGoldQuestPage` 보물상자 확률 조정(`약탈` `10% → 5%`, `중급 금화` `22% → 27%`) 및 `[skip ci]` 없이 푸시해 Vercel 프로덕션 배포 트리거 |

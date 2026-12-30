@@ -5,9 +5,14 @@ declare const __APP_BUILD_ID__: string
 const CHECK_INTERVAL_MS = 30_000
 const RELOAD_GUARD_KEY = 'qbk_reloaded_build_id'
 
+function isSafeReloadPath(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/'
+  return normalized === '/' || normalized === '/play'
+}
+
 /**
  * 배포 버전 자동 감지 훅 (프로덕션 전용).
- * 새 배포가 올라오면 /version.json의 buildId 변화를 감지해 열린 탭을 1회 자동 새로고침한다.
+ * 홈(/)·대기실(/play) 화면에서만 /version.json의 buildId 변화를 감지해 열린 탭을 1회 자동 새로고침한다.
  */
 export function useAutoUpdate(): void {
   useEffect(() => {
@@ -16,12 +21,14 @@ export function useAutoUpdate(): void {
     let disposed = false
 
     const checkVersion = async () => {
+      if (!isSafeReloadPath(window.location.pathname)) return
       try {
         const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' })
         if (!res.ok || disposed) return
         const data = (await res.json()) as { buildId?: string }
         const remoteId = data.buildId
         if (!remoteId || remoteId === __APP_BUILD_ID__) return
+        if (!isSafeReloadPath(window.location.pathname)) return
 
         // 동일 buildId로 무한 새로고침되는 것을 방지
         try {
