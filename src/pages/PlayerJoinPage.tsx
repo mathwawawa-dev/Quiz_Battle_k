@@ -286,11 +286,11 @@ export default function PlayerJoinPage() {
     >
       {/* 대기실: 실제 게임 헤더와 동일한 좌측 상단 위치 */}
       {step === 'waiting' && (
-        <header className="w-full px-5 pt-3 pb-4 flex flex-col items-start gap-1">
+        <header className="w-full px-5 pt-3 pb-4 flex flex-col items-start gap-3">
           <span className="text-2xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight leading-none">
             Quiz Battle K
           </span>
-          <p className="text-sm sm:text-base font-bold text-slate-700 text-left break-keep">
+          <p className="text-sm sm:text-base font-bold text-slate-700 text-left break-keep animate-continue-pulse">
             <span className="font-black text-black">
               {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}님
             </span>{' '}
