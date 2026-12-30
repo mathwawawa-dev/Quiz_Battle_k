@@ -69,7 +69,6 @@ const CHEST_CONFIG = {
       { kind: 'flat', value: 50 },
       { kind: 'flat', value: 100 },
       { kind: 'flat', value: 200 },
-      { kind: 'flat', value: 500 },
     ] as const,
   },
   SWAP:        { prob: 5 },
