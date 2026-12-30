@@ -31,6 +31,7 @@ export default function QuestionSetsPage() {
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false)
   const [shuffleChoices, setShuffleChoices] = useState(true)
   const [allowLateJoin, setAllowLateJoin] = useState(true)
+  const [tabLeavePenalty, setTabLeavePenalty] = useState(true)
   const [startingGame, setStartingGame] = useState(false)
 
   const handleOpenModeModal = (setId: string, setTitle: string) => {
@@ -40,6 +41,7 @@ export default function QuestionSetsPage() {
     setShowCorrectAnswer(false)
     setShuffleChoices(true)
     setAllowLateJoin(true)
+    setTabLeavePenalty(true)
   }
 
   const handleConfirmStartGame = async () => {
@@ -57,6 +59,7 @@ export default function QuestionSetsPage() {
         showCorrectAnswer,
         shuffleChoices,
         allowLateJoin,
+        tabLeavePenalty,
       })
       sessionStorage.setItem('gq_host_pin', pin)
       setModeModalTarget(null)
@@ -519,6 +522,15 @@ export default function QuestionSetsPage() {
                     className="w-4 h-4 accent-amber-500 cursor-pointer"
                   />
                   <span className="text-sm font-semibold text-slate-800">게임 중 뒤늦은 입장 허용</span>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={tabLeavePenalty}
+                    onChange={e => setTabLeavePenalty(e.target.checked)}
+                    className="w-4 h-4 accent-amber-500 cursor-pointer"
+                  />
+                  <span className="text-sm font-semibold text-slate-800">탭 이탈 시 10초 정지 패널티</span>
                 </label>
               </div>
             )}

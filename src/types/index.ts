@@ -53,6 +53,7 @@ export interface GameSession {
   showCorrectAnswer?: boolean
   shuffleChoices?: boolean
   allowLateJoin?: boolean
+  tabLeavePenalty?: boolean
   startedAt?: string
   createdAt: string
 }

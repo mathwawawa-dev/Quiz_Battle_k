@@ -55,7 +55,10 @@ export default function PlayerGamePage() {
 
   const { session } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
-  const tabPenaltySec = useTabLeavePenalty(session?.status === 'in_progress', 10)
+  const tabPenaltySec = useTabLeavePenalty(
+    session?.status === 'in_progress' && session.tabLeavePenalty !== false,
+    10
+  )
   const questionSetId = session?.questionSetId ?? ''
   const { questions } = useQuestions(questionSetId, { useCache: true })
 

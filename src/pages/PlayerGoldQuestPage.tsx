@@ -314,7 +314,10 @@ export default function PlayerGoldQuestPage() {
 
   const { session, getServerNow } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
-  const tabPenaltySec = useTabLeavePenalty(session?.status === 'in_progress', 10)
+  const tabPenaltySec = useTabLeavePenalty(
+    session?.status === 'in_progress' && session.tabLeavePenalty !== false,
+    10
+  )
   const questionSetId = session?.questionSetId ?? ''
   const { questions, loading: questionsLoading, error: questionsError, refetch: refetchQuestions } = useQuestions(questionSetId, { useCache: true })
   const { players, loading: playersLoading } = usePlayers(sessionId ?? null)
