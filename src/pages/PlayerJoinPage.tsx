@@ -280,20 +280,26 @@ export default function PlayerJoinPage() {
   return (
     <div
       className={`min-h-screen bg-white flex flex-col items-center ${
-        step === 'waiting' ? 'justify-start px-5 py-5 sm:px-8 sm:py-6' : 'justify-center p-6'
+        step === 'waiting' ? 'justify-start' : 'justify-center p-6'
       }`}
       onMouseDown={handleKeepInputFocus}
     >
-      {/* 대기실: 좌측 상단 로고 */}
+      {/* 대기실: 실제 게임 헤더와 동일한 좌측 상단 위치 */}
       {step === 'waiting' && (
-        <header className="w-full max-w-5xl flex items-center justify-start mb-4">
-          <span className="text-2xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight">
+        <header className="w-full px-5 pt-3 pb-4 flex flex-col items-start gap-1">
+          <span className="text-2xl font-['Archivo_Black',sans-serif] font-normal text-black tracking-tight leading-none">
             Quiz Battle K
           </span>
+          <p className="text-sm sm:text-base font-bold text-slate-700 text-left break-keep">
+            <span className="font-black text-black">
+              {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}님
+            </span>{' '}
+            반갑습니다. 다른 학생들이 입장하면 시작하겠습니다.
+          </p>
         </header>
       )}
 
-      <div className={`w-full ${step === 'waiting' ? 'max-w-2xl' : 'max-w-sm'}`}>
+      <div className={`w-full ${step === 'waiting' ? 'max-w-2xl px-5 pb-6' : 'max-w-sm'}`}>
         {/* 로고 (PIN / 닉네임 단계) */}
         {step !== 'waiting' && (
           <div className="flex items-center justify-center gap-2 mb-10">
@@ -421,14 +427,7 @@ export default function PlayerJoinPage() {
 
         {/* ── 대기실 단계 ── */}
         {step === 'waiting' && (
-          <div className="space-y-4">
-            <p className="text-sm sm:text-base font-bold text-slate-700 text-center px-2 break-keep">
-              <span className="font-black text-black">
-                {joinedNickname || sessionStorage.getItem(SS.NICKNAME)}님
-              </span>{' '}
-              반갑습니다. 다른 학생들이 입장하면 시작하겠습니다.
-            </p>
-
+          <div>
             <LobbyMiniActivities />
           </div>
         )}

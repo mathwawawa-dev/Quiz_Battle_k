@@ -478,13 +478,13 @@ export default function LobbyMiniActivities() {
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 text-xs text-slate-600 mb-3.5">
               <strong className="text-black text-[13px] font-extrabold">
                 {rulePhase === 'question'
-                  ? `${qIdx + 1}번 문제`
+                  ? `연습 ${qIdx + 1} · 게임 시작 전 미리보기`
                   : openedChestIdx === null
-                    ? '보물상자 선택'
-                    : '다음 문제로 이동'}
+                    ? '보물상자 선택 (연습)'
+                    : '다음 연습으로 이동'}
               </strong>
               <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-black/10 text-black">
-                {qIdx + 1} / {PRACTICE_QUESTIONS.length}
+                연습 {qIdx + 1} / {PRACTICE_QUESTIONS.length}
               </span>
             </div>
 
@@ -613,7 +613,7 @@ export default function LobbyMiniActivities() {
                     </div>
                   ) : (
                     <div className="lobby-key-banner lobby-banner-pulse w-full">
-                      {kbd('Space')} 또는 {kbd('Enter')} 키로 {nextNum}번 문제로 넘어갑니다.
+                      {kbd('Space')} 또는 {kbd('Enter')} 키로 다음 연습({nextNum}번)으로 넘어갑니다.
                     </div>
                   )}
                 </div>
