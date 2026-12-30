@@ -124,7 +124,7 @@ export default function HomePage() {
 
       {/* 버전 표기 */}
       <p className="absolute bottom-5 text-slate-400 text-xs">
-        v1.11.244_20261230_1509_탭이탈10초정지패널티및Vercel배포
+        v1.11.245_20261230_1514_새배포자동새로고침감지및Vercel배포
       </p>
 
       {/* 완전 투명 교사 PIN 입력 (Ctrl + Space 호출, Enter 제출, Esc/포커스 해제 취소) */}

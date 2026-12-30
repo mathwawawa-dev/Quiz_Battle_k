@@ -11,8 +11,10 @@ import PlayerGoldQuestPage from './pages/PlayerGoldQuestPage'
 import ResultPage from './pages/ResultPage'
 import ResultsHistoryPage from './pages/ResultsHistoryPage'
 import TeacherRouteGuard from './components/auth/TeacherRouteGuard'
+import { useAutoUpdate } from './hooks/useAutoUpdate'
 
 function App() {
+  useAutoUpdate()
   return (
     <BrowserRouter>
       <Routes>
