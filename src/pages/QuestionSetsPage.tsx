@@ -32,6 +32,7 @@ export default function QuestionSetsPage() {
   const [shuffleChoices, setShuffleChoices] = useState(true)
   const [allowLateJoin, setAllowLateJoin] = useState(true)
   const [tabLeavePenalty, setTabLeavePenalty] = useState(true)
+  const [maxNicknameLength, setMaxNicknameLength] = useState(10)
   const [startingGame, setStartingGame] = useState(false)
 
   const handleOpenModeModal = (setId: string, setTitle: string) => {
@@ -42,6 +43,7 @@ export default function QuestionSetsPage() {
     setShuffleChoices(true)
     setAllowLateJoin(true)
     setTabLeavePenalty(true)
+    setMaxNicknameLength(10)
   }
 
   const handleConfirmStartGame = async () => {
@@ -60,6 +62,7 @@ export default function QuestionSetsPage() {
         shuffleChoices,
         allowLateJoin,
         tabLeavePenalty,
+        maxNicknameLength,
       })
       sessionStorage.setItem('gq_host_pin', pin)
       setModeModalTarget(null)
@@ -532,6 +535,20 @@ export default function QuestionSetsPage() {
                   />
                   <span className="text-sm font-semibold text-slate-800">탭 이탈 시 10초 정지 패널티</span>
                 </label>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                  <span className="text-sm font-semibold text-slate-800">이름 최대 글자 수</span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min={2}
+                      max={20}
+                      value={maxNicknameLength}
+                      onChange={e => setMaxNicknameLength(Math.max(2, Math.min(20, Number(e.target.value) || 2)))}
+                      className="w-16 px-2 py-1 text-center text-sm font-bold border-[1.5px] border-black rounded-lg bg-white"
+                    />
+                    <span className="text-sm font-semibold text-slate-700">글자</span>
+                  </div>
+                </div>
               </div>
             )}
 

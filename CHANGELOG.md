@@ -1,5 +1,6 @@
 | 버전 | 주요 변경 내역 |
 |------|--------------|
+| v1.11.248_20261230_1609_이름글자수기본10및호스트설정추가 | 닉네임 최대 글자 수 기본값을 `8` → **`10`글자**로 변경하고 호스트 게임 생성 모달에서 `2~20`글자 범위로 설정 가능하도록 `maxNicknameLength` 옵션 추가(`types/index.ts`, `firebase.ts`, `QuestionSetsPage.tsx`, `PlayerJoinPage.tsx`) |
 | v1.11.247_20261230_1604_탭이탈패널티숫자크기및호스트옵션추가 | `TabPenaltyOverlay` 남은 초 숫자를 문구와 동일 크기(`text-lg font-extrabold`)로 조정, 호스트 게임 생성 옵션 `탭 이탈 시 10초 정지 패널티`(`tabLeavePenalty`, 기본 ON) 추가(`types/index.ts`, `firebase.ts`, `QuestionSetsPage.tsx`, `PlayerGoldQuestPage.tsx`, `PlayerGamePage.tsx`) |
 | v1.11.246_20261230_1553_자동새로고침홈대기실제한 | `useAutoUpdate.ts` 자동 새로고침 대상을 홈(`/`)·대기실(`/play`) 화면으로만 제한(`isSafeReloadPath`)하여 게임 진행·연출 중 강제 새로고침 및 보상 누락 방지 |
 | v1.11.245_20261230_1514_새배포자동새로고침감지및Vercel배포 | `vite.config.ts` 빌드 시 `version.json` 생성 및 `useAutoUpdate.ts` 훅(`App.tsx` 연결) 추가로 새 배포 감지 시 열린 탭 1회 자동 새로고침 지원(`30초` 주기·탭 복귀 시 체크, 무한 루프 방지 가드 포함) 및 `[skip ci]` 없이 푸시해 Vercel 배포 트리거 |

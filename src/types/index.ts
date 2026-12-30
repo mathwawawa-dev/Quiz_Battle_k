@@ -54,6 +54,7 @@ export interface GameSession {
   shuffleChoices?: boolean
   allowLateJoin?: boolean
   tabLeavePenalty?: boolean
+  maxNicknameLength?: number
   startedAt?: string
   createdAt: string
 }

@@ -28,6 +28,7 @@ export default function PlayerJoinPage() {
   const [loading, setLoading]   = useState(false)
   const [sessionStatus, setSessionStatus] = useState<string>('waiting')
   const [allowLateJoin, setAllowLateJoin] = useState(true)
+  const [maxNicknameLength, setMaxNicknameLength] = useState(10)
 
   // 복구 가능한 저장된 세션 정보
   const [savedSession, setSavedSession] = useState<SavedPlayerSession | null>(null)
@@ -154,6 +155,7 @@ export default function PlayerJoinPage() {
     }
     setSessionStatus(data.status)
     setAllowLateJoin(lateJoinAllowed)
+    setMaxNicknameLength(Math.max(2, Math.min(20, Number(data.maxNicknameLength) || 10)))
     setStep('nickname')
   }
 
@@ -389,16 +391,16 @@ export default function PlayerJoinPage() {
               <input
                 ref={nicknameInputRef}
                 type="text"
-                maxLength={8}
+                maxLength={maxNicknameLength}
                 value={nickname}
                 onChange={e => {
-                  const next = e.target.value.replace(/\s+/g, '').slice(0, 8)
+                  const next = e.target.value.replace(/\s+/g, '').slice(0, maxNicknameLength)
                   if (e.target.value !== next) e.target.value = next
                   setNickname(next)
                   setError('')
                 }}
                 onCompositionEnd={e => {
-                  const next = e.currentTarget.value.replace(/\s+/g, '').slice(0, 8)
+                  const next = e.currentTarget.value.replace(/\s+/g, '').slice(0, maxNicknameLength)
                   if (e.currentTarget.value !== next) e.currentTarget.value = next
                   setNickname(next)
                 }}
