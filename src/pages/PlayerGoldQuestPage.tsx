@@ -6,6 +6,8 @@ import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePlayers } from '../hooks/usePlayers'
 import { usePreventGameExit } from '../hooks/usePreventGameExit'
+import { useTabLeavePenalty } from '../hooks/useTabLeavePenalty'
+import TabPenaltyOverlay from '../components/game/TabPenaltyOverlay'
 import { checkAnswer, getOrderingCorrectOrder, SS, getSavedPlayerSession, shouldUseTwoColumnChoices } from '../utils/gameUtils'
 import {
   playCorrectSound,
@@ -312,6 +314,7 @@ export default function PlayerGoldQuestPage() {
 
   const { session, getServerNow } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
+  const tabPenaltySec = useTabLeavePenalty(session?.status === 'in_progress', 10)
   const questionSetId = session?.questionSetId ?? ''
   const { questions, loading: questionsLoading, error: questionsError, refetch: refetchQuestions } = useQuestions(questionSetId, { useCache: true })
   const { players, loading: playersLoading } = usePlayers(sessionId ?? null)
@@ -1633,6 +1636,7 @@ export default function PlayerGoldQuestPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col text-slate-900 select-none relative overflow-x-hidden">
+      <TabPenaltyOverlay remainingSec={tabPenaltySec} />
       {/* 코인 파티클 샤워 애니메이션 */}
       {showShower && (
         <CoinShower

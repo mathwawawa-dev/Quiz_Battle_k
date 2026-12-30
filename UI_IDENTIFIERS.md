@@ -12,6 +12,7 @@
 | lobbyMiniActivities | 대기실 미니활동 탭(아바타 준비중/규칙 미리보기/지뢰찾기) | 패널 | src/components/game/LobbyMiniActivities.tsx |
 | santaBatchView | 산타 학생 시점 배지 순차 회수 화면(150ms · 통합 포물선 코인 엔진) | 패널 | src/components/game/SantaBatchView.tsx |
 | darkSantaBatchView | 흑화한 산타 학생 시점 동시 회수/분배 화면(통합 포물선 코인 엔진) | 패널 | src/components/game/DarkSantaBatchView.tsx |
+| tabPenaltyOverlay | 탭 이탈 감지 시 10초 정지 차단 오버레이 | 모달 | src/components/game/TabPenaltyOverlay.tsx |
 | gameModeSelectModal | 게임 모드(골드 퀘스트/클래식) 선택 모달 | 모달 | src/pages/QuestionSetsPage.tsx |
 | btnEditSetInfo | 문제 세트 카드 "세트 제목·설명 수정" 버튼 | 버튼 | src/pages/QuestionSetsPage.tsx |
 | editSetInfoModal | 문제 세트 제목·설명 수정 모달 | 모달 | src/pages/QuestionSetsPage.tsx |

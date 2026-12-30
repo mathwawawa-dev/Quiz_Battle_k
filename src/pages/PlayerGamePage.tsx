@@ -5,6 +5,8 @@ import { getPlayer, submitPlayerAnswer } from '../lib/firebase'
 import { useGameSession } from '../hooks/useGameSession'
 import { useQuestions } from '../hooks/useQuestions'
 import { usePreventGameExit } from '../hooks/usePreventGameExit'
+import { useTabLeavePenalty } from '../hooks/useTabLeavePenalty'
+import TabPenaltyOverlay from '../components/game/TabPenaltyOverlay'
 import { checkAnswer, SS, getSavedPlayerSession, shouldUseTwoColumnChoices } from '../utils/gameUtils'
 import { playCorrectSound, playWrongSound, isSoundMuted, toggleSoundMute } from '../utils/soundEffects'
 import MathText from '../components/ui/MathText'
@@ -53,6 +55,7 @@ export default function PlayerGamePage() {
 
   const { session } = useGameSession(sessionId ?? null)
   usePreventGameExit(session?.status === 'in_progress')
+  const tabPenaltySec = useTabLeavePenalty(session?.status === 'in_progress', 10)
   const questionSetId = session?.questionSetId ?? ''
   const { questions } = useQuestions(questionSetId, { useCache: true })
 
@@ -242,6 +245,7 @@ export default function PlayerGamePage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col overflow-x-hidden">
+      <TabPenaltyOverlay remainingSec={tabPenaltySec} />
       {/* 상단 바 */}
       <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
